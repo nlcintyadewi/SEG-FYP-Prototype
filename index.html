@@ -1,0 +1,2750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEG FYP — Unit Leader</title>
+<meta name="claude:search" content="An interactive high-fidelity prototype of the NYP SEG FYP project proposal system, seen as the A1 Unit Leader. It opens on Project > Submission, a table of project proposals you can filter, open, edit across five tabs, approve, reject with a remarks modal, and finally collate to the Course Manager. Statuses, approval history and simulated e-mail notifications update live as you work.">
+
+<style>
+/* Tokens from [Design System] PowerApps UI Kit. The kit token / App.Theme name is
+   in the comment so these map 1:1 on Power Apps handoff. Figma px x 0.75 = Power Apps pt. */
+:root{
+  --brand:#06459a;      /* NYP brand navy — OFF-SYSTEM, not derived from the kit's ramp */
+  --link:#1a76cc;       /* PrimaryDark      = App.Theme.Colors.Darker20 */
+  --primary:#2194ff;    /* Primary          = App.Theme.Colors.Primary  */
+  --black:#02020c;      /* Basic/Black  */
+  --neutral:#e4e5ec;    /* Neutral      */
+  --bg:#efeff4;         /* NeutralLight    */
+  --th:#f7f7f9;         /* NeutralLightest */
+  --grey:#727276;       /* NeutralDarkest  */
+  --grey2:#a0a1a6;      /* NeutralDark     */
+  --anthracite:#616161; /* System/Anthracite — locked Fluent value */
+  --green:#13a10e;      /* System/Vert  */
+  --red:#d13438;        /* System/Rouge */
+  --amber:#eaa300;      /* System/Jaune */
+  --error:#df1010;      /* Error        */
+  --okbg:#cdecbf;       /* SuccessLightest */
+  --okbd:#9cda80;       /* SuccessLight    */
+  --oktx:#0a2d4d;       /* PrimaryDarkest = App.Theme.Colors.Darker70 */
+  --infobg:#d3eaff;     /* InformationLightest */
+  --infobd:#a6d4ff;     /* InformationLight    */
+  --t-h4:20px; --t-body:16px; --t-tiny:14px;           /* H4 / Body | Regular / Body | Tiny */
+  --r-tiny:4px; --r:8px; --r-lg:16px; --r-pill:500px;   /* Radius/Tiny|Regular|Large|Rounded */
+  --s-tiny:4px; --s:8px; --s-lg:16px; --s-xl:32px;      /* Spacings/Tiny|Regular|Large|ExtraLarge */
+  --sh:0 4px 5px 0 rgba(0,0,0,.05);            /* Shadow [small] */
+  --shc:0 4px 2.5px rgba(0,0,0,.05);
+  --sh-lg:0 14px 25px 0 #0000001a;             /* Shadow [large] */
+  --f:"Segoe UI",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:var(--f);font-size:16px;color:var(--black);background:var(--bg);overflow:hidden}
+button{font-family:inherit}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:#c9c9d1;border-radius:6px;border:2px solid transparent;background-clip:content-box}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- app frame ---------- */
+#app{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+.shell{flex:1;display:flex;min-height:0}
+
+/* ---------- banner ---------- */
+.banner{display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:var(--s-lg);border:1px solid var(--okbd);background:var(--okbg);flex:0 0 auto}
+.banner.info{background:var(--infobg);border-color:var(--infobd)}
+.banner-main{display:flex;gap:8px;align-items:center;min-width:0}
+.banner-txt{font-size:14px;font-weight:600;color:var(--oktx);line-height:normal}
+.banner svg{flex:0 0 auto}
+.x{background:none;border:0;padding:0;cursor:pointer;color:var(--oktx);display:flex;opacity:.75}
+.x:hover{opacity:1}
+
+/* ---------- sidebar ---------- */
+.nav{width:232px;flex:0 0 232px;background:#fff;border-right:1px solid var(--neutral);
+  box-shadow:var(--sh);display:flex;flex-direction:column;min-height:0;z-index:2}
+.nav-scroll{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column}
+.brandbox{padding:32px 16px 12px;display:flex;flex-direction:column;gap:20px}
+.logo{display:flex;align-items:flex-end;gap:8px;padding:0 16px}
+.logomark{font-size:21px;font-weight:800;letter-spacing:-.5px;line-height:1}
+.logomark .n,.logomark .p{color:#0b3a7d}.logomark .y{color:#d6232a}
+.logotype{font-size:24px;font-weight:700;line-height:1;color:var(--black)}
+.selectwrap{position:relative}
+.sel{width:100%;height:48px;border:1px solid var(--neutral);border-radius:var(--r);background:#fff;
+  padding:0 40px 0 12px;font-family:var(--f);font-size:16px;color:var(--black);appearance:none;cursor:pointer}
+.sel:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
+.selectwrap .chev{position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none;color:#5a5a60}
+.lucode{margin:0 12px;padding:0 12px 12px;border-bottom:1px solid var(--neutral);
+  display:flex;align-items:center;justify-content:space-between}
+.lucode span:first-child{font-size:13px;color:var(--grey2)}
+.lucode span:last-child{font-size:14px;font-weight:600}
+.navlist{padding:12px 0;flex:1}
+.ni{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;text-align:left;
+  padding:8px 16px 8px 28px;font-size:14px;font-weight:600;color:var(--grey);cursor:pointer;font-family:var(--f)}
+.ni.sub{padding-left:52px}
+.ni:hover{background:#f6f7fb}
+.ni.active{color:var(--brand);border-left:3px solid var(--link);padding-left:49px}
+.ni.parent{color:var(--brand)}
+.ni.active.sub{padding-left:49px}
+.ni .lbl{flex:1;min-width:0}
+.ni.inert{cursor:default}
+.ni.inert:hover{background:none}
+.navfoot{padding:6px 12px 12px;display:flex;flex-direction:column;gap:6px;background:#fff}
+.semcard{border:1px solid #efeff4;border-radius:7px;padding:8px 12px;display:flex;flex-direction:column;gap:8px}
+.semrow{display:flex;align-items:center;gap:8px}
+.semrow b{font-size:14px;font-weight:600;color:var(--brand);white-space:nowrap}
+.semrow{min-width:0}
+.semlbl{font-size:14px;font-weight:600;color:var(--anthracite)}
+.semnum{font-size:20px;font-weight:600;margin:2px 0 4px}
+.semsub{font-size:13px;color:var(--grey2)}
+.usercard{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:var(--r);padding:5px 10px 5px 12px;height:61px}
+.avatar{width:27px;height:27px;flex:0 0 27px;border-radius:50%;background:#d8d9e2;color:#5a5a60;display:flex;align-items:center;justify-content:center}
+.uinfo{flex:1;min-width:0;line-height:1.3}
+.uinfo b{display:block;font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.uinfo span{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.signout{background:none;border:0;padding:0;cursor:pointer;color:#3a3a40;display:flex}
+
+/* ---------- main ---------- */
+.main{flex:1;min-width:0;display:flex;flex-direction:column;filter:drop-shadow(var(--shc))}
+.topbar{background:#fff;box-shadow:var(--sh);padding:20px;display:flex;align-items:center;
+  justify-content:space-between;gap:16px;flex:0 0 auto;z-index:1}
+.tb-left{display:flex;gap:8px;align-items:flex-start;min-width:0}
+.tb-title{font-size:20px;font-weight:600;color:#000;line-height:normal}
+.tb-meta{display:flex;gap:12px;align-items:center;margin-top:10px;font-size:16px}
+.tb-meta .st{font-weight:600}
+.tb-meta .st.open{color:var(--green)}
+.tb-meta .st.closed{color:var(--red)}
+.tb-meta .dash,.tb-meta .win{color:var(--anthracite)}
+.tb-actions{display:flex;gap:8px;align-items:center}
+.backbtn{background:none;border:0;padding:4px 0 0;cursor:pointer;color:#000;display:flex}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:46px;
+  padding:8px 16px;border-radius:var(--r);font-size:16px;font-weight:600;cursor:pointer;
+  border:1px solid transparent;background:none;font-family:var(--f);white-space:nowrap;line-height:normal}
+/* button states follow the kit's model: Enabled -> Hovered -> Pressed -> Disabled */
+.btn-primary{background:var(--brand);color:#fff}
+.btn-primary:hover{background:#053b85}
+.btn-primary:active{background:#043169}
+.btn-outline{border-color:var(--brand);color:var(--brand);background:#fff}
+.btn-outline:hover{background:#f2f6fc}
+.btn-outline:active{background:#e3edfa}
+.btn-danger{border-color:var(--error);color:var(--error);background:#fff}
+.btn-danger:hover{background:#fdf3f3}
+.btn-danger:active{background:#f7c3c3}
+.btn[disabled]{border-color:var(--neutral);color:var(--grey2);background:var(--th);cursor:not-allowed}
+.btn[disabled] svg{color:var(--grey2)}
+/* the status icons carry their own fill, so force them to follow the disabled colour */
+.btn[disabled] svg path[fill]{fill:currentColor}
+.btn-sm{min-height:40px;font-size:15px}
+
+.content{flex:1;min-height:0;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:20px}
+.card{background:#fff;border-radius:var(--r);padding:16px;filter:drop-shadow(var(--shc))}
+
+/* ---------- filters ---------- */
+.filters{display:flex;gap:12px;align-items:flex-end}
+.fgrow{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.fgrow.sm{max-width:160px}
+.flabel{font-size:16px;font-weight:600;padding:0 4px}
+.inp{width:100%;min-height:48px;border:1px solid var(--neutral);border-radius:var(--r);
+  background:#fff;padding:8px 12px;font-family:var(--f);font-size:16px;color:var(--black)}
+.inp::placeholder{color:var(--grey2)}
+.inp:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
+
+/* ---------- table ---------- */
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+thead th{background:var(--th);border-bottom:.5px solid var(--grey2);text-align:left;
+  padding:16px 0;font-size:14px;font-weight:600;color:var(--anthracite)}
+thead th:first-child{padding-left:12px;border-radius:0}
+thead th:last-child{padding-right:12px}
+tbody td{border-bottom:.5px solid var(--neutral);padding:12px 0;font-size:14px;vertical-align:middle}
+tbody td:first-child{padding-left:12px}
+tbody td:last-child{padding-right:12px}
+tbody tr{transition:background .12s}
+tbody tr:hover{background:#fafbfd}
+th+th,td+td{padding-left:12px}
+.tlink{color:var(--link);text-decoration:underline;background:none;border:0;padding:0;cursor:pointer;
+  font-family:var(--f);font-size:14px;text-align:left;width:100%;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap;display:block}
+.tlink:hover{color:#0d5aa0}
+.st-Submitted{color:var(--green)}
+.st-Rejected{color:var(--red)}
+.st-Return{color:var(--amber)}
+.acts{display:flex;gap:12px;align-items:center}
+.acts button{background:none;border:0;padding:0;cursor:pointer;font-family:var(--f);
+  font-size:14px;font-weight:600;text-decoration:underline}
+.a-edit{color:var(--link)}
+.a-del{color:var(--error)}
+.empty{padding:64px var(--s-lg);display:flex;flex-direction:column;align-items:center;
+  text-align:center;gap:var(--s)}
+.empty .eico{color:#dcdce4;line-height:0}
+.empty b{font-size:var(--t-body);font-weight:600;color:var(--black)}
+.empty p{margin:0;max-width:560px;font-size:var(--t-body);color:var(--grey);line-height:1.5}
+
+/* ---------- detail ---------- */
+/* the fund table is wider than the page, so it scrolls on its own */
+.chipgroup{display:flex;gap:var(--s-lg);align-items:center;flex-wrap:wrap;min-width:0}
+.hscroll{overflow-x:auto;overflow-y:hidden}
+.hscroll table.wide{table-layout:auto;width:auto;min-width:100%}
+.hscroll table.wide th{white-space:normal;min-width:120px;vertical-align:bottom}
+.hscroll table.wide td{white-space:nowrap}
+.hscroll table.wide th:first-child,.hscroll table.wide td:first-child{min-width:56px}
+.hscroll table.wide td[title]{max-width:280px;white-space:normal}
+/* prototype-only stand-ins, marked so they are not read as part of the application */
+.protorow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  border-top:1px dashed var(--neutral);padding-top:var(--s-lg)}
+/* the Director's final approval, and what it closed off */
+.finalbox{background:var(--okbg);border:1px solid var(--okbd);border-radius:var(--r);
+  padding:var(--s-lg) var(--s-xl);display:flex;flex-direction:column;gap:var(--s-lg)}
+.final-t{display:flex;align-items:center;gap:10px;font-size:var(--t-h4);font-weight:700;color:var(--oktx)}
+.final-t svg{flex:0 0 auto}
+.final-l{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px var(--s-xl)}
+.final-l div{min-width:0}
+.final-l dt{font-size:var(--t-tiny);color:var(--anthracite)}
+.final-l dd{margin:2px 0 0;font-size:var(--t-body);font-weight:600;color:var(--black)}
+.finalbox .btn{align-self:flex-start;background:#fff}
+
+.protonote{font-size:var(--t-tiny);color:var(--grey2)}
+.crumb{display:flex;gap:16px;align-items:center;font-size:16px}
+.crumb button{background:none;border:0;padding:0;cursor:pointer;font-family:var(--f);
+  font-size:16px;color:var(--primary)}
+.crumb button:hover{text-decoration:underline}
+.crumb .sep{color:#344054}
+.crumb .cur{color:#344054}
+.statcard{display:flex;flex-direction:column;gap:16px}
+.statrow{display:flex;gap:10px;align-items:flex-start}
+.statline{flex:1;min-width:0;display:flex;gap:14px;align-items:center}
+.badge{width:32px;height:32px;flex:0 0 32px;display:flex;align-items:center;justify-content:center}
+.stat-t{font-size:16px;font-weight:600;color:#333;line-height:normal}
+.stat-s{font-size:13px;color:#737373;margin-top:2px}
+.fieldlbl{font-size:16px;font-weight:600;padding:0 4px;display:block;margin-bottom:4px}
+.ro{width:100%;border:1px solid var(--neutral);border-radius:var(--r);background:#fff;
+  padding:12px;font-size:16px;color:var(--black);line-height:1.45}
+.ro.one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.tabcard{background:#fff;border-radius:var(--r);box-shadow:var(--sh);padding:16px;
+  display:flex;flex-direction:column;gap:12px}
+.tabs{display:flex;align-items:flex-start;flex-wrap:wrap}
+.tab{display:flex;flex-direction:column;gap:4px;align-items:center;padding:0 4px;
+  background:none;border:0;cursor:pointer;font-family:var(--f)}
+.tab .tl{padding:8px;font-size:16px;color:var(--grey);white-space:nowrap}
+.tab.on .tl{color:var(--black);font-weight:600}
+.tab .ul{height:3px;width:100%;padding:0 4px}
+.tab.on .ul{background:var(--primary);border-radius:500px}
+.tabbody{display:flex;flex-direction:column;gap:12px}
+.ta{width:100%;border:1px solid var(--neutral);border-radius:var(--r);padding:12px;
+  font-family:var(--f);font-size:16px;color:var(--black);line-height:1.5;resize:vertical}
+.ta:focus,.cellinp:focus,.cellsel:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
+.fgroup{display:flex;flex-direction:column;gap:4px}
+/* proposal form — structure from the reference frame */
+.formcard{border:1px solid var(--neutral);border-radius:var(--r);padding:16px;
+  display:flex;flex-direction:column;gap:16px}
+.field{display:flex;flex-direction:column}
+.flab{font-size:16px;font-weight:600;color:var(--black);line-height:1.35}
+.flab .req{color:var(--red);margin-left:4px}
+.fhint{font-size:14px;color:var(--grey);line-height:1.5;margin-top:2px;word-break:break-word}
+.fhint a{color:var(--link);text-decoration:underline}
+.field .ta,.field .inp,.field .selectwrap{margin-top:8px}
+.inp[disabled],.sel[disabled]{background:#f2f2f5;color:var(--grey2);cursor:not-allowed}
+.inp.err{border-color:var(--error);box-shadow:0 0 0 1px var(--error)}
+.ferr{display:flex;gap:6px;align-items:flex-start;margin-top:6px;
+  font-size:14px;color:var(--error);line-height:1.45}
+.ferr[hidden]{display:none}   /* a class rule beats the browser's [hidden], so say it here */
+.ferr svg{flex:0 0 auto;margin-top:1px}
+.sel.placeheld,.inp::placeholder{color:var(--grey2)}
+.formcard .gridtable{margin-top:0}
+.formcard .tbar{padding:0}
+.gridtable{border:1px solid var(--neutral);border-radius:var(--r);overflow:hidden}
+.gridtable table{table-layout:fixed}
+.gridtable thead th{text-align:center;padding:16px 8px}
+.gridtable thead th:first-child{padding-left:12px}
+.gridtable tbody td{padding:12px 8px}
+.gridtable tbody td:first-child{padding-left:12px}
+.gridtable tbody tr:last-child td{border-bottom:0}
+.cellinp,.cellsel{width:100%;height:48px;border:1px solid var(--neutral);border-radius:var(--r);
+  background:#fff;padding:0 12px;font-family:var(--f);font-size:16px;color:var(--black)}
+.cellsel{appearance:none;padding-right:40px;cursor:pointer}
+.cellwrap{position:relative}
+.cellwrap .chev{position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none;color:#5a5a60}
+.rowdel{background:none;border:0;cursor:pointer;color:var(--error);font-weight:600;
+  font-size:14px;text-decoration:underline;font-family:var(--f);width:100%}
+.tfoot{display:flex;justify-content:flex-end;gap:12px;padding:0 12px}
+.tbar{padding:0 12px}
+.sumline{display:flex;justify-content:flex-end;gap:24px;padding:4px 12px 0;font-size:16px}
+.sumline b{font-weight:600}
+
+/* ---------- overlay / modal ---------- */
+.scrim{position:fixed;inset:0;background:rgba(2,2,12,.38);display:flex;align-items:center;
+  justify-content:center;padding:24px;z-index:40;animation:fade .14s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.dialog{background:#fff;border-radius:var(--r);box-shadow:var(--sh-lg);
+  display:flex;flex-direction:column;animation:pop .16s ease}
+@keyframes pop{from{transform:translateY(8px);opacity:.6}to{transform:none;opacity:1}}
+.dlg-head{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 8px}
+.dlg-head h2{margin:0;font-size:16px;font-weight:700}
+.dlg-body{padding:8px 16px 16px;overflow-y:auto}
+.dlg-foot{display:flex;justify-content:flex-end;gap:12px;padding:0 16px 16px}
+#historyDlg{width:970px;max-width:100%;max-height:86vh}
+#rejectDlg,.dialog.lg{width:867px;max-width:100%}
+.dialog.xl{width:970px;max-width:100%;max-height:86vh}
+.hist{display:flex;flex-direction:column;gap:20px}
+.hitem{display:flex;gap:12px;align-items:flex-start}
+.hbody{flex:1;min-width:0}
+.hrem{margin-top:8px}
+.hrem .fieldlbl{font-size:14px;padding:0}
+
+/* ---------- proposal request collation ---------- */
+.linkbtn{background:none;border:0;padding:0;cursor:pointer;font-family:var(--f);
+  font-size:var(--t-body);font-weight:600;color:var(--brand);text-decoration:underline}
+.attachpanel{display:flex;align-items:center;justify-content:space-between;gap:var(--s-lg);
+  background:var(--th);border:1px solid var(--neutral);border-radius:var(--r);padding:var(--s-lg);
+  flex-wrap:wrap}
+.chip{background:#fff;border:1px solid var(--neutral);border-radius:var(--r);
+  padding:var(--s) var(--s-lg);font-size:var(--t-body);color:var(--anthracite)}
+.chip.ready{border-color:var(--link);color:var(--link)}
+.chip.busy{color:var(--grey2)}
+.rte{border:1px solid var(--neutral);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column}
+.rte-bar{display:flex;align-items:center;gap:var(--s-tiny);padding:var(--s) var(--s-lg);
+  background:var(--th);border-bottom:1px solid var(--neutral);flex-wrap:wrap}
+.rte-bar button{display:flex;align-items:center;gap:var(--s-tiny);background:none;border:0;
+  border-radius:var(--r-tiny);padding:var(--s-tiny) var(--s);cursor:pointer;font-family:var(--f);
+  font-size:var(--t-body);color:var(--black);min-height:32px}
+.rte-bar button:hover{background:#e8e8ef}
+.rte-bar .sep{width:1px;height:20px;background:var(--neutral);margin:0 var(--s)}
+.rte-wrap{position:relative}
+.rte-body{min-height:400px;padding:var(--s-lg);font-size:var(--t-body);line-height:1.6;
+  outline:none;background:#fff}
+.rte-ph{position:absolute;inset:var(--s-lg) auto auto var(--s-lg);color:var(--grey2);
+  font-size:var(--t-body);pointer-events:none}
+.coll-foot{display:flex;justify-content:flex-end;gap:var(--s)}
+.loghead{display:flex;align-items:center;justify-content:space-between;gap:var(--s-lg);
+  padding-bottom:var(--s-lg)}
+.loghead h2{margin:0;font-size:var(--t-h4);font-weight:600}
+.cardtitle{margin:0 0 var(--s-lg);font-size:var(--t-h4);font-weight:600;color:var(--black)}
+.tb-sub{margin-top:10px;font-size:var(--t-body);color:var(--anthracite)}
+.ddpanels{display:flex;flex-direction:column;gap:var(--s-lg)}
+.msgpanel{background:#fff;border:1px solid var(--neutral);border-radius:var(--r);
+  padding:var(--s-lg) var(--s-xl)}
+.rte-read{font-size:var(--t-body);line-height:1.6;color:var(--black)}
+.rte-read ul,.rte-read ol{margin:var(--s-tiny) 0;padding-left:28px}
+button.chip{cursor:pointer;font-family:var(--f);font-weight:600}
+button.chip:hover{background:#f2f6fc}
+.st-Approved{color:var(--green)}
+
+/* ---------- prototype chrome ---------- */
+#protobar{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:8px 16px;
+  background:#1b1b22;color:#fff;font-size:12.5px;border-top:1px solid #2c2c36}
+.pb-tag{font-weight:700;letter-spacing:.05em;text-transform:uppercase;font-size:10.5px;
+  background:#3a3a46;padding:3px 9px;border-radius:var(--r-pill)}
+.pb-note{opacity:.55}
+.pb-right{margin-left:auto;display:flex;gap:8px;align-items:center}
+.pb-btn{background:#2f2f3a;border:1px solid #44444f;color:#fff;border-radius:var(--r-pill);
+  padding:5px 12px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:var(--f)}
+.pb-btn:hover{background:#3c3c49}
+.pb-btn b{color:#9cda80}
+.pb-btn b.closed{color:#ef8888}
+@media (max-width:760px){.pb-note{display:none}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:980px){.nav{display:none}.filters{flex-wrap:wrap}.fgrow.sm{max-width:none;flex-basis:160px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="bannerSlot"></div>
+  <div class="shell">
+    <aside class="nav" id="nav"></aside>
+    <div class="main">
+      <div class="topbar" id="topbar"></div>
+      <div class="content" id="content"></div>
+    </div>
+  </div>
+  <footer id="protobar">
+    <span class="pb-tag">Prototype controls</span>
+    <span class="pb-note">simulated triggers — not part of the application</span>
+    <div class="pb-right">
+      <button class="pb-btn" id="winToggle"></button>
+      <button class="pb-btn" id="amendToggle"></button>
+      <button class="pb-btn" id="reset" title="Restore the prototype to its starting data">↺ Reset demo data</button>
+    </div>
+  </footer>
+</div>
+<div id="layer"></div>
+
+<script>
+/* Icons exported from [Design System] PowerApps UI Kit -> 💼 Icons.
+   Fluent sizes/themes as published; #242424 swapped for currentColor. */
+const I = {
+  chev:'<svg class="chev" width="20" height="20" viewBox="0 0 20 20" fill="none"> <path d="M15.8527 7.64582C16.0484 7.84073 16.0489 8.15731 15.854 8.35292L10.389 13.8374C10.1741 14.0531 9.82477 14.0531 9.60982 13.8374L4.14484 8.35292C3.94993 8.15731 3.95049 7.84073 4.1461 7.64582C4.34171 7.4509 4.65829 7.45147 4.85321 7.64708L9.99942 12.8117L15.1456 7.64708C15.3406 7.45147 15.6571 7.4509 15.8527 7.64582Z" fill="currentColor"/> </svg>',
+  chevR:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none"> <path d="M5.64645 3.14645C5.45118 3.34171 5.45118 3.65829 5.64645 3.85355L9.79289 8L5.64645 12.1464C5.45118 12.3417 5.45118 12.6583 5.64645 12.8536C5.84171 13.0488 6.15829 13.0488 6.35355 12.8536L10.8536 8.35355C11.0488 8.15829 11.0488 7.84171 10.8536 7.64645L6.35355 3.14645C6.15829 2.95118 5.84171 2.95118 5.64645 3.14645Z" fill="currentColor"/> </svg>',
+  chevD:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none"> <path d="M3.14645 5.64645C3.34171 5.45118 3.65829 5.45118 3.85355 5.64645L8 9.79289L12.1464 5.64645C12.3417 5.45118 12.6583 5.45118 12.8536 5.64645C13.0488 5.84171 13.0488 6.15829 12.8536 6.35355L8.35355 10.8536C8.15829 11.0488 7.84171 11.0488 7.64645 10.8536L3.14645 6.35355C2.95118 6.15829 2.95118 5.84171 3.14645 5.64645Z" fill="currentColor"/> </svg>',
+  folder:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none"> <path d="M2 4.5V6H5.58579C5.71839 6 5.84557 5.94732 5.93934 5.85355L7.29289 4.5L5.93934 3.14645C5.84557 3.05268 5.71839 3 5.58579 3H3.5C2.67157 3 2 3.67157 2 4.5ZM1 4.5C1 3.11929 2.11929 2 3.5 2H5.58579C5.98361 2 6.36514 2.15804 6.64645 2.43934L8.20711 4H12.5C13.8807 4 15 5.11929 15 6.5V11.5C15 12.8807 13.8807 14 12.5 14H3.5C2.11929 14 1 12.8807 1 11.5V4.5ZM2 7V11.5C2 12.3284 2.67157 13 3.5 13H12.5C13.3284 13 14 12.3284 14 11.5V6.5C14 5.67157 13.3284 5 12.5 5H8.20711L6.64645 6.56066C6.36514 6.84197 5.98361 7 5.58579 7H2Z" fill="currentColor"/> </svg>',
+  doc:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none"> <path d="M5 1C3.89543 1 3 1.89543 3 3V13C3 14.1046 3.89543 15 5 15H11C12.1046 15 13 14.1046 13 13V5.41421C13 5.01639 12.842 4.63486 12.5607 4.35355L9.64645 1.43934C9.36514 1.15804 8.98361 1 8.58579 1H5ZM4 3C4 2.44772 4.44772 2 5 2H8V4.5C8 5.32843 8.67157 6 9.5 6H12V13C12 13.5523 11.5523 14 11 14H5C4.44772 14 4 13.5523 4 13V3ZM11.7929 5H9.5C9.22386 5 9 4.77614 9 4.5V2.20711L11.7929 5Z" fill="currentColor"/> </svg>',
+  bell:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none"> <path d="M8.00001 2C5.51473 2 3.50001 4.01472 3.50001 6.5V8.9014L2.5357 11.3145C2.47415 11.4685 2.49299 11.643 2.58601 11.7804C2.67904 11.9177 2.83412 12 3 12H6C6 13.1084 6.89164 14 8 14C9.10836 14 10 13.1084 10 12H13C13.1659 12 13.321 11.9177 13.414 11.7804C13.507 11.643 13.5259 11.4685 13.4643 11.3145L12.5 8.9014V6.5C12.5 4.01472 10.4853 2 8.00001 2ZM9 12C9 12.5561 8.55607 13 8 13C7.44393 13 7 12.5561 7 12H9ZM4.50001 6.5C4.50001 4.567 6.06701 3 8.00001 3C9.933 3 11.5 4.567 11.5 6.5V8.9976C11.5 9.06116 11.5121 9.12413 11.5357 9.18315L12.2617 11H3.73826L4.46431 9.18315C4.48789 9.12413 4.50001 9.06116 4.50001 8.9976V6.5Z" fill="currentColor"/> </svg>',
+  gear:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none"> <path d="M7.99994 6C6.89537 6 5.99994 6.89543 5.99994 8C5.99994 9.10457 6.89537 10 7.99994 10C9.10451 10 9.99994 9.10457 9.99994 8C9.99994 6.89543 9.10451 6 7.99994 6ZM6.99994 8C6.99994 7.44772 7.44765 7 7.99994 7C8.55222 7 8.99994 7.44772 8.99994 8C8.99994 8.55228 8.55222 9 7.99994 9C7.44765 9 6.99994 8.55228 6.99994 8ZM10.618 4.39833C10.233 4.46825 9.86392 4.21413 9.7937 3.83074L9.53397 2.41496C9.50816 2.27427 9.39961 2.16301 9.25912 2.13325C8.84818 2.04621 8.42685 2.00195 8 2.00195C7.57289 2.00195 7.1513 2.04627 6.74013 2.13341C6.5996 2.1632 6.49104 2.27452 6.46529 2.41527L6.20629 3.8308C6.1994 3.86844 6.18942 3.90551 6.17647 3.9416C6.04476 4.30859 5.6392 4.49978 5.27062 4.36863L3.91115 3.88463C3.77603 3.83652 3.62511 3.87431 3.52891 3.98033C2.96005 4.60729 2.52892 5.34708 2.2672 6.15302C2.22305 6.28899 2.26562 6.43805 2.37502 6.53053L3.47694 7.46206C3.50626 7.48685 3.53352 7.51399 3.55843 7.5432C3.81177 7.84027 3.77528 8.28558 3.47693 8.53783L2.37502 9.46935C2.26562 9.56183 2.22305 9.71089 2.2672 9.84685C2.52892 10.6528 2.96005 11.3926 3.52891 12.0196C3.62511 12.1256 3.77603 12.1634 3.91115 12.1153L5.27068 11.6312C5.30687 11.6184 5.3441 11.6084 5.38196 11.6015C5.76701 11.5316 6.13608 11.7857 6.2063 12.1691L6.46529 13.5846C6.49104 13.7254 6.5996 13.8367 6.74013 13.8665C7.1513 13.9536 7.57289 13.9979 8 13.9979C8.42685 13.9979 8.84818 13.9537 9.25912 13.8666C9.39961 13.8369 9.50816 13.7256 9.53397 13.5849L9.79368 12.1692C9.8006 12.1314 9.81058 12.0944 9.82353 12.0583C9.95524 11.6913 10.3608 11.5001 10.7294 11.6312L12.0888 12.1153C12.224 12.1634 12.3749 12.1256 12.4711 12.0196C13.04 11.3926 13.4711 10.6528 13.7328 9.84685C13.777 9.71089 13.7344 9.56183 13.625 9.46935L12.5231 8.53782C12.4937 8.51303 12.4665 8.48589 12.4416 8.45667C12.1882 8.1596 12.2247 7.71429 12.5231 7.46205L13.625 6.53053C13.7344 6.43805 13.777 6.28899 13.7328 6.15302C13.4711 5.34708 13.04 4.60729 12.4711 3.98033C12.3749 3.87431 12.224 3.83652 12.0888 3.88463L10.7293 4.36865C10.6931 4.38152 10.6559 4.39146 10.618 4.39833ZM3.99863 4.97726L4.93522 5.3107C5.82017 5.62559 6.79872 5.16815 7.11769 4.2794C7.14903 4.19207 7.17324 4.1021 7.18996 4.01078L7.36738 3.04113C7.5757 3.01512 7.78684 3.00195 8 3.00195C8.213 3.00195 8.42397 3.0151 8.63214 3.04107L8.81011 4.01117C8.98053 4.9408 9.87266 5.55003 10.7967 5.38225C10.8877 5.36572 10.9775 5.34176 11.0647 5.31073L12.0014 4.97726C12.2564 5.31084 12.4684 5.67476 12.6319 6.06064L11.8774 6.6984C11.1566 7.30787 11.0675 8.38649 11.6807 9.10555C11.7408 9.17609 11.8067 9.24166 11.8775 9.3015L12.6319 9.93924C12.4684 10.3251 12.2564 10.689 12.0014 11.0226L11.0646 10.6891C10.1797 10.3742 9.20128 10.8317 8.88231 11.7205C8.85096 11.8078 8.82677 11.8978 8.81004 11.9891L8.63214 12.9588C8.42397 12.9848 8.213 12.9979 8 12.9979C7.78684 12.9979 7.5757 12.9848 7.36738 12.9587L7.18994 11.989C7.01965 11.0592 6.12743 10.4498 5.2033 10.6176C5.11227 10.6342 5.0225 10.6581 4.93528 10.6892L3.99863 11.0226C3.74357 10.689 3.53161 10.3251 3.36814 9.93924L4.12257 9.30148C4.84343 8.69201 4.93254 7.61339 4.31933 6.89433C4.25917 6.82378 4.19332 6.75822 4.12254 6.69838L3.36814 6.06064C3.53161 5.67476 3.74357 5.31084 3.99863 4.97726Z" fill="currentColor"/> </svg>',
+  folderBack:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none"> <path d="M2 4.5V6H5.58579C5.71839 6 5.84557 5.94732 5.93934 5.85355L7.29289 4.5L5.93934 3.14645C5.84557 3.05268 5.71839 3 5.58579 3H3.5C2.67157 3 2 3.67157 2 4.5ZM1 4.5C1 3.11929 2.11929 2 3.5 2H5.58579C5.98361 2 6.36514 2.15804 6.64645 2.43934L8.20711 4H12.5C13.8807 4 15 5.11929 15 6.5V7.25716C14.6929 7.00353 14.3578 6.78261 14 6.59971V6.5C14 5.67157 13.3284 5 12.5 5H8.20711L6.64645 6.56066C6.36514 6.84197 5.98361 7 5.58579 7H2V11.5C2 12.3284 2.67157 13 3.5 13H6.20703C6.30564 13.3486 6.43777 13.6832 6.59971 14H3.5C2.11929 14 1 12.8807 1 11.5V4.5ZM11.5 16C9.01472 16 7 13.9853 7 11.5C7 9.01472 9.01472 7 11.5 7C13.9853 7 16 9.01472 16 11.5C16 13.9853 13.9853 16 11.5 16ZM9.14684 11.146L9.14433 11.1486C9.09744 11.196 9.06198 11.2505 9.03794 11.3086C9.01385 11.3667 9.0004 11.4303 9.00001 11.497L9 11.5L9.00001 11.503C9.0004 11.5697 9.01385 11.6333 9.03794 11.6914C9.06234 11.7504 9.09851 11.8056 9.14645 11.8536L11.1464 13.8536C11.3417 14.0488 11.6583 14.0488 11.8536 13.8536C12.0488 13.6583 12.0488 13.3417 11.8536 13.1464L10.7071 12H13.5C13.7761 12 14 11.7761 14 11.5C14 11.2239 13.7761 11 13.5 11H10.7071L11.8536 9.85355C12.0488 9.65829 12.0488 9.34171 11.8536 9.14645C11.6583 8.95118 11.3417 8.95118 11.1464 9.14645L9.14684 11.146Z" fill="currentColor"/> </svg>',
+  star:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none"> <path d="M7.1939 2.1013C7.52403 1.43238 8.47789 1.43238 8.80802 2.1013L10.3291 5.18335L13.7304 5.67758C14.4685 5.78485 14.7633 6.69202 14.2291 7.21271L11.768 9.61175L12.349 12.9993C12.4751 13.7345 11.7034 14.2951 11.0431 13.948L8.00096 12.3487L4.95879 13.948C4.29853 14.2951 3.52684 13.7345 3.65294 12.9993L4.23394 9.61175L1.77277 7.21271C1.23861 6.69203 1.53336 5.78485 2.27156 5.67758L5.67281 5.18335L7.1939 2.1013ZM8.00096 2.72556L6.54628 5.67306C6.41519 5.93869 6.16178 6.1228 5.86864 6.1654L2.61588 6.63805L4.9696 8.93236C5.18171 9.13913 5.27851 9.43703 5.22843 9.72898L4.6728 12.9686L7.58215 11.4391C7.84434 11.3012 8.15758 11.3012 8.41977 11.4391L11.3291 12.9686L10.7735 9.72898C10.7234 9.43702 10.8202 9.13912 11.0323 8.93236L13.386 6.63805L10.1333 6.1654C9.84014 6.1228 9.58673 5.93869 9.45564 5.67306L8.00096 2.72556Z" fill="currentColor"/> </svg>',
+  cal:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none"> <path d="M5.24848 8.99696C5.66186 8.99696 5.99696 8.66186 5.99696 8.24848C5.99696 7.83511 5.66186 7.5 5.24848 7.5C4.83511 7.5 4.5 7.83511 4.5 8.24848C4.5 8.66186 4.83511 8.99696 5.24848 8.99696ZM5.99696 10.7485C5.99696 11.1619 5.66186 11.497 5.24848 11.497C4.83511 11.497 4.5 11.1619 4.5 10.7485C4.5 10.3351 4.83511 10 5.24848 10C5.66186 10 5.99696 10.3351 5.99696 10.7485ZM8.00043 8.99696C8.41381 8.99696 8.74892 8.66186 8.74892 8.24848C8.74892 7.83511 8.41381 7.5 8.00043 7.5C7.58706 7.5 7.25195 7.83511 7.25195 8.24848C7.25195 8.66186 7.58706 8.99696 8.00043 8.99696ZM8.74892 10.7485C8.74892 11.1619 8.41381 11.497 8.00043 11.497C7.58706 11.497 7.25195 11.1619 7.25195 10.7485C7.25195 10.3351 7.58706 10 8.00043 10C8.41381 10 8.74892 10.3351 8.74892 10.7485ZM10.7485 8.99696C11.1619 8.99696 11.497 8.66186 11.497 8.24848C11.497 7.83511 11.1619 7.5 10.7485 7.5C10.3351 7.5 10 7.83511 10 8.24848C10 8.66186 10.3351 8.99696 10.7485 8.99696ZM14 4.5C14 3.11929 12.8807 2 11.5 2H4.5C3.11929 2 2 3.11929 2 4.5V11.5C2 12.8807 3.11929 14 4.5 14H11.5C12.8807 14 14 12.8807 14 11.5V4.5ZM3 6H13V11.5C13 12.3284 12.3284 13 11.5 13H4.5C3.67157 13 3 12.3284 3 11.5V6ZM4.5 3H11.5C12.3284 3 13 3.67157 13 4.5V5H3V4.5C3 3.67157 3.67157 3 4.5 3Z" fill="currentColor"/> </svg>',
+  info:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none"> <path d="M8.49902 7.49998C8.49902 7.22384 8.27517 6.99998 7.99902 6.99998C7.72288 6.99998 7.49902 7.22384 7.49902 7.49998V10.5C7.49902 10.7761 7.72288 11 7.99902 11C8.27517 11 8.49902 10.7761 8.49902 10.5V7.49998ZM8.74807 5.50001C8.74807 5.91369 8.41271 6.24905 7.99903 6.24905C7.58535 6.24905 7.25 5.91369 7.25 5.50001C7.25 5.08633 7.58535 4.75098 7.99903 4.75098C8.41271 4.75098 8.74807 5.08633 8.74807 5.50001ZM8 1C4.13401 1 1 4.13401 1 8C1 11.866 4.13401 15 8 15C11.866 15 15 11.866 15 8C15 4.13401 11.866 1 8 1ZM2 8C2 4.68629 4.68629 2 8 2C11.3137 2 14 4.68629 14 8C14 11.3137 11.3137 14 8 14C4.68629 14 2 11.3137 2 8Z" fill="currentColor"/> </svg>',
+  person:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none"> <path d="M11.5 8C12.3284 8 13 8.67157 13 9.5V10C13 11.9714 11.1405 14 8 14C4.85951 14 3 11.9714 3 10V9.5C3 8.67157 3.67157 8 4.5 8H11.5ZM11.5 9H4.5C4.22386 9 4 9.22386 4 9.5V10C4 11.4376 5.43216 13 8 13C10.5678 13 12 11.4376 12 10V9.5C12 9.22386 11.7761 9 11.5 9ZM8 1.5C9.51878 1.5 10.75 2.73122 10.75 4.25C10.75 5.76878 9.51878 7 8 7C6.48122 7 5.25 5.76878 5.25 4.25C5.25 2.73122 6.48122 1.5 8 1.5ZM8 2.5C7.0335 2.5 6.25 3.2835 6.25 4.25C6.25 5.2165 7.0335 6 8 6C8.9665 6 9.75 5.2165 9.75 4.25C9.75 3.2835 8.9665 2.5 8 2.5Z" fill="currentColor"/> </svg>',
+  signout:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none"> <path d="M8.50215 11.4995C9.05562 11.4995 9.5043 11.9482 9.5043 12.5017C9.5043 13.0552 9.05562 13.5038 8.50215 13.5038C7.94868 13.5038 7.5 13.0552 7.5 12.5017C7.5 11.9482 7.94868 11.4995 8.50215 11.4995ZM12 4.3537V10.4995L12.0005 11.0045L19.442 11.0035L17.7196 9.27977C17.4534 9.01346 17.4292 8.59679 17.6471 8.30321L17.7198 8.21911C17.9861 7.95289 18.4027 7.92875 18.6963 8.14666L18.7804 8.21929L21.777 11.2169C22.043 11.483 22.0674 11.8992 21.85 12.1928L21.7775 12.2769L18.7809 15.2803C18.4884 15.5736 18.0135 15.5741 17.7203 15.2816C17.4537 15.0156 17.429 14.599 17.6465 14.3051L17.7191 14.2209L19.432 12.5035L12.0005 12.5045L12 19.2495C12 19.7159 11.5788 20.0692 11.1196 19.9881L2.61955 18.4868C2.26121 18.4235 2 18.1121 2 17.7482V5.74953C2 5.38222 2.26601 5.06896 2.62847 5.00944L11.1285 3.61361C11.5851 3.53863 12 3.89097 12 4.3537ZM10.5 5.2369L3.5 6.38641V17.1191L10.5 18.3555V5.2369ZM13 18.5008L13.7652 18.501L13.867 18.4941C14.2335 18.4443 14.5158 18.1299 14.5152 17.7497L14.508 13.4995H13V18.5008ZM13.002 9.99953L13 8.72487V4.99952L13.7453 4.99953C14.1245 4.99953 14.4381 5.28105 14.4883 5.64664L14.4953 5.74829L14.502 9.99953H13.002Z" fill="currentColor"/> </svg>',
+  add:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none"> <path d="M8 2C8.27614 2 8.5 2.22386 8.5 2.5V7.5H13.5C13.7761 7.5 14 7.72386 14 8C14 8.27614 13.7761 8.5 13.5 8.5H8.5V13.5C8.5 13.7761 8.27614 14 8 14C7.72386 14 7.5 13.7761 7.5 13.5V8.5H2.5C2.22386 8.5 2 8.27614 2 8C2 7.72386 2.22386 7.5 2.5 7.5H7.5V2.5C7.5 2.22386 7.72386 2 8 2Z" fill="currentColor"/> </svg>',
+  dismiss:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none"> <path d="M2.58859 2.71569L2.64645 2.64645C2.82001 2.47288 3.08944 2.4536 3.28431 2.58859L3.35355 2.64645L8 7.293L12.6464 2.64645C12.8417 2.45118 13.1583 2.45118 13.3536 2.64645C13.5488 2.84171 13.5488 3.15829 13.3536 3.35355L8.707 8L13.3536 12.6464C13.5271 12.82 13.5464 13.0894 13.4114 13.2843L13.3536 13.3536C13.18 13.5271 12.9106 13.5464 12.7157 13.4114L12.6464 13.3536L8 8.707L3.35355 13.3536C3.15829 13.5488 2.84171 13.5488 2.64645 13.3536C2.45118 13.1583 2.45118 12.8417 2.64645 12.6464L7.293 8L2.64645 3.35355C2.47288 3.17999 2.4536 2.91056 2.58859 2.71569L2.64645 2.64645L2.58859 2.71569Z" fill="currentColor"/> </svg>',
+  dismissBig:'<svg width="20" height="20" viewBox="0 0 20 20" fill="none"> <path d="M4.08859 4.21569L4.14645 4.14645C4.32001 3.97288 4.58944 3.9536 4.78431 4.08859L4.85355 4.14645L10 9.293L15.1464 4.14645C15.32 3.97288 15.5894 3.9536 15.7843 4.08859L15.8536 4.14645C16.0271 4.32001 16.0464 4.58944 15.9114 4.78431L15.8536 4.85355L10.707 10L15.8536 15.1464C16.0271 15.32 16.0464 15.5894 15.9114 15.7843L15.8536 15.8536C15.68 16.0271 15.4106 16.0464 15.2157 15.9114L15.1464 15.8536L10 10.707L4.85355 15.8536C4.67999 16.0271 4.41056 16.0464 4.21569 15.9114L4.14645 15.8536C3.97288 15.68 3.9536 15.4106 4.08859 15.2157L4.14645 15.1464L9.293 10L4.14645 4.85355C3.97288 4.67999 3.9536 4.41056 4.08859 4.21569L4.14645 4.14645L4.08859 4.21569Z" fill="currentColor"/> </svg>',
+  ok:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none"> <path d="M1 8C1 4.13401 4.13401 1 8 1C11.866 1 15 4.13401 15 8C15 11.866 11.866 15 8 15C4.13401 15 1 11.866 1 8ZM10.8536 6.85355C11.0488 6.65829 11.0488 6.34171 10.8536 6.14645C10.6583 5.95118 10.3417 5.95118 10.1464 6.14645L7.25 9.04289L5.85355 7.64645C5.65829 7.45118 5.34171 7.45118 5.14645 7.64645C4.95118 7.84171 4.95118 8.15829 5.14645 8.35355L6.89645 10.1036C7.09171 10.2988 7.40829 10.2988 7.60355 10.1036L10.8536 6.85355Z" fill="#13a10e"/> </svg>',
+  okBig:'<svg width="32" height="32" viewBox="0 0 32 32" fill="none"> <path d="M2 16C2 8.26801 8.26801 2 16 2C23.732 2 30 8.26801 30 16C30 23.732 23.732 30 16 30C8.26801 30 2 23.732 2 16ZM22.7071 12.7071C23.0976 12.3166 23.0976 11.6834 22.7071 11.2929C22.3166 10.9024 21.6834 10.9024 21.2929 11.2929L14.5 18.0858L11.2071 14.7929C10.8166 14.4024 10.1834 14.4024 9.79289 14.7929C9.40237 15.1834 9.40237 15.8166 9.79289 16.2071L13.7929 20.2071C14.1834 20.5976 14.8166 20.5976 15.2071 20.2071L22.7071 12.7071Z" fill="#13a10e"/> </svg>',
+  no:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none"> <path d="M1 8C1 4.13401 4.13401 1 8 1C11.866 1 15 4.13401 15 8C15 11.866 11.866 15 8 15C4.13401 15 1 11.866 1 8ZM5 7.5C4.72386 7.5 4.5 7.72386 4.5 8C4.5 8.27614 4.72386 8.5 5 8.5H11C11.2761 8.5 11.5 8.27614 11.5 8C11.5 7.72386 11.2761 7.5 11 7.5H5Z" fill="#d13438"/> </svg>',
+  noBig:'<svg width="32" height="32" viewBox="0 0 32 32" fill="none"> <path d="M30 16C30 23.732 23.732 30 16 30C8.26801 30 2 23.732 2 16C2 8.26801 8.26801 2 16 2C23.732 2 30 8.26801 30 16ZM10 15C9.44772 15 9 15.4477 9 16C9 16.5523 9.44772 17 10 17H22C22.5523 17 23 16.5523 23 16C23 15.4477 22.5523 15 22 15H10Z" fill="#d13438"/> </svg>',
+  back:'<svg width="20" height="20" viewBox="0 0 20 20" fill="none"> <path d="M8.73171 16.7951C9.03264 17.0797 9.50733 17.0665 9.79196 16.7656C10.0766 16.4646 10.0634 15.9899 9.76243 15.7053L4.52339 10.7502H17.2471C17.6613 10.7502 17.9971 10.4144 17.9971 10.0002C17.9971 9.58598 17.6613 9.25019 17.2471 9.25019H4.52112L9.76243 4.29294C10.0634 4.00831 10.0766 3.53362 9.79196 3.23269C9.50733 2.93175 9.03264 2.91853 8.73171 3.20316L2.31449 9.2726C2.14819 9.42989 2.04819 9.63 2.01448 9.83879C2.00308 9.89077 1.99707 9.94478 1.99707 10.0002C1.99707 10.0578 2.00356 10.1139 2.01585 10.1677C2.05084 10.3735 2.15039 10.5704 2.31449 10.7256L8.73171 16.7951Z" fill="currentColor"/> </svg>',
+  export:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none"> <path d="M1.5 3C1.77614 3 2 3.22386 2 3.5V12C2 12.2761 1.77614 12.5 1.5 12.5C1.22386 12.5 1 12.2761 1 12V3.5C1 3.22386 1.22386 3 1.5 3ZM10.6464 3.64645C10.8417 3.45118 11.1583 3.45118 11.3536 3.64645L14.8536 7.14645C15.0488 7.34171 15.0488 7.65829 14.8536 7.85355L11.3536 11.3536C11.1583 11.5488 10.8417 11.5488 10.6464 11.3536C10.4512 11.1583 10.4512 10.8417 10.6464 10.6464L13.2929 8H4.5C4.22386 8 4 7.77614 4 7.5C4 7.22386 4.22386 7 4.5 7H13.2929L10.6464 4.35355C10.4512 4.15829 10.4512 3.84171 10.6464 3.64645Z" fill="currentColor"/> </svg>',
+  link:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none"> <path d="M9.49999 4H10.5C12.433 4 14 5.567 14 7.5C14 9.36856 12.5357 10.8951 10.6941 10.9948L10.5023 11L9.5023 11.0046C9.22616 11.0059 9.00127 10.783 8.99999 10.5069C8.99888 10.2614 9.17481 10.0565 9.40787 10.0131L9.4977 10.0046L10.5 10C11.8807 10 13 8.88071 13 7.5C13 6.17452 11.9685 5.08996 10.6644 5.00532L10.5 5H9.49999C9.22386 5 8.99999 4.77614 8.99999 4.5C8.99999 4.25454 9.17687 4.05039 9.41012 4.00806L9.49999 4H10.5H9.49999ZM5.5 4H6.5C6.77614 4 7 4.22386 7 4.5C7 4.74546 6.82312 4.94961 6.58988 4.99194L6.5 5H5.5C4.11929 5 3 6.11929 3 7.5C3 8.82548 4.03154 9.91004 5.33562 9.99468L5.5 10H6.5C6.77614 10 7 10.2239 7 10.5C7 10.7455 6.82312 10.9496 6.58988 10.9919L6.5 11H5.5C3.567 11 2 9.433 2 7.5C2 5.63144 3.46428 4.10487 5.30796 4.00518L5.5 4H6.5H5.5ZM5.50023 7L10.5002 7.0023C10.7764 7.00242 11.0001 7.22638 11 7.50252C10.9999 7.74798 10.8229 7.95205 10.5897 7.99428L10.4998 8.0023L5.49977 8C5.22363 7.99987 4.99987 7.77591 5 7.49977C5.00011 7.25431 5.17708 7.05024 5.41035 7.00801L5.50023 7Z" fill="currentColor"/> </svg>',
+  clearfmt:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none"> <path d="M2 8C2 4.68629 4.68629 2 8 2C11.3137 2 14 4.68629 14 8C14 11.3137 11.3137 14 8 14C4.68629 14 2 11.3137 2 8ZM8 1C4.13401 1 1 4.13401 1 8C1 11.866 4.13401 15 8 15C11.866 15 15 11.866 15 8C15 4.13401 11.866 1 8 1ZM6.35355 5.64645C6.15829 5.45118 5.84171 5.45118 5.64645 5.64645C5.45118 5.84171 5.45118 6.15829 5.64645 6.35355L7.29289 8L5.64645 9.64645C5.45118 9.84171 5.45118 10.1583 5.64645 10.3536C5.84171 10.5488 6.15829 10.5488 6.35355 10.3536L8 8.70711L9.64645 10.3536C9.84171 10.5488 10.1583 10.5488 10.3536 10.3536C10.5488 10.1583 10.5488 9.84171 10.3536 9.64645L8.70711 8L10.3536 6.35355C10.5488 6.15829 10.5488 5.84171 10.3536 5.64645C10.1583 5.45118 9.84171 5.45118 9.64645 5.64645L8 7.29289L6.35355 5.64645Z" fill="currentColor"/> </svg>',
+  bullets:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none"> <path d="M2 4.5C2.55228 4.5 3 4.05228 3 3.5C3 2.94772 2.55228 2.5 2 2.5C1.44772 2.5 1 2.94772 1 3.5C1 4.05228 1.44772 4.5 2 4.5ZM2 9C2.55228 9 3 8.55228 3 8C3 7.44772 2.55228 7 2 7C1.44772 7 1 7.44772 1 8C1 8.55228 1.44772 9 2 9ZM3 12.5C3 13.0523 2.55228 13.5 2 13.5C1.44772 13.5 1 13.0523 1 12.5C1 11.9477 1.44772 11.5 2 11.5C2.55228 11.5 3 11.9477 3 12.5ZM5.5 3C5.22386 3 5 3.22386 5 3.5C5 3.77614 5.22386 4 5.5 4H14.5C14.7761 4 15 3.77614 15 3.5C15 3.22386 14.7761 3 14.5 3H5.5ZM5 8C5 7.72386 5.22386 7.5 5.5 7.5H14.5C14.7761 7.5 15 7.72386 15 8C15 8.27614 14.7761 8.5 14.5 8.5H5.5C5.22386 8.5 5 8.27614 5 8ZM5.5 12C5.22386 12 5 12.2239 5 12.5C5 12.7761 5.22386 13 5.5 13H14.5C14.7761 13 15 12.7761 15 12.5C15 12.2239 14.7761 12 14.5 12H5.5Z" fill="currentColor"/> </svg>',
+  numlist:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none"> <path d="M12.6842 1.01091C12.8773 1.05479 13.0137 1.2207 13.0137 1.41166V4.70581C13.0137 4.93322 12.8222 5.11757 12.586 5.11757C12.3497 5.11757 12.1582 4.93322 12.1582 4.70581V2.57963C11.9717 2.73831 11.7506 2.89181 11.4941 3.01526C11.2828 3.11697 11.0259 3.03452 10.9202 2.83112C10.8146 2.62771 10.9002 2.38037 11.1115 2.27867C11.4653 2.10836 11.7405 1.84713 11.9312 1.61767C12.0253 1.50441 12.0955 1.40286 12.1415 1.33097C12.1627 1.2978 12.1834 1.26423 12.2022 1.22973C12.2945 1.06158 12.4885 0.966435 12.6842 1.01091ZM11.1547 7.05586C10.9877 6.89507 10.9876 6.63435 11.1547 6.47354L11.1557 6.47253L11.1569 6.47137L11.1599 6.46859L11.1678 6.46129C11.1739 6.45568 11.1818 6.44859 11.1915 6.44025C11.2109 6.42357 11.2373 6.40176 11.2706 6.3766C11.3369 6.32642 11.4315 6.26193 11.5521 6.19802C11.793 6.07042 12.1454 5.94109 12.5839 5.94111L12.5911 5.94117C12.9112 5.94637 13.2587 6.0263 13.5379 6.22535C13.8329 6.43563 14.0234 6.76107 14.0234 7.17649C14.0234 7.62757 13.8162 7.94311 13.5354 8.16839C13.3207 8.34059 13.0453 8.47067 12.8212 8.5765C12.7853 8.59348 12.7506 8.60985 12.7177 8.62568C12.4514 8.75385 12.2495 8.86678 12.1078 9.01691C12.0509 9.07712 12 9.14746 11.9612 9.23535H13.5957C13.8319 9.23535 14.0234 9.4197 14.0234 9.64712C14.0234 9.87453 13.8315 10.0589 13.5952 10.0589H11.4571C11.2209 10.0589 11.0294 9.87453 11.0294 9.64712C11.0294 9.13717 11.1998 8.75415 11.4748 8.46294C11.734 8.18843 12.0668 8.01827 12.3351 7.88909C12.3781 7.86841 12.4197 7.84859 12.4589 7.8299C12.6901 7.71973 12.8583 7.6396 12.9877 7.53573C13.1079 7.4393 13.168 7.34307 13.168 7.17649C13.168 7.02774 13.1107 6.94556 13.0288 6.88718C12.9318 6.81799 12.7747 6.76838 12.5803 6.76465C12.3214 6.76534 12.1117 6.84157 11.9646 6.91951C11.8909 6.95855 11.8349 6.99702 11.7992 7.02406C11.7814 7.0375 11.769 7.04787 11.7622 7.05372L11.7566 7.05867C11.5894 7.21663 11.3208 7.2157 11.1547 7.05586ZM12.0937 12.9412C12.0937 12.7137 12.2852 12.5294 12.5214 12.5294C12.8146 12.5294 12.9767 12.4498 13.0583 12.3786C13.1389 12.3083 13.172 12.221 13.1686 12.1331C13.1624 11.9737 13.0096 11.7059 12.5214 11.7059C12.1685 11.7059 11.9858 11.7896 11.9032 11.8426C11.86 11.8703 11.8367 11.8944 11.8274 11.9051L11.8239 11.9093C11.8276 11.9032 11.831 11.8969 11.8344 11.8906L11.8335 11.8922L11.8324 11.8943L11.8303 11.8981L11.8268 11.9042C11.8248 11.9077 11.8222 11.9116 11.8222 11.9116L11.8239 11.9093C11.7125 12.0985 11.4653 12.1726 11.2608 12.0742C11.0495 11.9725 10.9639 11.7251 11.0695 11.5217L11.0701 11.5205L11.0708 11.5193L11.0721 11.5168L11.0752 11.5112L11.0826 11.4982C11.0881 11.4888 11.0949 11.4778 11.1032 11.4655C11.1196 11.4409 11.1416 11.411 11.1703 11.3779C11.2279 11.3114 11.3115 11.2325 11.4287 11.1574C11.6669 11.0045 12.0188 10.8823 12.5214 10.8823C13.4019 10.8823 13.9976 11.438 14.0234 12.1022C14.0352 12.4048 13.9225 12.7081 13.6843 12.9412C13.9225 13.1743 14.0352 13.4775 14.0234 13.7801C13.9976 14.4443 13.4019 15 12.5214 15C12.0188 15 11.6669 14.8779 11.4287 14.725C11.3115 14.6498 11.2279 14.5709 11.1703 14.5044C11.1416 14.4713 11.1196 14.4414 11.1032 14.4168C11.0949 14.4045 11.0881 14.3935 11.0826 14.3841L11.0752 14.3711L11.0721 14.3655L11.0708 14.363L11.0701 14.3618L11.0695 14.3606C10.9639 14.1572 11.0495 13.9099 11.2608 13.8082C11.4653 13.7098 11.7125 13.7838 11.8239 13.973L11.8274 13.9772C11.8367 13.9879 11.86 14.012 11.9032 14.0397C11.9858 14.0927 12.1685 14.1765 12.5214 14.1765C13.0096 14.1765 13.1624 13.9086 13.1686 13.7493C13.172 13.6613 13.1389 13.574 13.0583 13.5037C12.9767 13.4325 12.8146 13.3529 12.5214 13.3529C12.2852 13.3529 12.0937 13.1686 12.0937 12.9412ZM2.5 3C2.22386 3 2 3.22386 2 3.5C2 3.77614 2.22386 4 2.5 4H8.5C8.77614 4 9 3.77614 9 3.5C9 3.22386 8.77614 3 8.5 3H2.5ZM2.5 7C2.22386 7 2 7.22386 2 7.5C2 7.77614 2.22386 8 2.5 8H8.5C8.77614 8 9 7.77614 9 7.5C9 7.22386 8.77614 7 8.5 7H2.5ZM2.5 11C2.22386 11 2 11.2239 2 11.5C2 11.7761 2.22386 12 2.5 12H8.5C8.77614 12 9 11.7761 9 11.5C9 11.2239 8.77614 11 8.5 11H2.5Z" fill="currentColor"/> </svg>',
+  docBig:'<svg width="48" height="48" viewBox="0 0 48 48" fill="none"><path d="M24 4H12.25C9.90279 4 8 5.90279 8 8.25V39.75C8 42.0972 9.90279 44 12.25 44H35.75C38.0972 44 40 42.0972 40 39.75V20H28.25C25.9028 20 24 18.0972 24 15.75V4ZM39.6263 17.5C39.4169 17.0342 39.1233 16.6055 38.7552 16.2374L27.7626 5.2448C27.3945 4.8767 26.9658 4.5831 26.5 4.3737V15.75C26.5 16.7165 27.2835 17.5 28.25 17.5H39.6263Z" fill="currentColor"/></svg>',
+  warn:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none"> <path d="M9.09184 2.63831C8.61488 1.78472 7.38669 1.7846 6.90956 2.63809L2.15682 11.1398C1.69103 11.973 2.29333 12.9997 3.2479 12.9997H12.7512C13.7056 12.9997 14.3079 11.9732 13.8424 11.14L9.09184 2.63831ZM8.75 10.25C8.75 10.6642 8.41421 11 8 11C7.58579 11 7.25 10.6642 7.25 10.25C7.25 9.83579 7.58579 9.5 8 9.5C8.41421 9.5 8.75 9.83579 8.75 10.25ZM7.5 8V5.5C7.5 5.22386 7.72386 5 8 5C8.27614 5 8.5 5.22386 8.5 5.5V8C8.5 8.27614 8.27614 8.5 8 8.5C7.72386 8.5 7.5 8.27614 7.5 8Z" fill="currentColor"/> </svg>',
+  home:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none"> <path d="M7.31299 1.26164C7.69849 0.897163 8.30151 0.897163 8.68701 1.26164L13.5305 5.84098C13.8302 6.12431 14 6.51853 14 6.93094V12.5002C14 13.3286 13.3284 14.0002 12.5 14.0002H10.5C9.67157 14.0002 9 13.3286 9 12.5002V10.0002C9 9.72407 8.77614 9.50021 8.5 9.50021H7.5C7.22386 9.50021 7 9.72407 7 10.0002V12.5002C7 13.3286 6.32843 14.0002 5.5 14.0002H3.5C2.67157 14.0002 2 13.3286 2 12.5002V6.93094C2 6.51853 2.1698 6.12431 2.46948 5.84098L7.31299 1.26164ZM8 1.98828L3.15649 6.56762C3.0566 6.66207 3 6.79347 3 6.93094V12.5002C3 12.7763 3.22386 13.0002 3.5 13.0002H5.5C5.77614 13.0002 6 12.7763 6 12.5002V10.0002C6 9.17179 6.67157 8.50022 7.5 8.50022H8.5C9.32843 8.50022 10 9.17179 10 10.0002V12.5002C10 12.7763 10.2239 13.0002 10.5 13.0002H12.5C12.7761 13.0002 13 12.7763 13 12.5002V6.93094C13 6.79347 12.9434 6.66207 12.8435 6.56762L8 1.98828Z" fill="currentColor"/> </svg>',
+  download:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none"> <path d="M3.5 13H12.5C12.7761 13 13 13.2239 13 13.5C13 13.7455 12.8231 13.9496 12.5899 13.9919L12.5 14H3.5C3.22386 14 3 13.7761 3 13.5C3 13.2545 3.17688 13.0504 3.41012 13.0081L3.5 13H12.5H3.5ZM7.91012 1.00806L8 1C8.24546 1 8.44961 1.17688 8.49194 1.41012L8.5 1.5V10.292L11.182 7.61091C11.3555 7.43735 11.625 7.41806 11.8198 7.55306L11.8891 7.61091C12.0627 7.78448 12.0819 8.0539 11.9469 8.24877L11.8891 8.31802L8.35355 11.8536C8.17999 12.0271 7.91056 12.0464 7.71569 11.9114L7.64645 11.8536L4.11091 8.31802C3.91565 8.12276 3.91565 7.80617 4.11091 7.61091C4.28448 7.43735 4.5539 7.41806 4.74877 7.55306L4.81802 7.61091L7.5 10.292V1.5C7.5 1.25454 7.67688 1.05039 7.91012 1.00806L8 1L7.91012 1.00806Z" fill="currentColor"/> </svg>',
+  refresh:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none"> <path d="M3 8C3 5.23858 5.23858 3 8 3C9.63527 3 11.0878 3.78495 12.0005 5H10C9.72386 5 9.5 5.22386 9.5 5.5C9.5 5.77614 9.72386 6 10 6H12.8904C12.8973 6.00014 12.9041 6.00014 12.911 6H13C13.2761 6 13.5 5.77614 13.5 5.5V2.5C13.5 2.22386 13.2761 2 13 2C12.7239 2 12.5 2.22386 12.5 2.5V4.03138C11.4009 2.78613 9.79253 2 8 2C4.68629 2 2 4.68629 2 8C2 11.3137 4.68629 14 8 14C11.1301 14 13.6999 11.6035 13.9756 8.54488C14.0003 8.26985 13.7975 8.0268 13.5225 8.00202C13.2474 7.97723 13.0044 8.1801 12.9796 8.45512C12.75 11.003 10.6079 13 8 13C5.23858 13 3 10.7614 3 8Z" fill="currentColor"/> </svg>',
+  loglist:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none"> <path d="M5 1C3.89543 1 3 1.89543 3 3V13C3 14.1046 3.89543 15 5 15H11C12.1046 15 13 14.1046 13 13V5.41421C13 5.01639 12.842 4.63486 12.5607 4.35355L9.64645 1.43934C9.36514 1.15804 8.98361 1 8.58579 1H5ZM4 3C4 2.44772 4.44772 2 5 2H8V4.5C8 5.32843 8.67157 6 9.5 6H12V13C12 13.5523 11.5523 14 11 14H5C4.44772 14 4 13.5523 4 13V3ZM11.7929 5H9.5C9.22386 5 9 4.77614 9 4.5V2.20711L11.7929 5ZM7 7.5C7 7.22386 7.22386 7 7.5 7H10.5C10.7761 7 11 7.22386 11 7.5C11 7.77614 10.7761 8 10.5 8H7.5C7.22386 8 7 7.77614 7 7.5ZM7.5 9C7.22386 9 7 9.22386 7 9.5C7 9.77614 7.22386 10 7.5 10H10.5C10.7761 10 11 9.77614 11 9.5C11 9.22386 10.7761 9 10.5 9H7.5ZM7 11.5C7 11.2239 7.22386 11 7.5 11H10.5C10.7761 11 11 11.2239 11 11.5C11 11.7761 10.7761 12 10.5 12H7.5C7.22386 12 7 11.7761 7 11.5ZM5.5 8C5.77614 8 6 7.77614 6 7.5C6 7.22386 5.77614 7 5.5 7C5.22386 7 5 7.22386 5 7.5C5 7.77614 5.22386 8 5.5 8ZM6 9.5C6 9.77614 5.77614 10 5.5 10C5.22386 10 5 9.77614 5 9.5C5 9.22386 5.22386 9 5.5 9C5.77614 9 6 9.22386 6 9.5ZM5.5 12C5.77614 12 6 11.7761 6 11.5C6 11.2239 5.77614 11 5.5 11C5.22386 11 5 11.2239 5 11.5C5 11.7761 5.22386 12 5.5 12Z" fill="currentColor"/> </svg>'
+};
+
+/* ============================================================
+   SEED DATA  — rows, supervisors and copy taken from the Figma file
+   ============================================================ */
+const UL  = {name:'Lucas Wong',   email:'lucas.wong@nyp.edu.sg',   role:'Unit Leader'};
+const CM  = {name:'Niki Clarissa', email:'niki.clarissa@nyp.edu.sg', role:'Course Manager'};
+const DD  = {name:'Ethan Mitchell', email:'ethan.mitchell@nyp.edu.sg', role:'Deputy Director'};
+const DD_REMARK = 'The diploma summary does not explain how the requested AR hardware will be shared across projects. Please revise the justification, attach the equipment usage plan and resubmit.';
+const CM_REJECT_REMARK = "The requested amount isn't supported by enough industry co-funding. Please confirm the sponsor's commitment in writing and attach a vendor quotation for the main equipment item.";
+const FYPC = {name:'Moorthi Raj',  email:'moorthi.raj@nyp.edu.sg',  role:'FYP Coordinator'};
+const AM   = {name:'Jessica Wang', email:'jessica.wang@nyp.edu.sg', role:'Admin Manager'};
+const DIC  = {name:'Dominic Halvorson', email:'dominic@nyp.edu.sg', role:'Directorate in Charge'};
+const DIR  = {name:'Ananta Noer',       email:'ananta@nyp.edu.sg',  role:'Director'};
+const PEOPLE = {UL:UL, CM:CM, DD:DD, FYPC:FYPC, AM:AM, DIC:DIC, DIR:DIR};
+const actor = () => PEOPLE[S.role] || UL;
+/* both director roles do the same job; only the name on the record differs */
+const isDD  = () => S.role==='DD';
+const CM_REMARK = 'The proposed budget of $4,200 exceeds the per-project cap for this diploma. Please revise the budget breakdown and clarify why the additional equipment is needed before resubmitting.';
+const RS_REMARK = 'Budget reduced to $3,800 and the equipment list trimmed to essentials. Added a short justification for the remaining items under Project Scope. Please review again.';
+
+/* option sets for the reference form's dropdowns */
+const OPT = {
+  dip:['DADE','DEEE','DCPE','DBDA'],
+  cil3:['Cat A – Industry Project Grant','Cat B – Industry Collaboration',
+        'Cat C – Industry Attachment','Cat D – Industry Inspired Project'],
+  seg:['Applied Research','Industry Project','Capstone Project','Competition Project'],
+  problem:['Not applicable','Submitted with proposal','Pending confirmation'],
+  company:['Not applicable','Seagate Technology – Lim Wei Ming','ST Engineering – Rachel Koh',
+           'Micron Semiconductor – Daniel Ong'],
+  sdg:['Not applicable','SDG 3 – Good Health and Well-being','SDG 4 – Quality Education',
+       'SDG 7 – Affordable and Clean Energy','SDG 9 – Industry, Innovation and Infrastructure',
+       'SDG 12 – Responsible Consumption and Production'],
+  adoption:['Not applicable','Level 1 – Awareness','Level 2 – Application','Level 3 – Integration'],
+  research:['Not applicable','Artificial Intelligence','Advanced Manufacturing','Digital Health',
+            'Sustainability & Green Technology'],
+  ai:['Yes','No'],
+  staff:['Gabriel Nasution','Delbert Runte','Estelle Kling','Nicholas Parker','Siti Nurhaliza','Ahmad Razif'],
+  co:['None','Gabriel Nasution','Delbert Runte','Estelle Kling','Nicholas Parker','Siti Nurhaliza','Ahmad Razif']
+};
+
+const FYPC_REMARK = 'The proposed budget of $4,200 exceeds the per-project cap for this diploma. '
+  + 'Please revise the budget breakdown and clarify why the additional fund is required.';
+const AM_REMARK = 'The cost centre quoted in the covering memo does not match the one approved for AY2026. '
+  + 'Please correct the memo and resubmit.';
+
+function seed(){
+  return {
+    role:'UL',               // which role the sidebar is currently acting as
+    ddFilters:{q:'', ay:'2026/2027', sem:'Semester 1'},
+    collated:false,
+    windowClosed:false,      // simulated "submission window closed" trigger
+    /* ---- Workflow B: fund approval across the school ----
+       DADE is the diploma the A1-A3 chain actually produces, so its figures and
+       status are read off the live proposals rather than stored here. The other
+       diplomas arrive from Course Managers this prototype does not model, so they
+       are seeded in the states the Figma frame draws. */
+    diplomas:[
+      { sn:1,  code:'DADE', live:true },
+      { sn:2,  code:'DADM', projects:15, budget:4500, status:'Rejected', remark:FYPC_REMARK,
+        history:[h('no','Rejected by FYP Coordinator',FYPC.name,'27 Aug 2026 \u00b7 14:20',FYPC_REMARK)] },
+      { sn:3,  code:'DASM', projects:30, budget:6000, status:'Return submitted', history:null },
+      { sn:4,  code:'DBME', projects:25, budget:5200, status:'Submitted', history:null },
+      { sn:5,  code:'DEB',  projects:18, budget:4800, status:'Submitted', history:null },
+      { sn:6,  code:'DECE', projects:22, budget:5300, status:'Submitted', history:null },
+      { sn:7,  code:'DIME', projects:27, budget:5700, status:'Submitted', history:null },
+      { sn:8,  code:'DNMS', projects:12, budget:4400, status:'Submitted', history:null },
+      { sn:9,  code:'DAAT', projects:19, budget:4900, status:'Submitted', history:null },
+      { sn:10, code:'DRM',  projects:16, budget:4600, status:'Submitted', history:null }
+    ],
+    fund:{ amendOpen:true, openDip:null, collated:false,
+           filters:{ q:'', ay:'2026/2027', sem:'Semester 1' },
+           detail:{ q:'', cat:'All CAT' },
+           attach:{ dips:'none', cat:'none' },
+           readiness:null, lock:null,     // set by the Director's final approval
+           summary:'', request:null, requests:[],
+           log:[ {date:'26/05/2026', status:'Complete', reason:'-'} ] },
+    cm:{ attach:{state:'none', readyAt:0, file:'Diploma DADE proposal.pdf'},
+         summary:'', submittedToDD:false, request:null,
+         log:[ {date:'26/05/2026', status:'Failed',   reason:'Failed to generate attachment'},
+               {date:'25/05/2026', status:'Complete', reason:'-'} ] },
+    notifications:[],
+    filters:{q:'', cat:'All CAT', status:'All project status.'},
+    view:'list',
+    openId:null,
+    tab:0,
+    proposals:[
+      { stage:'UL', collatedToCM:false, id:1, title:'Edge-AI visual inspection for PCB assembly', supervisor:'Gabriel Nasution',
+        email:'gabriel.nasution@nyp.edu.sg', cat:'A', ooe:2000, it:1800, status:'Submitted',
+        objectives:'1. Build a camera rig that captures board images at line speed.\n2. Train a defect classifier that runs on an edge device.\n3. Report false-call rates against the current manual check.',
+        scope:'Covers image capture, model training and on-line inference for two SMT lines at the partner site. Excludes changes to the existing AOI hardware.',
+        deliverables:'Working edge inference prototype, labelled image dataset, evaluation report and handover documentation.',
+        dip:'DEEE', cil3:'Cat A – Industry Project Grant', seg:'Industry Project',
+        crm:'IP-20260041127', problem:'Not applicable', company:'Not applicable',
+        sdg:'SDG 9 – Industry, Innovation and Infrastructure', adoption:'Level 2 – Application',
+        research:'Artificial Intelligence', ai:'Yes', co:'Siti Nurhaliza',
+        students:[{d:'DADE',a1:1,a2:1,a3:3},{d:'DEEE',a1:2,a2:2,a3:1}],
+        history:[ h('ok','Submitted by Supervisor','Gabriel Nasution','25 Aug 2026 · 09:15') ] },
+
+      { stage:'UL', collatedToCM:false, id:2, title:'AI-driven quality control in semiconductor fabrication', supervisor:'Delbert Runte',
+        email:'delbert.runte@nyp.edu.sg', cat:'B', ooe:1750, it:1500, status:'Submitted',
+        objectives:'1. Collect inline wafer inspection data across two fab lines.\n2. Model yield loss against process parameters.\n3. Flag drift early enough for the line to respond.',
+        scope:'Data collection, modelling and alerting for two fab lines over one semester. Deployment to production is out of scope.',
+        deliverables:'Yield model, drift alerting dashboard and a written validation summary.',
+        dip:'DEEE', cil3:'Cat B – Industry Collaboration', seg:'Applied Research',
+        crm:'IP-20260044388', problem:'Not applicable', company:'Micron Semiconductor – Daniel Ong',
+        sdg:'SDG 12 – Responsible Consumption and Production', adoption:'Level 2 – Application',
+        research:'Advanced Manufacturing', ai:'Yes', co:'None',
+        students:[{d:'DEEE',a1:2,a2:1,a3:2}],
+        history:[ h('ok','Submitted by Supervisor','Delbert Runte','25 Aug 2026 · 10:02') ] },
+
+      { stage:'UL', collatedToCM:false, id:3, title:'Deep learning for automated defect detection in solar cells', supervisor:'Estelle Kling',
+        email:'estelle.kling@nyp.edu.sg', cat:'A', ooe:1900, it:1650, status:'Rejected',
+        objectives:'1. Assemble an electroluminescence image set of cracked and sound cells.\n2. Train and validate a detection model on that set.\n3. Compare throughput against the current visual inspection step.',
+        scope:'Electroluminescence imaging of monocrystalline cells only. Field deployment and module-level inspection are excluded.',
+        deliverables:'Annotated EL dataset, trained detection model, throughput comparison report.',
+        dip:'DEEE', cil3:'Cat A – Industry Project Grant', seg:'Applied Research',
+        crm:'RP-20260018842', problem:'Not applicable', company:'Not applicable',
+        sdg:'SDG 7 – Affordable and Clean Energy', adoption:'Level 3 – Integration',
+        research:'Sustainability & Green Technology', ai:'Yes', co:'None',
+        students:[{d:'DADE',a1:1,a2:2,a3:2}],
+        history:[ h('ok','Submitted by Supervisor','Estelle Kling','25 Aug 2026 · 09:40'),
+                  h('ok','Collated by Unit Leader','Ahmad Razif','27 Aug 2026 · 14:20'),
+                  h('no','Rejected by Course Manager','Tan Wai','27 Aug 2026 · 14:20', CM_REMARK) ] },
+
+      { stage:'UL', collatedToCM:false, id:4, title:'AI on Medical', supervisor:'Nicholas Parker',
+        email:'nicholas.parker@nyp.edu.sg', cat:'A', ooe:1800, it:2000, status:'Return Submitted',
+        objectives:'1. Develop activities to help children pick up literacy skills\n2. Develop a progress tracking feature for parents and educators to monitor learning outcomes.\n3. Design an engaging and age-appropriate user interface that encourages sustained interaction.',
+        scope:'Mobile learning activities and a progress dashboard for children aged 5 to 8. Clinical validation is out of scope.',
+        deliverables:'Interactive prototype, progress tracking dashboard, usability test findings and a final report.',
+        dip:'DADE', cil3:'Cat A – Industry Project Grant', seg:'Industry Project',
+        crm:'IP-20260039015', problem:'Not applicable', company:'Not applicable',
+        sdg:'SDG 4 – Quality Education', adoption:'Level 2 – Application',
+        research:'Digital Health', ai:'Yes', co:'Siti Nurhaliza',
+        students:[{d:'DADE',a1:1,a2:1,a3:3},{d:'DEEE',a1:2,a2:2,a3:1}],
+        history:[ h('ok','Submitted by Supervisor','Siti Nurhaliza','25 Aug 2026 · 09:15'),
+                  h('ok','Collated by Unit Leader','Ahmad Razif','27 Aug 2026 · 14:20'),
+                  h('no','Rejected by Course Manager','Tan Wai','27 Aug 2026 · 14:20', CM_REMARK),
+                  h('ok','Return Submitted by Supervisor','Tan wai','27 Aug 2026 · 14:20', RS_REMARK) ] },
+
+      /* ---- came back down from the Diploma Director, waiting to be collated again ---- */
+      { stage:'CM', collatedToCM:false, id:105, ddRejected:false, title:'AR wayfinding for campus visitors', supervisor:'Estelle Kling',
+        email:'estelle.kling@nyp.edu.sg', cat:'B', ooe:1750, it:1600, status:'Submitted',
+        objectives:'1. Map the main campus walkways into a navigable graph.\n2. Overlay turn-by-turn guidance in AR.\n3. Test wayfinding success with first-time visitors.',
+        scope:'Main campus outdoor walkways and two building lobbies. Indoor floor-level routing is excluded.',
+        deliverables:'AR prototype, campus route graph, visitor test report.',
+        dip:'DADE', cil3:'Cat B \u2013 Industry Collaboration', seg:'Capstone Project',
+        crm:'IP-20260051904', problem:'Not applicable', company:'Not applicable',
+        sdg:'SDG 9 \u2013 Industry, Innovation and Infrastructure', adoption:'Level 1 \u2013 Awareness',
+        research:'Artificial Intelligence', ai:'Yes', co:'None',
+        students:[{d:'DADE',a1:1,a2:1,a3:1}],
+        history:[ h('ok','Submitted by Supervisor','Estelle Kling','18 Aug 2026 \u00b7 15:10') ] }
+    ]
+  };
+}
+function h(kind,title,who,when,remark){ return {kind,title,who,when,remark:remark||''}; }
+
+let S = seed();
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = n => '$' + Number(n).toLocaleString('en-US');
+const prop = id => S.proposals.find(p=>p.id===id);
+/* One pool of records, so a status change made by one role is the status the other sees.
+   What differs is reach: the Course Manager only receives proposals once a Unit Leader
+   has collated them. */
+const stageRows = () => S.role==='CM' ? S.proposals.filter(p=>p.collatedToCM) : S.proposals;
+/* roles that only read and decide on the school-wide fund request */
+const isApprover = () => S.role==='AM' || S.role==='DIC' || S.role==='DIR';
+/* roles whose home is the fund workflow rather than the proposal workflow */
+const isFund = () => S.role==='FYPC' || isApprover();
+const allSubmitted = () => { const r = stageRows();
+  return r.length > 0 && r.every(p => p.status === 'Submitted'); };   // an empty list is not 'all Submitted'
+const stClass = s => s==='Submitted'?'st-Submitted' : s==='Approved'?'st-Approved'
+                   : s==='Rejected'?'st-Rejected' : 'st-Return';
+function stamp(){
+  const d=new Date();
+  const m=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()];
+  const hh=String(d.getHours()).padStart(2,'0'), mm=String(d.getMinutes()).padStart(2,'0');
+  return `${d.getDate()} ${m} ${d.getFullYear()} · ${hh}:${mm}`;
+}
+
+/* ---------- banner ---------- */
+let bannerTimer=null;
+function banner(text, sub, kind){
+  clearTimeout(bannerTimer);
+  /* Figma draws a single line: icon, message, dismiss. The second argument is kept so
+     call sites stay readable, but it is not shown. */
+  $('#bannerSlot').innerHTML =
+    `<div class="banner ${kind==='info'?'info':''}" role="status">
+       <div class="banner-main">${kind==='info'?I.info:I.ok}
+         <div class="banner-txt">${esc(text)}</div>
+       </div>
+       <button class="x" aria-label="Dismiss" onclick="clearBanner()">${I.dismiss}</button>
+     </div>`;
+  bannerTimer = setTimeout(clearBanner, 9000);
+}
+function clearBanner(){ clearTimeout(bannerTimer); $('#bannerSlot').innerHTML=''; }
+
+/* ---------- simulated e-mail ---------- */
+function sendMail(p, subject, recipients){
+  recipients.forEach(r=>S.notifications.unshift({
+    when:stamp(), to:r.name, email:r.email, role:r.role, project:p.title, subject
+  }));
+}
+
+/* ============================================================
+   SIDEBAR
+   ============================================================ */
+function navItem(label,{icon,sub,chev,page,parent}={}){
+  const active = page && S.view===page;
+  return `<button class="ni ${sub?'sub':''} ${active?'active':''} ${parent?'parent':''} ${page?'':'inert'}"
+    ${page?`onclick="go('${page}')"`:''}>
+    ${icon?icon:''}<span class="lbl">${esc(label)}</span>${chev?I.chevD:''}</button>`;
+}
+function renderNav(){
+  $('#nav').innerHTML = `
+  <div class="nav-scroll">
+    <div class="brandbox">
+      <div class="logo">
+        <span class="logomark"><span class="n">N</span><span class="y">Y</span><span class="p">P</span></span>
+        <span class="logotype">SEG FYP</span>
+      </div>
+      <div class="selectwrap">
+        <select class="sel" id="roleSel" aria-label="Role" onchange="switchRole(this.value)">
+          <option value="UL" ${S.role==='UL'?'selected':''}>Unit Leader</option>
+          <option value="CM" ${S.role==='CM'?'selected':''}>Course Manager</option>
+          <option value="DD" ${S.role==='DD'?'selected':''}>Deputy Director</option>
+          <option value="FYPC" ${S.role==='FYPC'?'selected':''}>FYP Coordinator</option>
+          <option value="AM" ${S.role==='AM'?'selected':''}>Admin Manager</option>
+          <option value="DIC" ${S.role==='DIC'?'selected':''}>Directorate in Charge</option>
+          <option value="DIR" ${S.role==='DIR'?'selected':''}>Director</option>
+        </select>${I.chev}
+      </div>
+    </div>
+    ${(isDD()||isFund())?'':`<div class="lucode"><span>LU Code</span><span>EGL300</span></div>`}
+    <div class="navlist">${isApprover()?`
+      ${navItem('Home',{icon:I.home})}
+      ${navItem('Project',{icon:I.folder,chev:1,parent:1})}
+      ${navItem('Browse All Submission',{sub:1})}
+      ${navItem('Fund Approval',{sub:1,page:'fundReq'})}
+      ${navItem('FYP Project',{sub:1})}
+      ${navItem('Student Assessment',{icon:I.doc})}
+      ${navItem('Archived Data',{icon:I.folderBack})}
+      ${navItem('Useful Link',{icon:I.star})}`:isFund()?`
+      ${navItem('Home',{icon:I.home})}
+      ${navItem('Project',{icon:I.folder,chev:1,parent:1})}
+      ${navItem('Browse All Submission',{sub:1})}
+      ${navItem('Fund Approval',{sub:1,page:'fund'})}
+      ${navItem('FYP Project',{sub:1})}
+      ${navItem('Student Assessment',{icon:I.doc})}
+      ${navItem('Notification',{icon:I.bell,chev:1,page:'log'})}
+      ${navItem('Setting',{icon:I.gear,chev:1})}
+      ${navItem('Archived Data',{icon:I.folderBack})}`:isDD()?`
+      ${navItem('Home',{icon:I.home})}
+      ${navItem('Project',{icon:I.folder,chev:1,parent:1})}
+      ${navItem('Browse All Submission',{sub:1})}
+      ${navItem('Submission',{sub:1,page:'list'})}
+      ${navItem('Project Proposal',{sub:1})}
+      ${navItem('FYP Project',{sub:1})}
+      ${navItem('Student',{icon:I.person})}
+      ${navItem('Student Assessment',{icon:I.doc})}
+      ${navItem('Archived Data',{icon:I.folderBack})}
+      ${navItem('Useful Link',{icon:I.star})}`:S.role==='CM'?`
+      ${navItem('Home',{icon:I.home})}
+      ${navItem('Project',{icon:I.folder,chev:1,parent:1})}
+      ${navItem('Browse All Submission',{sub:1})}
+      ${navItem('Submission',{sub:1,page:'list'})}
+      ${navItem('Project Proposal',{sub:1})}
+      ${navItem('Project Allocation',{sub:1})}
+      ${navItem('FYP Project',{sub:1})}
+      ${navItem('Assessment',{icon:I.doc,chev:1})}
+      ${navItem('Presentation Setup',{sub:1})}
+      ${navItem('Setting',{icon:I.gear,chev:1})}
+      ${navItem('Archived Data',{icon:I.folderBack})}`:`
+      ${navItem('Project',{icon:I.folder,chev:1})}
+      ${navItem('Browse All Submission',{sub:1})}
+      ${navItem('Submission',{sub:1,page:'list'})}
+      ${navItem('Project Proposal',{sub:1})}
+      ${navItem('Project Allocation',{sub:1})}
+      ${navItem('FYP Project',{sub:1})}
+      ${navItem('Assessment',{icon:I.doc,chev:1})}
+      ${navItem('Notification Log',{icon:I.bell,page:'log'})}
+      ${navItem('Setting',{icon:I.gear,chev:1})}
+      ${navItem('Diploma Management',{sub:1,page:'diploma'})}
+      ${navItem('Group Management',{sub:1})}
+      ${navItem('Student Management',{sub:1})}
+      ${navItem('Location Management',{sub:1})}
+      ${navItem('Archived Data',{icon:I.folderBack})}
+      ${navItem('Useful Link',{icon:I.star})}`}
+    </div>
+  </div>
+  <div class="navfoot">
+    <div class="semcard">
+      <div class="semrow">${I.cal}<b>${S.role==='CM'?'AY2026 S1':'AY2026 S1 - B1 &amp; B2'}</b>${I.info}</div>
+      ${(isDD()||isFund())?'':`<div><div class="semlbl">Project Proposal</div>
+        <div class="semnum">10/30</div><div class="semsub">Submitted/target</div></div>`}
+    </div>
+    <div class="usercard">
+      <span class="avatar">${I.person}</span>
+      <span class="uinfo"><b>${esc(actor().name)}</b><span>${esc(actor().email)}</span></span>
+      <button class="signout" aria-label="Sign out" onclick="outOfScope('Sign out')">${I.signout}</button>
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+   TOP BAR
+   ============================================================ */
+/* when the proposal was last submitted, read off its own approval history */
+function submittedAt(p){
+  const e = [...(p.history||[])].reverse()
+    .find(x => /^(Submitted|Resubmitted)\b/.test(x.title||''));
+  return e ? String(e.when).replace(' \u00b7 ', ', ') : '';
+}
+
+function renderTop(){
+  const t=$('#topbar');
+  if(S.view==='fund'){
+    const tt=dipTotals(), why=collateBlocker();
+    /* once a request has been raised the button keeps its collated label, but it
+       stays live: rejecting a diploma afterwards means collating the corrected
+       figures again before the request can go back up the chain */
+    const done = !!S.fund.request;
+    const ok = collatable();
+    t.innerHTML=`
+      <div class="tb-left"><div>
+        <div class="tb-title">Fund Approval</div>
+        <div class="tb-sub">${tt.diplomas} diplomas &middot; ${tt.projects} projects
+          &middot; AY ${esc(S.fund.filters.ay)} &middot; ${esc(S.fund.filters.sem)}</div>
+      </div></div>
+      <div class="tb-actions">
+        <button class="btn ${!ok?'':done?'btn-outline':'btn-primary'}" ${ok?'':'disabled'} id="collateAllBtn"
+          title="${ok?(done?'Collate the corrected figures again'
+                           :'Approve every diploma and open the school-wide collation'):esc(why)}"
+          onclick="approveAllAndCollate()">${I.ok}${done?'Approved and Collated':'Approved and Collate All'}</button>
+        <button class="btn btn-outline" onclick="outOfScope('Export')">${I.export}Export</button>
+      </div>`;
+  } else if(S.view==='fundDetail'){
+    const d=dipOf(S.fund.openDip)||{code:'',projects:0};
+    const n=dipProjects(d.code).length;
+    const canReject = S.role==='FYPC' && d.status!=='Rejected';
+    t.innerHTML=`
+      <div class="tb-left">
+        <button class="backbtn" aria-label="Back" onclick="go('fund')">${I.back}</button>
+        <div>
+          <div class="tb-title">${esc(d.code)} Fund Approval Details</div>
+          <div class="tb-sub">Showing ${n} proposals &middot; AY ${esc(S.fund.filters.ay)}
+            &middot; ${esc(S.fund.filters.sem)} &middot; Diploma ${esc(d.code)} &middot; All CATs</div>
+        </div>
+      </div>
+      <div class="tb-actions">
+        <button class="btn btn-danger" ${canReject?'':'disabled'}
+          title="${canReject?'Reject this diploma\'s fund request':'Already rejected'}"
+          onclick="openDipReject()">Reject</button>
+      </div>`;
+  } else if(S.view==='fundCollation'){
+    t.innerHTML=`
+      <div class="tb-left"><div class="tb-title">Fund Approval Collation</div></div>
+      <div class="tb-actions">
+        <button class="linkbtn" onclick="go('fundGenlog')">View Generate Log</button>
+      </div>`;
+  } else if(S.view==='fundGenlog'){
+    t.innerHTML=`
+      <div class="tb-left">
+        <button class="backbtn" aria-label="Back" onclick="go('fundCollation')">${I.back}</button>
+        <div><div class="tb-title">Collation Status Log</div></div>
+      </div><div class="tb-actions"></div>`;
+  } else if(S.view==='fundReq'){
+    t.innerHTML=`
+      <div class="tb-left"><div>
+        <div class="tb-title">Fund Approval</div>
+        <div class="tb-sub">AY ${esc(S.fund.filters.ay)} &middot; ${esc(S.fund.filters.sem)}</div>
+      </div></div><div class="tb-actions"></div>`;
+  } else if(S.view==='fundReqDetail'){
+    const r=S.fund.request, mine=myTurn();
+    t.innerHTML=`
+      <div class="tb-left">
+        <button class="backbtn" aria-label="Back" onclick="go(fundHome())">${I.back}</button>
+        <div>
+          <div class="tb-title">${S.role==='DIC'||S.role==='DIR'
+            ?'Fund Approval Details':'Fund Approval Collation Details'}</div>
+          ${r?`<div class="tb-sub">${esc(r.id)} &middot; ${r.total} projects &middot; ${money(r.budget)}
+            &middot; AY ${esc(r.ay)} &middot; ${esc(r.sem)}</div>`:''}
+        </div>
+      </div>
+      <div class="tb-actions">
+        ${mine?`<button class="btn btn-primary" onclick="openFundApprove()">Approved</button>
+                <button class="btn btn-danger" onclick="openFundReject()">Reject</button>`:''}
+      </div>`;
+  } else if(S.view==='list' && isDD()){
+    const n = S.proposals.length;
+    t.innerHTML=`
+      <div class="tb-left"><div>
+        <div class="tb-title">Submission Approval</div>
+        <div class="tb-sub">DADE Diploma &middot; ${n} projects &middot; AY ${esc(S.ddFilters.ay)}
+          &middot; ${esc(S.ddFilters.sem)} &middot; All CAT</div>
+      </div></div><div class="tb-actions"></div>`;
+  } else if(S.view==='ddDetail'){
+    const r=S.cm.request, open = r && r.status==='Submitted';
+    t.innerHTML=`
+      <div class="tb-left">
+        <button class="backbtn" aria-label="Back" onclick="go('list')">${I.back}</button>
+        <div><div class="tb-title">Proposal Request Collation Details</div></div>
+      </div>
+      <div class="tb-actions">
+        ${open?`<button class="btn btn-primary" onclick="openDDApprove()">Approved</button>
+                <button class="btn btn-danger" onclick="openDDReject()">Reject</button>`:''}
+      </div>`;
+  } else if(S.view==='diploma'){
+    t.innerHTML=`
+      <div class="tb-left">
+        <button class="backbtn" aria-label="Back" onclick="go('list')">${I.back}</button>
+        <div><div class="tb-title">Diploma Management</div></div>
+      </div><div class="tb-actions"></div>`;
+  } else if(S.view==='list'){
+    const closed = S.windowClosed;
+    const cm = S.role==='CM';
+    /* UL: closing the submission window unlocks collation to the Course Manager.
+       CM: every proposal must be Submitted before the batch can go to the Diploma Director. */
+    const ready = allSubmitted();
+    const canCollate = cm ? (ready && !S.cm.submittedToDD)
+                          : (ready && closed && !S.collated);
+    const why = cm
+      ? (S.cm.submittedToDD ? 'Already submitted to the Diploma Director'
+                            : 'Every proposal must be Submitted before you can collate')
+      : (S.collated ? 'Already collated to the Course Manager'
+         : !ready   ? 'Every proposal must be Submitted before you can collate'
+                    : 'Close the submission window before collating');
+    t.innerHTML=`
+      <div class="tb-left"><div>
+        <div class="tb-title">Submission</div>
+        <div class="tb-meta">
+          <span class="st ${closed?'closed':'open'}">${closed?'CLOSED':'OPEN'}</span>
+          <span class="dash">-</span><span class="win">Current window 2–20 Sep 2026</span>
+        </div>
+      </div></div>
+      <div class="tb-actions">
+        ${cm?`<button class="btn btn-outline" onclick="outOfScope('Project Target')">Project Target</button>`:''}
+        <button class="btn ${canCollate?'btn-outline':''}" ${canCollate?'':'disabled'}
+          id="collateBtn" title="${canCollate?(cm?'Collate all proposals to the Diploma Director':'Collate all proposals to the Course Manager'):why}"
+          onclick="collateAll()">Collate all</button>
+        ${cm?'':(()=>{ const ready=!!S.fund.readiness;
+          return `<button class="btn ${ready?'btn-outline':''}" ${ready?'':'disabled'}
+            title="${ready?'Send the approved project list to your students'
+                          :'Available once the Director has given final approval to the fund request'}"
+            onclick="notifyStudents()">${I.bell}Notify Student</button>`; })()}
+        <button class="btn btn-outline" onclick="outOfScope('Export')">${I.export}Export</button>
+      </div>`;
+  } else if(S.view==='collation'){
+    t.innerHTML=`
+      <div class="tb-left"><div class="tb-title">Proposal Request Collation</div></div>
+      <div class="tb-actions">
+        <button class="linkbtn" onclick="openGenerateLog()">View Generate Log</button>
+      </div>`;
+  } else if(S.view==='genlog'){
+    t.innerHTML=`
+      <div class="tb-left">
+        <button class="backbtn" aria-label="Back" onclick="go('collation')">${I.back}</button>
+        <div><div class="tb-title">View Generation Log</div></div>
+      </div><div class="tb-actions"></div>`;
+  } else if(S.view==='log'){
+    t.innerHTML=`
+      <div class="tb-left">
+        <button class="backbtn" aria-label="Back" onclick="go('list')">${I.back}</button>
+        <div><div class="tb-title">Notification Log</div></div>
+      </div><div class="tb-actions"></div>`;
+  } else {
+    const p=prop(S.openId);
+    /* a proposal the Diploma Director sent back is revised and resubmitted, not approved */
+    const revising = S.role==='CM' && p.ddRejected && p.status==='Rejected';
+    const canApprove = !revising && p.status!=='Submitted';
+    const canReject  = !revising && p.status!=='Rejected';
+    t.innerHTML=`
+      <div class="tb-left">
+        <button class="backbtn" aria-label="Back to Submission" onclick="leaveDetail()">${I.back}</button>
+        <div>
+          <div class="tb-title">${detailTitle()}</div>
+          ${submittedAt(p)?`<div class="tb-sub">Submitted at ${esc(submittedAt(p))}</div>`:''}
+        </div>
+      </div>
+      <div class="tb-actions">
+        ${revising?`<button class="btn btn-primary" onclick="openResubmit()">Submit</button>`:''}
+        ${canApprove?`<button class="btn btn-primary" onclick="approve()">Approve</button>`:''}
+        ${canReject?`<button class="btn btn-danger" onclick="openReject()">Reject</button>`:''}
+      </div>`;
+  }
+}
+
+/* ============================================================
+   LIST VIEW
+   ============================================================ */
+function visibleRows(){
+  const f=S.filters, q=f.q.trim().toLowerCase();
+  return stageRows().filter(p=>
+    (!q || p.title.toLowerCase().includes(q)) &&
+    (f.cat==='All CAT' || p.cat===f.cat) &&
+    (f.status==='All project status.' || p.status===f.status));
+}
+function renderList(){
+  const rows=visibleRows();
+  $('#content').innerHTML=`
+  <div class="card">
+    <div class="filters">
+      <div class="fgrow">
+        <label class="flabel" for="q">Search</label>
+        <input id="q" class="inp" placeholder="Search by project title" value="${esc(S.filters.q)}">
+      </div>
+      <div class="fgrow sm">
+        <label class="flabel" for="fcat">CAT</label>
+        <div class="selectwrap"><select id="fcat" class="sel">
+          ${['All CAT','A','B','C','D'].map(v=>`<option ${S.filters.cat===v?'selected':''}>${v}</option>`).join('')}
+        </select>${I.chev}</div>
+      </div>
+      <div class="fgrow sm">
+        <label class="flabel" for="fst">Project Status</label>
+        <div class="selectwrap"><select id="fst" class="sel">
+          ${['All project status.','Submitted','Rejected','Return Submitted']
+            .map(v=>`<option ${S.filters.status===v?'selected':''}>${v}</option>`).join('')}
+        </select>${I.chev}</div>
+      </div>
+      <button class="btn btn-primary" onclick="applyFilters()">Search</button>
+    </div>
+  </div>
+
+  ${S.role==='CM' && S.cm.request ? `
+  <div class="card">
+    <h2 class="cardtitle">Proposal Request</h2>
+    <table>
+      <colgroup><col style="width:18%"><col style="width:20%"><col style="width:22%"><col style="width:20%"><col></colgroup>
+      <thead><tr><th>Total Project</th><th>Total Budget</th><th>Last Modified</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody><tr>
+        <td>${S.cm.request.total}</td>
+        <td>${money(S.cm.request.budget)}</td>
+        <td>${esc(S.cm.request.modified)}</td>
+        <td class="${stClass(S.cm.request.status)}">${esc(S.cm.request.status)}</td>
+        <td><button class="tlink" onclick="go('collation')">View Details</button></td>
+      </tr></tbody>
+    </table>
+  </div>` : ''}
+
+  <div class="card" style="padding:16px">
+    <table>
+      <colgroup><col style="width:48px"><col style="width:23%"><col style="width:15%">
+        <col style="width:52px"><col style="width:10%"><col style="width:14%">
+        <col style="width:10%"><col style="width:12%"><col style="width:92px"></colgroup>
+      <thead><tr>
+        <th>S/N</th><th>Project</th><th>Supervisor</th><th>CAT</th><th>OOE Fund</th>
+        <th>IT/F&amp;E Recurrent Fund</th><th>Total Budget</th><th>Project Status</th><th>Actions</th>
+      </tr></thead>
+      <tbody>${rows.length?rows.map((p,i)=>`
+        <tr>
+          <td>${i+1}</td>
+          <td><button class="tlink" title="${esc(p.title)}" onclick="openProposal(${p.id})">${esc(p.title)}</button></td>
+          <td>${esc(p.supervisor)}</td>
+          <td>${p.cat}</td>
+          <td>${money(p.ooe)}</td>
+          <td>${money(p.it)}</td>
+          <td>${money(p.ooe+p.it)}</td>
+          <td class="${stClass(p.status)}">${p.status}</td>
+          <td><div class="acts">
+            <button class="a-edit" onclick="openProposal(${p.id})">Edit</button>
+            <button class="a-del" onclick="outOfScope('Delete')">Delete</button>
+          </div></td>
+        </tr>`).join(''):`
+        <tr><td colspan="9"><div class="empty"><span class="eico">${I.docBig}</span>
+          ${stageRows().length?`<b>No matching submission</b>
+            <p>Try a different search term or clear the filters.</p>`:`<b>Nothing collated yet</b>
+            <p>Proposals appear here once a Unit Leader collates them.</p>`}
+        </div></td></tr>`}
+      </tbody>
+    </table>
+  </div>`;
+
+  const q=$('#q');
+  q.addEventListener('input',e=>{S.filters.q=e.target.value; refreshTableOnly();});
+  q.addEventListener('keydown',e=>{if(e.key==='Enter')applyFilters();});
+  $('#fcat').addEventListener('change',e=>{S.filters.cat=e.target.value; refreshTableOnly();});
+  $('#fst').addEventListener('change',e=>{S.filters.status=e.target.value; refreshTableOnly();});
+}
+function refreshTableOnly(){
+  const pos=$('#q')?$('#q').selectionStart:0;
+  renderList(); renderTop();
+  const q=$('#q'); if(q && document.activeElement!==q){ q.focus(); q.setSelectionRange(pos,pos); }
+}
+function applyFilters(){ refreshTableOnly(); $('#q').blur(); }
+
+/* ============================================================
+   NOTIFICATION LOG
+   ============================================================ */
+function renderLog(){
+  $('#content').innerHTML=`
+  <div class="card" style="padding:16px">
+    <table>
+      <colgroup><col style="width:17%"><col style="width:20%"><col style="width:13%"><col><col style="width:24%"></colgroup>
+      <thead><tr><th>Date / Time</th><th>Recipient</th><th>Role</th><th>Project</th><th>Notification</th></tr></thead>
+      <tbody>${S.notifications.length?S.notifications.map(n=>`
+        <tr><td>${esc(n.when)}</td>
+            <td>${esc(n.to)}<div style="color:var(--grey2);font-size:13px">${esc(n.email)}</div></td>
+            <td>${esc(n.role)}</td><td>${esc(n.project)}</td><td>${esc(n.subject)}</td></tr>`).join(''):`
+        <tr><td colspan="5"><div class="empty"><span class="eico">${I.docBig}</span>
+          <b>No notifications yet</b>
+          <p>Emails triggered by approval, rejection and collation will be listed here.</p>
+        </div></td></tr>`}
+      </tbody>
+    </table>
+  </div>`;
+}
+
+/* ============================================================
+   DEPUTY DIRECTOR
+   ============================================================ */
+function ddVisibleRequest(){
+  const r=S.cm.request;
+  if(!r) return null;
+  const f=S.ddFilters, q=f.q.trim().toLowerCase();
+  if(f.ay!==r.ay || f.sem!==r.sem) return null;
+  if(q && !S.proposals.some(p=>p.title.toLowerCase().includes(q))) return null;
+  return r;
+}
+
+function renderDDList(){
+  const r=ddVisibleRequest();
+  $('#content').innerHTML=`
+  <div class="card">
+    <div class="filters">
+      <div class="fgrow">
+        <label class="flabel" for="ddq">Search</label>
+        <input id="ddq" class="inp" placeholder="Search by project title" value="${esc(S.ddFilters.q)}">
+      </div>
+      <div class="fgrow sm">
+        <label class="flabel" for="ddAy">Academic Year</label>
+        <div class="selectwrap"><select id="ddAy" class="sel">
+          ${['2026/2027','2025/2026'].map(v=>`<option ${S.ddFilters.ay===v?'selected':''}>${v}</option>`).join('')}
+        </select>${I.chev}</div>
+      </div>
+      <div class="fgrow sm">
+        <label class="flabel" for="ddSem">Semester</label>
+        <div class="selectwrap"><select id="ddSem" class="sel">
+          ${['Semester 1','Semester 2'].map(v=>`<option ${S.ddFilters.sem===v?'selected':''}>${v}</option>`).join('')}
+        </select>${I.chev}</div>
+      </div>
+      <button class="btn btn-primary" onclick="applyDDFilters()">Filter</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 class="cardtitle">Proposal Request</h2>
+    <table>
+      <colgroup><col style="width:18%"><col style="width:20%"><col style="width:22%"><col style="width:20%"><col></colgroup>
+      <thead><tr><th>Total Project</th><th>Total Budget</th><th>Last Modified</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody>${r?`
+        <tr>
+          <td>${r.total}</td>
+          <td>${money(r.budget)}</td>
+          <td>${esc(r.modified)}</td>
+          <td class="${stClass(r.status)}">${esc(r.status)}</td>
+          <td><button class="tlink" onclick="go('ddDetail')">View Details</button></td>
+        </tr>`:`
+        <tr><td colspan="5"><div class="empty"><span class="eico">${I.docBig}</span>
+          <b>${S.cm.request?'No matching submission':'Nothing submitted yet'}</b>
+          <p>${S.cm.request?'Try a different search term, academic year or semester.'
+            :'Proposal requests appear here once a Course Manager submits a collation.'}</p>
+        </div></td></tr>`}
+      </tbody>
+    </table>
+  </div>`;
+  const q=$('#ddq');
+  q.addEventListener('keydown',e=>{ if(e.key==='Enter') applyDDFilters(); });
+  $('#ddAy').addEventListener('change',e=>{S.ddFilters.ay=e.target.value;});
+  $('#ddSem').addEventListener('change',e=>{S.ddFilters.sem=e.target.value;});
+}
+function applyDDFilters(){
+  const q=$('#ddq'); if(q) S.ddFilters.q=q.value;
+  render();
+}
+
+function renderDDDetail(){
+  const r=S.cm.request;
+  if(!r){ go('list'); return; }
+  const first=r.history[0];
+  $('#content').innerHTML=`
+  <div class="crumb">
+    <button onclick="go('list')">Submission</button>
+    <span class="sep">/</span><span class="cur">Proposal Request Collation Details</span>
+  </div>
+
+  <div class="card statcard">
+    <div class="statrow">
+      <div class="statline">
+        <span class="badge">${first.kind==='ok'?I.okBig:I.noBig}</span>
+        <div>
+          <div class="stat-t">${esc(first.title)}</div>
+          <div class="stat-s">${esc(first.who)} - ${esc(first.when)}</div>
+        </div>
+      </div>
+      <button class="btn btn-outline" onclick="openRequestHistory()">See Approval History</button>
+    </div>
+  </div>
+
+  <div class="card ddpanels">
+    <div class="attachpanel">
+      <button class="chip ready" onclick="openAttachment()">${esc(S.cm.attach.file)}</button>
+    </div>
+    <div class="msgpanel">
+      <div class="rte-read">${S.cm.summary || '<span style="color:var(--grey2)">No message was written.</span>'}</div>
+    </div>
+  </div>`;
+}
+
+/* the generated project list, as the attachment would contain it */
+function openAttachment(){
+  const rows=S.proposals;
+  layer(`<div class="scrim" onclick="if(event.target===this)closeLayer()">
+    <div class="dialog" id="historyDlg" role="dialog" aria-modal="true" aria-label="Attachment">
+      <div class="dlg-head"><h2>${esc(S.cm.attach.file)}</h2>
+        <button class="x" aria-label="Close" onclick="closeLayer()">${I.dismissBig}</button></div>
+      <div class="dlg-body">
+        <table>
+          <colgroup><col style="width:44px"><col><col style="width:22%"><col style="width:52px"><col style="width:18%"></colgroup>
+          <thead><tr><th>S/N</th><th>Project</th><th>Supervisor</th><th>CAT</th><th>Total Budget</th></tr></thead>
+          <tbody>${rows.map((p,i)=>`<tr><td>${i+1}</td><td>${esc(p.title)}</td>
+            <td>${esc(p.supervisor)}</td><td>${p.cat}</td><td>${money(p.ooe+p.it)}</td></tr>`).join('')}</tbody>
+        </table>
+      </div>
+    </div></div>`);
+}
+
+function openRequestHistory(){
+  const r=S.cm.request;
+  layer(`<div class="scrim" onclick="if(event.target===this)closeLayer()">
+    <div class="dialog" id="historyDlg" role="dialog" aria-modal="true" aria-label="Approval History">
+      <div class="dlg-head"><h2>Approval History</h2>
+        <button class="x" aria-label="Close" onclick="closeLayer()">${I.dismissBig}</button></div>
+      <div class="dlg-body"><div class="hist">
+        ${r.history.map(e=>`
+          <div class="hitem">${e.kind==='ok'?I.ok:I.no}
+            <div class="hbody">
+              <div class="stat-t">${esc(e.title)}</div>
+              <div class="stat-s">${esc(e.who)} - ${esc(e.when)}</div>
+              ${e.remark?`<div class="hrem"><span class="fieldlbl">Remarks</span>
+                <div class="ro">${esc(e.remark)}</div></div>`:''}
+            </div>
+          </div>`).join('')}
+      </div></div>
+    </div></div>`);
+}
+
+/* ============================================================
+   PROPOSAL REQUEST COLLATION  (Course Manager)
+   ============================================================ */
+const attachReady = () => S.cm.attach.state==='ready';
+const summaryText = () => (S.cm.summary||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').trim();
+const canSubmitCollation = () => attachReady() && summaryText().length>0;
+
+function renderCollation(){
+  const a=S.cm.attach;
+  $('#content').innerHTML=`
+  <div class="crumb">
+    <button onclick="go('list')">Submission</button>
+    <span class="sep">/</span><span class="cur">Proposal Request Collation</span>
+  </div>
+
+  <div class="card" style="display:flex;flex-direction:column;gap:var(--s-lg)">
+    <div class="attachpanel">
+      <span class="chip ${a.state==='ready'?'ready':''} ${a.state==='generating'?'busy':''}">${esc(a.file)}</span>
+      ${a.state==='none'?`<button class="btn btn-primary" id="genBtn" onclick="generateAttachment()">${I.download}Generate Attachment</button>`:''}
+      ${a.state==='generating'?`<button class="btn btn-outline" id="refreshBtn" onclick="refreshAttachment()">${I.refresh}Refresh</button>`:''}
+      ${a.state==='failed'?`<button class="btn btn-danger" id="genBtn" onclick="generateAttachment()">${I.refresh}Retry</button>`:''}
+    </div>
+
+    <div class="rte">
+      <div class="rte-bar">
+        <button onclick="rte('formatBlock','p')" title="Format">Format ${I.chevD}</button>
+        <span class="sep"></span>
+        <button onclick="rte('bold')" title="Bold"><b>B</b></button>
+        <button onclick="rte('italic')" title="Italic"><i>I</i></button>
+        <button onclick="rte('underline')" title="Underline"><u>U</u></button>
+        <span class="sep"></span>
+        <button onclick="outOfScope('Insert link')" title="Link">${I.link}</button>
+        <button onclick="rte('removeFormat')" title="Clear formatting">${I.clearfmt}</button>
+        <span class="sep"></span>
+        <button onclick="rte('formatBlock','p')" title="Plain text">Tx</button>
+        <span class="sep"></span>
+        <button onclick="rte('insertUnorderedList')" title="Bulleted list">${I.bullets}</button>
+        <button onclick="rte('insertOrderedList')" title="Numbered list">${I.numlist}</button>
+        <button onclick="outOfScope('More formatting')" title="More">…</button>
+      </div>
+      <div class="rte-wrap">
+        <div class="rte-body" id="summaryBox" contenteditable="true" role="textbox"
+          aria-multiline="true" aria-label="Diploma summary">${S.cm.summary}</div>
+        <div class="rte-ph" id="summaryPh">Enter some <b>rich text</b> here....</div>
+      </div>
+    </div>
+
+    <div class="coll-foot">
+      <button class="btn btn-outline" onclick="go('list')">Cancel</button>
+      <button class="btn btn-primary" id="collSubmit" ${canSubmitCollation()?'':'disabled'}
+        title="${canSubmitCollation()?'Submit this request to the Diploma Director':submitBlockedWhy()}"
+        onclick="submitCollation()">Submit</button>
+    </div>
+  </div>`;
+
+  const box=$('#summaryBox');
+  const ph=()=>{ $('#summaryPh').style.display = summaryText().length ? 'none' : ''; };
+  box.addEventListener('input',()=>{ S.cm.summary=box.innerHTML; ph(); syncCollationSubmit(); });
+  ph();
+}
+
+/* ---------- View Generation Log (its own page, as drawn) ---------- */
+function renderGenLog(){
+  $('#content').innerHTML=`
+  <div class="crumb">
+    <button onclick="go('list')">Submission</button>
+    <span class="sep">/</span>
+    <button onclick="go('collation')">Proposal Request Collation</button>
+    <span class="sep">/</span><span class="cur">View Generation Log</span>
+  </div>
+
+  <div class="card">
+    <div class="loghead">
+      <h2>Generate Log</h2>
+      <button class="btn btn-outline" onclick="refreshGenLog()">${I.refresh}Refresh</button>
+    </div>
+    <table>
+      <colgroup><col style="width:34%"><col style="width:28%"><col></colgroup>
+      <thead><tr><th>Upload Date</th><th>Status</th><th>Failed Reason</th></tr></thead>
+      <tbody>${S.cm.log.length?S.cm.log.map(l=>`
+        <tr><td>${esc(l.date)}</td><td>${esc(l.status)}</td><td>${esc(l.reason)}</td></tr>`).join(''):`
+        <tr><td colspan="3"><div class="empty"><span class="eico">${I.docBig}</span>
+          <b>Nothing generated yet</b>
+          <p>Press Generate Attachment on the collation page to start.</p>
+        </div></td></tr>`}
+      </tbody>
+    </table>
+  </div>`;
+}
+function refreshGenLog(){
+  if(S.cm.attach.state==='generating'){ finishAttachment(); return; }
+  render();
+  banner('Generate log refreshed','','info');
+}
+
+function submitBlockedWhy(){
+  if(!attachReady()) return S.cm.attach.state==='generating'
+    ? 'The attachment is still generating — press Refresh to check progress'
+    : 'Generate the attachment first';
+  return 'Write the diploma summary first';
+}
+function syncCollationSubmit(){
+  const b=$('#collSubmit'); if(!b) return;
+  const ok=canSubmitCollation();
+  b.disabled=!ok;
+  b.title = ok ? 'Submit this request to the Diploma Director' : submitBlockedWhy();
+}
+function rte(cmd,arg){
+  const box=$('#summaryBox'); if(!box) return;
+  box.focus();
+  try{ document.execCommand(cmd,false,arg); }catch(e){}
+  S.cm.summary=box.innerHTML; syncCollationSubmit();
+}
+
+/* attachment generation: runs in the background, Refresh is how you learn the result */
+function longDate(){
+  const d=new Date();
+  const m=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sept','Oct','Nov','Dec'][d.getMonth()];
+  return `${d.getDate()} ${m} ${d.getFullYear()}`;
+}
+function today(){
+  const d=new Date(), p=n=>String(n).padStart(2,'0');
+  return `${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()}`;
+}
+function generateAttachment(){
+  const a=S.cm.attach;
+  a.state='generating';
+  S.cm.log.unshift({date:today(), status:'Generating', reason:'-'});
+  renderCollation();
+  banner('Generating PDF is In Progress','','info');
+}
+function finishAttachment(){
+  const a=S.cm.attach;
+  a.state='ready';
+  const row=S.cm.log.find(l=>l.status==='Generating');
+  if(row) row.status='Complete'; else S.cm.log.unshift({date:today(),status:'Complete',reason:'-'});
+  render();
+  banner('Attachment Generated Successfully');
+}
+/* Refresh is how the Course Manager picks up the result, and in the prototype the
+   generation has always finished by the time they press it. */
+function refreshAttachment(){
+  if(S.cm.attach.state!=='generating') return;
+  finishAttachment();
+}
+function openGenerateLog(){ go('genlog'); }
+
+function submitCollation(){
+  if(!canSubmitCollation()) return;
+  const btn=$('#collSubmit');
+  if(btn){ btn.disabled=true; btn.textContent='Submitting…'; }
+  setTimeout(()=>{
+    const rows=stageRows();
+    S.cm.submittedToDD=true;
+    S.cm.request={ total:rows.length,
+                   budget:rows.reduce((t,p)=>t+p.ooe+p.it,0),
+                   modified:longDate(), status:'Submitted', remark:'',
+                   ay:S.ddFilters.ay, sem:S.ddFilters.sem,
+                   history:[ h('ok','Collated by Course Manager', CM.name, stamp()) ] };
+    rows.forEach(p=>{
+      p.history.push(h('ok','Collated to Diploma Director by Course Manager',CM.name,stamp()));
+      sendMail(p,'Proposal request submitted to Diploma Director',[
+        {name:DD.name,email:DD.email,role:'Diploma Director'},
+        {name:CM.name,email:CM.email,role:'Course Manager'}]);
+    });
+    go('list');
+    banner('Proposal Request Submitted to Diploma Director');
+  },700);
+}
+
+/* ============================================================
+   DETAIL VIEW
+   ============================================================ */
+const TABS=['Project Details','Fund Request','Student Request','Project Category','Others'];
+
+function latest(p){ return p.history[p.history.length-1]; }
+function detailTitle(){ return S.role==='CM' ? 'Edit Proposal' : 'Edit Proposal (AY27S1)'; }
+
+function renderDetail(){
+  const p=prop(S.openId), last=latest(p);
+  $('#content').innerHTML=`
+  <div class="crumb">
+    <button onclick="leaveDetail()">Submission</button>
+    <span class="sep">/</span><span class="cur">${detailTitle()}</span>
+  </div>
+
+  <div class="card statcard">
+    <div class="statrow">
+      <div class="statline">
+        <span class="badge">${last.kind==='ok'?I.okBig:I.noBig}</span>
+        <div>
+          <div class="stat-t">${esc(last.title)}</div>
+          <div class="stat-s">${esc(last.who)} - ${esc(last.when)}</div>
+        </div>
+      </div>
+      <button class="btn btn-outline" onclick="openHistory()">See Approval History</button>
+    </div>
+    ${last.remark?`<div>
+      <span class="fieldlbl">Remarks</span>
+      <div class="ro one" title="${esc(last.remark)}">${esc(last.remark)}</div>
+    </div>`:''}
+  </div>
+
+  <div class="tabcard">
+    <div class="tabs" role="tablist">
+      ${TABS.map((t,i)=>`<button class="tab ${S.tab===i?'on':''}" role="tab"
+        aria-selected="${S.tab===i}" onclick="setTab(${i})">
+        <span class="tl">${i+1}. ${t}</span><span class="ul"></span></button>`).join('')}
+    </div>
+    <div class="tabbody" id="tabbody">${tabBody(p)}</div>
+    <div class="tfoot">
+      <button class="btn btn-outline" style="width:100px" onclick="leaveDetail()">Cancel</button>
+      ${S.tab<TABS.length-1
+        ? `<button class="btn btn-primary" style="width:100px" onclick="setTab(${S.tab+1})">Next</button>`
+        : `<button class="btn btn-primary" style="width:100px" onclick="saveDraft()">Save</button>`}
+    </div>
+  </div>`;
+  bindTab(p);
+}
+
+/* field builders — label, optional helper lines, then the control */
+function field(label, req, hint, control){
+  return `<div class="field">
+    <span class="flab">${label}${req?'<span class="req">*</span>':''}</span>
+    ${hint?`<div class="fhint">${hint}</div>`:''}
+    ${control}</div>`;
+}
+function textarea(id, value, rows){
+  return `<textarea class="ta" id="${id}" rows="${rows||3}" placeholder="Input text">${esc(value||'')}</textarea>`;
+}
+const CAP = 2000;
+function capInput(id, value){
+  const over = Number(value) > CAP;
+  return `<input class="inp ${over?'err':''}" id="${id}" inputmode="numeric" max="${CAP}"
+    placeholder="Input number" value="${value}">
+    <div class="ferr" id="${id}_err" ${over?'':'hidden'}>${I.warn}
+      <span>Exceeds the $2,000 cap for this fund.</span></div>`;
+}
+function dropdown(id, value, options, placeholder){
+  const has = options.includes(value);
+  return `<div class="selectwrap"><select class="sel ${has?'':'placeheld'}" id="${id}">
+    <option value="" ${has?'':'selected'} disabled>${esc(placeholder||'Select an option')}</option>
+    ${options.map(o=>`<option ${value===o?'selected':''}>${esc(o)}</option>`).join('')}
+  </select>${I.chev}</div>`;
+}
+
+function tabBody(p){
+  /* 1. Project Details */
+  if(S.tab===0) return `<div class="formcard">
+    ${field('Project Title', false,
+      `(Limit to max 25 words)<br>Format for Inter-Disciplinary Project (IDP):<br>
+       a)IDP within SEG – Sample title &ldquo;Development of xxx [IDP: ECE &amp; ASM]&rdquo;<br>
+       b)Cross-School IDP – Sample title &ldquo;Development of yyy [SEG/BME &amp; SIT]&rdquo;`,
+      textarea('f_title', p.title, 2))}
+    ${field('Project Objectives', false, '', textarea('f_obj', p.objectives, 4))}
+    ${field('Project Scope', false, '', textarea('f_scope', p.scope, 3))}
+    ${field('Project Deliverables', false, '', textarea('f_deliv', p.deliverables, 3))}
+  </div>`;
+
+  /* 2. Fund Request */
+  if(S.tab===1) return `<div class="formcard">
+    ${field('Anchored Dip for FYP Budget/Fund allocation', true, '',
+      dropdown('f_dip', p.dip, OPT.dip))}
+    ${field('Budget - OOE Fund', true, 'Capped at $2000', capInput('f_ooe', p.ooe))}
+    ${field('Budget - IT/F&amp;E Recurrent Fund', true, 'Capped at $2000', capInput('f_it', p.it))}
+    ${field('Total Budget of OOE+IT/F&amp;E (Capped at $20,000)', true,
+      'Auto computed during post processing by CM &amp; FYP team',
+      `<input class="inp" id="f_total" disabled value="${money(p.ooe+p.it)}">`)}
+  </div>`;
+
+  /* 3. Student Request */
+  if(S.tab===2) return `<div class="formcard">
+    <div class="tbar"><button class="btn btn-outline btn-sm" onclick="addStudentRow()">${I.add}Add new row</button></div>
+    <div class="gridtable">
+      <table><colgroup><col><col><col><col><col style="width:92px"></colgroup>
+        <thead><tr><th>Diploma</th><th>Path A1</th><th>Path A2</th><th>Path A3</th><th>Actions</th></tr></thead>
+        <tbody>${p.students.map((s,i)=>`
+          <tr>
+            <td><div class="cellwrap"><select class="cellsel" data-sr="${i}" data-k="d">
+              ${OPT.dip.map(d=>`<option ${s.d===d?'selected':''}>${d}</option>`).join('')}
+            </select>${I.chev}</div></td>
+            <td><input class="cellinp" data-sr="${i}" data-k="a1" inputmode="numeric" placeholder="Input number" value="${s.a1}"></td>
+            <td><input class="cellinp" data-sr="${i}" data-k="a2" inputmode="numeric" placeholder="Input number" value="${s.a2}"></td>
+            <td><input class="cellinp" data-sr="${i}" data-k="a3" inputmode="numeric" placeholder="Input number" value="${s.a3}"></td>
+            <td><button class="rowdel" onclick="delStudentRow(${i})">Delete</button></td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+
+  /* 4. Project Category */
+  if(S.tab===3) return `<div class="formcard">
+    ${field('CIL3 Industry Project Category', true,
+      '(URL: <a href="https://staff.nyp.edu.sg/topics/corporate-topics/industry-collaboration/Industry-Collaboration-Framework-and-Workflow" target="_blank" rel="noopener">https://staff.nyp.edu.sg/topics/corporate-topics/industry-collaboration/Industry-Collaboration-Framework-and-Workflow</a>)',
+      dropdown('f_cil3', p.cil3, OPT.cil3))}
+    ${field('SEG Project Classification', true, '', dropdown('f_seg', p.seg, OPT.seg))}
+    ${field('CIL3 CRM no.', false,
+      'For Cat A/B/C IPG project, indicate IP-nnnnnnnnnnn (11 digits)<br>For R&amp;D project, indicate RP-nnnnnnnnnnn (11 digits)<br>For Cat D project and Others, indicate NA',
+      `<input class="inp" id="f_crm" placeholder="input text..." value="${esc(p.crm)}">`)}
+    ${field('Industry Problem statement', false, '(only for Cat D: Industry Inspired Proj)',
+      dropdown('f_problem', p.problem, OPT.problem))}
+    ${field('Company &amp; Staff Name', false, '(only for Cat D: Industry Inspired Proj)',
+      dropdown('f_company', p.company, OPT.company))}
+  </div>`;
+
+  /* 5. Others */
+  return `<div class="formcard">
+    ${field('Sustainability Focus', false,
+      'URL: (<a href="https://sdgs.un.org/goals" target="_blank" rel="noopener">https://sdgs.un.org/goals</a>)',
+      dropdown('f_sdg', p.sdg, OPT.sdg))}
+    ${field('Sustainability Adoption Level', false, '', dropdown('f_adopt', p.adoption, OPT.adoption))}
+    ${field('Applied Research Focus Area', false,
+      '(URL: <a href="https://staff.nyp.edu.sg/topics/corporate-topics/applied-research/Applied-Research-Focus-Areas-and-Grants" target="_blank" rel="noopener">https://staff.nyp.edu.sg/topics/corporate-topics/applied-research/Applied-Research-Focus-Areas-and-Grants</a>)',
+      dropdown('f_research', p.research, OPT.research))}
+    ${field('AI Project?', false, '', dropdown('f_ai', p.ai, OPT.ai))}
+    ${field('Supervisor', true, '', dropdown('f_sup', p.supervisor, OPT.staff, 'Select supervisor'))}
+    ${field('Co Supervisor', true, '', dropdown('f_co', p.co, OPT.co, 'Select co supervisor'))}
+  </div>`;
+}
+
+/* live-binding: every edit lands in state immediately, so nothing is lost
+   when the user switches tab, approves, or goes back to the list */
+const mailOf = name => name.toLowerCase().replace(/[^a-z\s]/g,'').trim().replace(/\s+/g,'.') + '@nyp.edu.sg';
+
+/* A rejected proposal that gets amended goes back round as Return Submitted.
+   The one exception is a Diploma Director rejection in the Course Manager's hands:
+   that one is resubmitted deliberately, through the Submit button and its remark modal. */
+function touch(p){
+  if(p.status!=='Rejected') return;
+  if(S.role==='CM' && p.ddRejected) return;
+  const me=actor();
+  p.status='Return Submitted';
+  p.history.push(h('ok','Return Submitted by '+me.role, me.name, stamp(),
+    'Proposal details amended after rejection.'));
+  renderTop();
+  banner('Status changed to Return Submitted',
+    'Editing a rejected proposal sends it back round for review.','info');
+}
+
+function bindTab(p){
+  const on =(id,fn)=>{const el=document.getElementById(id); if(el)
+    el.addEventListener('input',e=>{fn(e); touch(p);});};
+  const pick=(id,fn)=>{const el=document.getElementById(id); if(el) el.addEventListener('change',e=>{
+    e.target.classList.remove('placeheld'); fn(e); touch(p);});};
+  const num=v=>Math.max(0, parseInt(String(v).replace(/[^\d]/g,''),10)||0);
+
+  /* 1. Project Details */
+  on('f_title',e=>{p.title=e.target.value;});
+  on('f_obj',  e=>{p.objectives=e.target.value;});
+  on('f_scope',e=>{p.scope=e.target.value;});
+  on('f_deliv',e=>{p.deliverables=e.target.value;});
+
+  /* 2. Fund Request */
+  pick('f_dip',e=>{p.dip=e.target.value;});
+  const total=()=>{const t=document.getElementById('f_total'); if(t) t.value=money(p.ooe+p.it);};
+  [['f_ooe','ooe'],['f_it','it']].forEach(([id,key])=>{
+    const el=document.getElementById(id); if(!el) return;
+    const err=document.getElementById(id+'_err');
+    const paint=()=>{const over=p[key]>CAP;
+      el.classList.toggle('err',over); if(err) err.hidden=!over;};
+    el.addEventListener('input',e=>{                 // the value is capped as it is typed
+      let v=num(e.target.value);
+      if(v>CAP){ v=CAP; e.target.value=CAP; }
+      p[key]=v; total(); paint(); touch(p);
+    });
+    el.addEventListener('blur',()=>{ if(p[key]>CAP){ p[key]=CAP; el.value=CAP; total(); } paint(); });
+  });
+
+  /* 3. Student Request */
+  document.querySelectorAll('[data-sr]').forEach(el=>{
+    const i=+el.dataset.sr, k=el.dataset.k;
+    el.addEventListener(el.tagName==='SELECT'?'change':'input',e=>{
+      p.students[i][k] = k==='d' ? e.target.value : num(e.target.value);
+      touch(p);
+    });
+  });
+
+  /* 4. Project Category — CIL3 category drives the CAT column in the Submission list */
+  pick('f_cil3',e=>{ p.cil3=e.target.value;
+    const m=/Cat\s+([A-D])/.exec(e.target.value); if(m) p.cat=m[1]; });
+  pick('f_seg',    e=>{p.seg=e.target.value;});
+  on  ('f_crm',    e=>{p.crm=e.target.value;});
+  pick('f_problem',e=>{p.problem=e.target.value;});
+  pick('f_company',e=>{p.company=e.target.value;});
+
+  /* 5. Others */
+  pick('f_sdg',     e=>{p.sdg=e.target.value;});
+  pick('f_adopt',   e=>{p.adoption=e.target.value;});
+  pick('f_research',e=>{p.research=e.target.value;});
+  pick('f_ai',      e=>{p.ai=e.target.value;});
+  pick('f_sup',     e=>{p.supervisor=e.target.value; p.email=mailOf(e.target.value);});
+  pick('f_co',      e=>{p.co=e.target.value;});
+}
+function setTab(i){ S.tab=i; renderDetail(); }
+function addStudentRow(){ prop(S.openId).students.push({d:'DADE',a1:0,a2:0,a3:0}); renderDetail(); }
+function delStudentRow(i){ const p=prop(S.openId); p.students.splice(i,1); renderDetail(); }
+function saveDraft(){
+  const p=prop(S.openId);
+  go('list');
+  banner('Proposal changes saved',`Your edits to ${p.title} are kept.`);
+}
+
+/* ============================================================
+   OVERLAYS
+   ============================================================ */
+function layer(html){ $('#layer').innerHTML=html; }
+function closeLayer(){ $('#layer').innerHTML=''; }
+
+function openHistory(){
+  const p=prop(S.openId);
+  layer(`<div class="scrim" onclick="if(event.target===this)closeLayer()">
+    <div class="dialog" id="historyDlg" role="dialog" aria-modal="true" aria-label="Approval History">
+      <div class="dlg-head"><h2>Approval History</h2>
+        <button class="x" aria-label="Close" onclick="closeLayer()">${I.dismissBig}</button></div>
+      <div class="dlg-body"><div class="hist">
+        ${p.history.map(e=>`
+          <div class="hitem">${e.kind==='ok'?I.ok:I.no}
+            <div class="hbody">
+              <div class="stat-t">${esc(e.title)}</div>
+              <div class="stat-s">${esc(e.who)} - ${esc(e.when)}</div>
+              ${e.remark?`<div class="hrem"><span class="fieldlbl">Remarks</span>
+                <div class="ro">${esc(e.remark)}</div></div>`:''}
+            </div>
+          </div>`).join('')}
+      </div></div>
+    </div></div>`);
+}
+
+function openReject(){
+  layer(`<div class="scrim" onclick="if(event.target===this)closeLayer()">
+    <div class="dialog" id="rejectDlg" role="dialog" aria-modal="true" aria-label="Rejection remarks">
+      <div class="dlg-head"><h2>Remarks</h2>
+        <button class="x" aria-label="Close" onclick="closeLayer()">${I.dismissBig}</button></div>
+      <div class="dlg-body">
+        <textarea class="ta" id="rejectText" rows="3" placeholder="Input text"></textarea>
+      </div>
+      <div class="dlg-foot">
+        <button class="btn btn-outline" onclick="closeLayer()">Cancel</button>
+        <button class="btn btn-primary" id="rejectSubmit" disabled onclick="doReject()">Submit</button>
+      </div>
+    </div></div>`);
+  const ta=$('#rejectText'), btn=$('#rejectSubmit');
+  ta.focus();
+  ta.addEventListener('input',()=>{ btn.disabled = ta.value.trim().length===0; });
+}
+
+/* ============================================================
+   ACTIONS
+   ============================================================ */
+function recipients(p){
+  /* a rejection or approval always tells the supervisor and the Unit Leader */
+  const list=[{name:p.supervisor,email:p.email,role:'Supervisor'},
+              {name:UL.name,email:UL.email,role:'Unit Leader'}];
+  if(S.role==='CM') list.push({name:CM.name,email:CM.email,role:'Course Manager'});
+  return list;
+}
+
+function doReject(){
+  const p=prop(S.openId), remark=$('#rejectText').value.trim();
+  if(!remark) return;
+  const me=actor();
+  p.status='Rejected';
+  p.history.push(h('no','Rejected by '+me.role,me.name,stamp(),remark));
+  sendMail(p,'Project proposal rejected',recipients(p));
+  closeLayer();
+  go('list');
+  banner('Project Proposal Rejected',
+    `Email notification sent to ${p.supervisor} (Supervisor) and ${UL.name} (Unit Leader).`);
+}
+
+function approve(){
+  const p=prop(S.openId), was=p.status, me=actor();
+  p.status='Submitted';
+  p.ddRejected=false;
+  p.history.push(h('ok','Approved by '+me.role,me.name,stamp()));
+  sendMail(p,'Project proposal approved',recipients(p));
+  go('list');
+  banner(was==='Return Submitted'?'Return Submitted Proposal Approved':'Project Proposal Approved',
+    `${p.title} is now Submitted and ready for collation.`);
+}
+
+/* ---------- Scenario 5: revise a proposal the Diploma Director rejected ---------- */
+function openResubmit(){
+  layer(`<div class="scrim" onclick="if(event.target===this)closeLayer()">
+    <div class="dialog" id="rejectDlg" role="dialog" aria-modal="true" aria-label="Revision remarks">
+      <div class="dlg-head"><h2>Remarks</h2>
+        <button class="x" aria-label="Close" onclick="closeLayer()">${I.dismissBig}</button></div>
+      <div class="dlg-body">
+        <div class="fhint" style="margin:0 0 8px">Describe what you changed before sending this back to the Diploma Director.</div>
+        <textarea class="ta" id="rejectText" rows="3" placeholder="Input text"></textarea>
+      </div>
+      <div class="dlg-foot">
+        <button class="btn btn-outline" onclick="closeLayer()">Cancel</button>
+        <button class="btn btn-primary" id="rejectSubmit" disabled onclick="doResubmit()">Submit</button>
+      </div>
+    </div></div>`);
+  const ta=$('#rejectText'), btn=$('#rejectSubmit');
+  ta.focus();
+  ta.addEventListener('input',()=>{ btn.disabled = ta.value.trim().length===0; });
+}
+
+function doResubmit(){
+  const p=prop(S.openId), remark=$('#rejectText').value.trim();
+  if(!remark) return;
+  p.status='Return Submitted';
+  p.ddRejected=false;
+  p.history.push(h('ok','Return Submitted by Course Manager',CM.name,stamp(),remark));
+  sendMail(p,'Revised proposal returned to Diploma Director',[
+    {name:DD.name,email:DD.email,role:'Diploma Director'},
+    {name:CM.name,email:CM.email,role:'Course Manager'}]);
+  closeLayer();
+  go('list');
+  banner('Proposal Returned to Diploma Director',
+    `${p.title} is now Return Submitted and waiting for the Diploma Director to review it again.`);
+}
+
+function collateAll(){
+  if(S.role==='CM'){                        // the Course Manager collates into the request editor
+    if(!allSubmitted() || S.cm.submittedToDD) return;
+    go('collation');
+    return;
+  }
+  if(!allSubmitted() || !S.windowClosed || S.collated) return;
+  const btn=$('#collateBtn'), n=stageRows().length;
+  if(btn){ btn.disabled=true; btn.textContent='Collating…'; }
+  setTimeout(()=>{
+    S.collated=true;
+    stageRows().forEach(p=>{
+      p.collatedToCM=true;                  // now in reach of the Course Manager
+      p.history.push(h('ok','Collated by Unit Leader',UL.name,stamp()));
+      sendMail(p,'Proposal collated to Course Manager',[
+        {name:'Tan Wai',email:'tan.wai@nyp.edu.sg',role:'Course Manager'},
+        {name:UL.name,email:UL.email,role:'Unit Leader'}]);
+    });
+    render();
+    banner('Project Proposal Submission Collated to Course Manager',
+      '');
+  },650);
+}
+
+function outOfScope(what){
+  banner(`${what} is outside the scope of this prototype`,'','info');
+}
+
+/* ---------- Deputy Director decisions ---------- */
+function openDDApprove(){
+  layer(`<div class="scrim" onclick="if(event.target===this)closeLayer()">
+    <div class="dialog" id="rejectDlg" role="dialog" aria-modal="true" aria-label="Approve submission">
+      <div class="dlg-head"><h2>Approve Submission</h2>
+        <button class="x" aria-label="Close" onclick="closeLayer()">${I.dismissBig}</button></div>
+      <div class="dlg-body">
+        <p style="margin:0;font-size:var(--t-body);line-height:1.5">
+          Approve the proposal request of ${S.cm.request.total} projects totalling
+          ${money(S.cm.request.budget)}? It will be recorded against your name.</p>
+      </div>
+      <div class="dlg-foot">
+        <button class="btn btn-outline" onclick="closeLayer()">Cancel</button>
+        <button class="btn btn-primary" onclick="doDDApprove()">Approve</button>
+      </div>
+    </div></div>`);
+}
+function doDDApprove(){
+  const me=actor(), r=S.cm.request;
+  r.status='Approved';
+  r.history.push(h('ok','Approved by '+me.role, me.name, stamp()));
+  S.proposals.forEach(p=>{
+    p.history.push(h('ok','Approved by '+me.role, me.name, stamp()));
+    sendMail(p,'Proposal request approved',[
+      {name:CM.name,email:CM.email,role:'Course Manager'},
+      {name:UL.name,email:UL.email,role:'Unit Leader'}]);
+  });
+  closeLayer(); go('list');
+  banner('Fund Request Approved');
+}
+
+function openDDReject(){
+  layer(`<div class="scrim" onclick="if(event.target===this)closeLayer()">
+    <div class="dialog" id="rejectDlg" role="dialog" aria-modal="true" aria-label="Reject remarks">
+      <div class="dlg-head"><h2>Reject Remarks</h2>
+        <button class="x" aria-label="Close" onclick="closeLayer()">${I.dismissBig}</button></div>
+      <div class="dlg-body">
+        <textarea class="ta" id="rejectText" rows="3" placeholder="Input text"></textarea>
+      </div>
+      <div class="dlg-foot">
+        <button class="btn btn-outline" onclick="closeLayer()">Cancel</button>
+        <button class="btn btn-primary" id="rejectSubmit" disabled onclick="doDDReject()">Submit</button>
+      </div>
+    </div></div>`);
+  const ta=$('#rejectText'), btn=$('#rejectSubmit');
+  ta.focus();
+  ta.addEventListener('input',()=>{ btn.disabled = ta.value.trim().length===0; });
+}
+function doDDReject(){
+  const remark=$('#rejectText').value.trim();
+  if(!remark) return;
+  const me=actor(), r=S.cm.request;
+  r.status='Rejected'; r.remark=remark;
+  r.history.push(h('no','Rejected by '+me.role, me.name, stamp(), remark));
+  /* the batch goes back down the chain so it can be corrected and sent up again */
+  S.cm.submittedToDD=false;
+  S.proposals.forEach(p=>{
+    p.status='Rejected';
+    p.ddRejected=true;
+    p.history.push(h('no','Rejected by '+me.role, me.name, stamp(), remark));
+    sendMail(p,'Proposal request rejected',[
+      {name:CM.name,email:CM.email,role:'Course Manager'},
+      {name:UL.name,email:UL.email,role:'Unit Leader'},
+      {name:p.supervisor,email:p.email,role:'Supervisor'}]);
+  });
+  closeLayer(); go('list');
+  banner('Fund Request Rejected');
+}
+
+/* ---------- Diploma Management: who approves each diploma ---------- */
+function renderDiploma(){
+  $('#content').innerHTML=`
+  <div class="card">
+    <h2 class="cardtitle">Diploma Management</h2>
+    <table>
+      <colgroup><col style="width:30%"><col style="width:40%"><col></colgroup>
+      <thead><tr><th>Diploma</th><th>Deputy Director</th><th>FYP Coordinator</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>DADE</td>
+          <td>${esc(DD.name)}<div style="color:var(--grey2);font-size:var(--t-tiny)">${esc(DD.email)}</div></td>
+          <td>${esc(FYPC.name)}<div style="color:var(--grey2);font-size:var(--t-tiny)">${esc(FYPC.email)}</div></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>`;
+}
+
+
+/* ============================================================
+   WORKFLOW B — FUND APPROVAL (FYP Coordinator, AM, DIC, Director)
+   ============================================================ */
+
+/* DADE is the one diploma the A1-A3 chain actually produces, so its figures and
+   status are read off the live proposals: it reaches the FYP Coordinator only once
+   the Deputy Director has approved the Course Manager's collation. The other
+   diplomas come from Course Managers this prototype does not model. */
+function dipRow(d){
+  if(!d.live) return d;
+  const r=S.cm.request, approved = !!(r && r.status==='Approved');
+  return Object.assign({}, d, {
+    projects: S.proposals.length,
+    budget:   S.proposals.reduce((n,p)=>n+p.ooe+p.it,0),
+    status:   approved ? ((d.status==='Rejected'||d.wasRejected) ? 'Return submitted' : 'Submitted')
+                       : (d.status || 'Submitted')
+  });
+}
+const dipRows = () => S.diplomas.map(dipRow);
+const dip     = code => S.diplomas.find(d=>d.code===code);
+const dipOf   = code => dipRow(dip(code));
+const dipClass = s => stClass(s==='Return submitted'?'Return Submitted':s);
+
+/* every diploma must be acceptable before a school-wide request can be collated */
+const collatable = () => dipRows().every(d => d.status==='Submitted' || d.status==='Return submitted');
+function collateBlocker(){
+  const rejected = dipRows().filter(d=>d.status==='Rejected').map(d=>d.code);
+  return rejected.length ? 'Waiting on amended figures from '+rejected.join(', ') : '';
+}
+function dipTotals(){
+  const rows=dipRows();
+  return { diplomas:rows.length,
+           projects:rows.reduce((n,d)=>n+(d.projects||0),0),
+           budget:  rows.reduce((n,d)=>n+(d.budget||0),0) };
+}
+
+/* ---------- a diploma's project rows ---------- */
+const FILLER=['Development of IoT Smart system Applications','Augmented Reality for Campus Tours',
+  'Blockchain-Based Supply Chain Tracker','AI-Powered Personalized Learning Path',
+  'Virtual Reality Therapy for Phobia Treatment','Smart Energy Monitoring Dashboard',
+  'Predictive Maintenance for Campus Facilities','Computer Vision Attendance System',
+  'Low-Cost Water Quality Sensor Network','Conversational Agent for Student Services'];
+const SUPS=['Estelle Kling','Gabriel Nasution','Delbert Runte','Nicholas Parker','Tan Wai'];
+
+function dipProjects(code){
+  if(code==='DADE') return S.proposals.map((p,i)=>({
+    n:i+1, title:p.title, ooe:p.ooe, it:p.it, dipc:'DADE',
+    a1:(p.students[0]||{}).a1||0, a2:(p.students[0]||{}).a2||0, a3:(p.students[0]||{}).a3||0,
+    cat:p.cat, sup:p.supervisor, co:p.co||'None' }));
+  const d=dip(code);
+  if(!d || !d.projects) return [];
+  const seed=code.split('').reduce((n,c)=>n+c.charCodeAt(0),0);
+  return Array.from({length:d.projects},(_,i)=>{
+    const k=(seed+i*37)%97;
+    return { n:i+1, title:FILLER[(seed+i)%FILLER.length], ooe:200+(k%19)*100, it:(k%7)*50,
+             dipc:code, a1:1+(k%2), a2:1+(k%3), a3:k%2,
+             cat:'ABCD'[k%4], sup:SUPS[(seed+i)%SUPS.length], co:'None' };
+  });
+}
+
+/* ---------- Fund Approval: the diploma queue ---------- */
+function renderFund(){
+  const rows=dipRows();
+  $('#content').innerHTML=`
+  <div class="card">
+    <div class="filters">
+      <div class="fgrow">
+        <label class="flabel" for="fay">Academic Year</label>
+        <div class="selectwrap"><select id="fay" class="sel">
+          ${['2026/2027','2025/2026','2024/2025'].map(v=>
+            `<option ${S.fund.filters.ay===v?'selected':''}>${v}</option>`).join('')}
+        </select>${I.chev}</div>
+      </div>
+      <div class="fgrow">
+        <label class="flabel" for="fsem">Semester</label>
+        <div class="selectwrap"><select id="fsem" class="sel">
+          ${['Semester 1','Semester 2'].map(v=>
+            `<option ${S.fund.filters.sem===v?'selected':''}>${v}</option>`).join('')}
+        </select>${I.chev}</div>
+      </div>
+      <button class="btn btn-primary" onclick="applyFundFilter()">Filter</button>
+    </div>
+  </div>
+
+  ${S.fund.request?`
+  <div class="card">
+    <h2 class="cardtitle">Fund Approval Request</h2>
+    <table>
+      <colgroup><col style="width:22%"><col style="width:24%"><col style="width:24%"><col></colgroup>
+      <thead><tr><th>Total Fund</th><th>Last Modified</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody><tr>
+        <td>${money(S.fund.request.budget)}</td>
+        <td>${esc(S.fund.request.modified)}</td>
+        <td class="${stClass(S.fund.request.status)}">${esc(S.fund.request.status)}</td>
+        <td><button class="tlink" onclick="go('fundReqDetail')">View Details</button></td>
+      </tr></tbody>
+    </table>
+  </div>`:''}
+
+  <div class="card" style="padding:16px">
+    <table>
+      <colgroup><col style="width:56px"><col style="width:20%"><col style="width:16%">
+        <col style="width:16%"><col style="width:18%"><col style="width:110px"></colgroup>
+      <thead><tr><th>S/N</th><th>Diploma</th><th>Total Project</th><th>Total Budget</th>
+        <th>Status</th><th>Actions</th></tr></thead>
+      <tbody>${rows.length?rows.map(d=>`
+        <tr>
+          <td>${d.sn}</td><td>${esc(d.code)}</td>
+          <td>${d.projects}</td>
+          <td>${money(d.budget)}</td>
+          <td class="${dipClass(d.status)}">${esc(d.status)}</td>
+          <td><button class="tlink" onclick="openDiploma('${d.code}')">View Details</button></td>
+        </tr>`).join(''):`
+        <tr><td colspan="6"><div class="empty"><span class="eico">${I.docBig}</span>
+          <b>No Results Found</b>
+          <p>No proposals match your search or filters. Try different keywords or clear your filters.</p>
+        </div></td></tr>`}
+      </tbody>
+    </table>
+  </div>`;
+  $('#fay').addEventListener('change',e=>{S.fund.filters.ay=e.target.value;});
+  $('#fsem').addEventListener('change',e=>{S.fund.filters.sem=e.target.value;});
+}
+function applyFundFilter(){
+  render();
+  banner('Filter applied',`AY ${S.fund.filters.ay} · ${S.fund.filters.sem}`,'info');
+}
+
+/* ---------- one diploma's fund details ---------- */
+function openDiploma(code){ S.fund.openDip=code; S.fund.detail={q:'',cat:'All CAT'};
+  S.view='fundDetail'; clearBanner(); render(); scrollTop(); }
+
+function renderFundDetail(){
+  const d=dipOf(S.fund.openDip);
+  if(!d){ go('fund'); return; }
+  const stored=dip(d.code), hist=stored.history||[], last=hist[hist.length-1];
+  const f=S.fund.detail, q=f.q.trim().toLowerCase();
+  const all=dipProjects(d.code);
+  const rows=all.filter(p=>(!q||p.title.toLowerCase().includes(q)) && (f.cat==='All CAT'||p.cat===f.cat));
+  const rejected = d.status==='Rejected';
+
+  $('#content').innerHTML=`
+  <div class="crumb">
+    <button onclick="go('fund')">Fund Approval</button>
+    <span class="sep">/</span><span class="cur">${esc(d.code)} Fund Approval Details</span>
+  </div>
+
+  ${rejected&&last?`
+  <div class="card statcard">
+    <div class="statrow">
+      <div class="statline">
+        <span class="badge">${I.noBig}</span>
+        <div>
+          <div class="stat-t">${esc(last.title)}</div>
+          <div class="stat-s">${esc(last.who)} - ${esc(last.when)}</div>
+        </div>
+      </div>
+      <button class="btn btn-outline" onclick="openDipHistory()">See Approval History</button>
+    </div>
+    ${last.remark?`<div>
+      <span class="fieldlbl">Remarks</span>
+      <div class="ro one" title="${esc(last.remark)}">${esc(last.remark)}</div>
+    </div>`:''}
+    <div class="protorow">
+      <button class="btn btn-primary"
+        title="Clear the rejection and put ${esc(d.code)} back in the queue as accepted"
+        onclick="simulateDipApprove('${d.code}')">Approve</button>
+      ${d.code!=='DADE'?`<button class="btn btn-outline" ${S.fund.amendOpen?'':'disabled'}
+        title="${S.fund.amendOpen
+          ?'Stand in for the Unit Leader and Course Manager amending and resubmitting this diploma'
+          :'The amendment window has closed'}"
+        onclick="simulateAmend('${d.code}')">Simulate amendment</button>`:''}
+      <span class="protonote">prototype only &mdash; ${d.code==='DADE'
+        ? 'skips the Unit Leader, Course Manager and Deputy Director round trip'
+        : esc(d.code)+' has no Unit Leader queue here'}</span>
+    </div>
+  </div>`:''}
+
+  <div class="card">
+    <div class="filters">
+      <div class="fgrow">
+        <label class="flabel" for="dq">Search</label>
+        <input id="dq" class="inp" placeholder="Search by project title" value="${esc(f.q)}">
+      </div>
+      <div class="fgrow sm">
+        <label class="flabel" for="dcat">CAT</label>
+        <div class="selectwrap"><select id="dcat" class="sel">
+          ${['All CAT','A','B','C','D'].map(v=>
+            `<option ${f.cat===v?'selected':''}>${v}</option>`).join('')}
+        </select>${I.chev}</div>
+      </div>
+      <button class="btn btn-primary" onclick="render()">Filter</button>
+    </div>
+  </div>
+
+  <div class="card" style="padding:16px">
+    <div class="hscroll">
+      <table class="wide">
+        <thead><tr>
+          <th>S/N</th><th>Project Title</th>
+          <th>Budget - OOE Fund</th><th>Budget - IT/F&amp;E Recurrent Fund</th>
+          <th>Total Budget of OOE+IT/F&amp;E (Capped at $20,000)</th>
+          <th>Student Request (Diploma)</th>
+          <th>Student Request A1</th><th>Student Request A2</th><th>Student Request A3</th>
+          <th>CIL3 Industry Project Category</th><th>Supervisor</th><th>Co-Supervisor</th>
+        </tr></thead>
+        <tbody>${rows.length?rows.map(p=>`
+          <tr>
+            <td>${p.n}</td><td title="${esc(p.title)}">${esc(p.title)}</td>
+            <td>${money(p.ooe)}</td><td>${money(p.it)}</td><td>${money(p.ooe+p.it)}</td>
+            <td>${esc(p.dipc)}</td><td>${p.a1}</td><td>${p.a2}</td><td>${p.a3}</td>
+            <td>${esc(p.cat)}</td><td>${esc(p.sup)}</td><td>${esc(p.co)}</td>
+          </tr>`).join(''):`
+          <tr><td colspan="12"><div class="empty"><span class="eico">${I.docBig}</span>
+            ${all.length?`<b>No Results Found</b>
+              <p>No proposals match your search or filters. Try different keywords or clear your filters.</p>`
+            :`<b>Nothing submitted yet</b>
+              <p>This diploma has not sent its fund request up the chain.</p>`}
+          </div></td></tr>`}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+  const qi=$('#dq');
+  qi.addEventListener('input',e=>{S.fund.detail.q=e.target.value; renderFundDetail(); const n=$('#dq');
+    n.focus(); n.setSelectionRange(n.value.length,n.value.length);});
+  $('#dcat').addEventListener('change',e=>{S.fund.detail.cat=e.target.value; renderFundDetail();});
+}
+
+function openDipHistory(){
+  const hist=(dip(S.fund.openDip).history)||[];
+  layer(`<div class="scrim" onclick="if(event.target===this)closeLayer()">
+    <div class="dialog xl" role="dialog" aria-modal="true" aria-label="Approval History">
+      <div class="dlg-head"><h2>Approval History</h2>
+        <button class="x" aria-label="Close" onclick="closeLayer()">${I.dismissBig}</button></div>
+      <div class="dlg-body"><div class="hist">
+        ${hist.map(e=>`
+          <div class="hitem">${e.kind==='ok'?I.ok:I.no}
+            <div class="hbody">
+              <div class="stat-t">${esc(e.title)}</div>
+              <div class="stat-s">${esc(e.who)} - ${esc(e.when)}</div>
+              ${e.remark?`<div class="hrem"><span class="fieldlbl">Remarks</span>
+                <div class="ro">${esc(e.remark)}</div></div>`:''}
+            </div>
+          </div>`).join('')}
+      </div></div>
+    </div></div>`);
+}
+
+/* ---------- rejecting one diploma ---------- */
+function openDipReject(){
+  layer(`<div class="scrim" onclick="if(event.target===this)closeLayer()">
+    <div class="dialog lg" role="dialog" aria-modal="true" aria-label="Reject Remarks">
+      <div class="dlg-head"><h2>Reject Remarks</h2>
+        <button class="x" aria-label="Close" onclick="closeLayer()">${I.dismissBig}</button></div>
+      <div class="dlg-body">
+        <textarea class="ta" id="dipRejectText" rows="3" placeholder="Input text"></textarea>
+      </div>
+      <div class="dlg-foot">
+        <button class="btn btn-outline" onclick="closeLayer()">Cancel</button>
+        <button class="btn btn-primary" id="dipRejectSubmit" disabled onclick="doDipReject()">Submit</button>
+      </div>
+    </div></div>`);
+  const ta=$('#dipRejectText'), btn=$('#dipRejectSubmit');
+  ta.focus();
+  ta.addEventListener('input',()=>{ btn.disabled = ta.value.trim().length===0; });
+}
+
+function doDipReject(){
+  const d=dip(S.fund.openDip), remark=$('#dipRejectText').value.trim();
+  if(!d || !remark) return;
+  closeLayer();
+  d.status='Rejected'; d.remark=remark; d.wasRejected=true;
+  d.history=(d.history||[]).concat([h('no','Rejected by FYP Coordinator',actor().name,stamp(),remark)]);
+
+  /* DADE is modelled end to end, so rejecting it really does reopen the
+     Unit Leader's proposals for amendment. */
+  if(d.code==='DADE'){
+    S.proposals.forEach(p=>{
+      p.status='Rejected';
+      p.history=p.history.concat([h('no','Rejected by FYP Coordinator',actor().name,stamp(),remark)]);
+    });
+    S.collated=false; S.cm.submittedToDD=false;
+    if(S.cm.request){
+      S.cm.request.status='Rejected';
+      S.cm.request.history=S.cm.request.history.concat(
+        [h('no','Rejected by FYP Coordinator',actor().name,stamp(),remark)]);
+    }
+  }
+  fundMail(`${d.code} fund request rejected`, remark,
+    [{name:UL.name,email:UL.email,role:'Unit Leader'},
+     {name:CM.name,email:CM.email,role:'Course Manager'}]);
+  go('fund');
+  banner(`${d.code} rejected`,
+    d.code==='DADE' ? 'The Unit Leader can amend the proposals and send them back up the chain.'
+                    : 'The Unit Leader and Course Manager have been notified.','bad');
+}
+
+/* prototype shortcut: clear a rejection without walking the amendment round trip.
+   For DADE the upstream records are put back too, so the chain stays consistent. */
+function simulateDipApprove(code){
+  const d=dip(code); if(!d) return;
+  /* DADE derives its status from the live chain, so clearing it is enough;
+     the others store theirs outright and need a value. */
+  d.status = d.live ? null : 'Return submitted';
+  d.remark=''; d.wasRejected=true;
+  d.history=(d.history||[]).concat([h('ok','Approved by FYP Coordinator',FYPC.name,stamp())]);
+  if(code==='DADE'){
+    S.proposals.forEach(p=>{
+      if(p.status==='Rejected'){
+        p.status='Submitted';
+        p.history=p.history.concat([h('ok','Accepted by FYP Coordinator',FYPC.name,stamp())]);
+      }
+    });
+    S.collated=true; S.cm.submittedToDD=true;
+    if(S.cm.request){
+      S.cm.request.status='Approved';
+      S.cm.request.history=S.cm.request.history.concat(
+        [h('ok','Approved by Deputy Director',DD.name,stamp())]);
+    }
+  }
+  go('fund');
+  banner(`${code} accepted`,'The rejection is cleared and the diploma is back in the queue.','good');
+}
+
+/* stands in for the amendment a Unit Leader and Course Manager this prototype
+   does not model would make */
+function simulateAmend(code){
+  const d=dip(code);
+  if(!d || !S.fund.amendOpen) return;
+  d.status='Return submitted'; d.remark='';
+  d.history=(d.history||[]).concat([h('ok','Resubmitted by Course Manager','Tan Wai',stamp())]);
+  go('fund');
+  banner(`${code} resubmitted`,'The amended figures are back in your review queue.','good');
+}
+
+/* ---------- approve every diploma and collate ---------- */
+function approveAllAndCollate(){
+  if(!collatable()) return;
+  const again = !!S.fund.request;
+  S.diplomas.forEach(d=>{
+    d.history=(d.history||[]).concat([h('ok','Approved by FYP Coordinator',actor().name,stamp())]);
+  });
+  S.fund.collated=true;
+  /* a fresh collation needs fresh attachments; the memo and the request's own
+     history carry over so the resubmission stays traceable to the first one */
+  if(again) S.fund.attach={dips:'none', cat:'none'};
+  if(!fundText()) S.fund.summary=defaultMemo();
+  S.view='fundCollation'; render(); scrollTop();
+  banner(again?'Diplomas collated again':'All diplomas approved',
+    again?'Generate both attachments again, then resubmit to the '+esc(PEOPLE[S.fund.request.stage].role)+'.'
+         :'Write the covering memo, then generate both attachments.','good');
+}
+
+function defaultMemo(){
+  const t=dipTotals(), asset=Math.round(t.budget*0.16), consum=t.budget-asset;
+  return `<ol><li>This memo seeks DSEG&rsquo;s approval to fund AY2026 S1 P6 Full-time Semestral Project `
+   +`for SEG at a total amount of <b>${money(t.budget)}/-</b>.</li>`
+   +`<li>For AY2026 S1, a total of ${t.projects} student projects is proposed for ${t.diplomas} SEG full-time `
+   +`diploma courses at a total fund request of ${money(t.budget)}/- under the cost centre NYP_CC0005.<br><br>`
+   +`The AY2026 S1 fund request is as follows:<br>Cost Centre NYP_CC0005<br>`
+   +`Amount requested from NYP_FND0005 (for consumables, non-asset item purchase): ${money(consum)}/-<br>`
+   +`Amount requested from NYP_FND00057/58 (for asset item purchase): ${money(asset)}/-<br>`
+   +`Total budget: ${money(t.budget)}/-<br>No. of projects*: ${t.projects}<br>`
+   +`* Includes industry projects, grant call projects and software projects which do not require NYP fund<br>`
+   +`The detailed P6 project lists by course and distribution of Cat ABCD Industry Projects are attached.</li>`
+   +`<li>DSEG&rsquo;s approval is sought to fund the AY2026 S1 P6 Semestral Projects for SEG at a total amount `
+   +`of ${money(t.budget)}/-.</li></ol>`;
+}
+
+/* ---------- the collation editor ---------- */
+const fundText = () => (S.fund.summary||'').replace(/<[^>]*>/g,'').replace(/&nbsp;/g,' ').trim();
+const fundReady = () => S.fund.attach.dips==='ready' && S.fund.attach.cat==='ready';
+const canSubmitFund = () => fundReady() && fundText().length>0;
+function fundBlockedWhy(){
+  if(!fundReady()) return (S.fund.attach.dips==='generating'||S.fund.attach.cat==='generating')
+    ? 'Both attachments are still generating — press Refresh to check progress'
+    : 'Generate both attachments first';
+  return 'Write the covering memo first';
+}
+
+function renderFundCollation(){
+  const a=S.fund.attach;
+  const busy = a.dips==='generating'||a.cat==='generating';
+  const chip=(st,name,key)=>`<span class="chip ${st==='ready'?'ready':''} ${st==='generating'?'busy':''}"
+    ${st==='ready'?`role="button" tabindex="0" onclick="openFundAttachment('${key}')"`:''}
+    title="${st==='ready'?'Preview '+name:st==='generating'?'Still generating':'Not generated yet'}"
+    >${esc(name)}</span>`;
+
+  $('#content').innerHTML=`
+  <div class="crumb">
+    <button onclick="go('fund')">Fund Approval</button>
+    <span class="sep">/</span><span class="cur">Fund Approval Collation</span>
+  </div>
+
+  <div class="card" style="display:flex;flex-direction:column;gap:var(--s-lg)">
+    <div class="attachpanel">
+      <div class="chipgroup">
+        ${chip(a.dips,'All Dips proposal.pdf','dips')}
+        ${chip(a.cat,'Cat ABCD.pdf','cat')}
+      </div>
+      ${a.dips==='none'?`<button class="btn btn-primary" id="fundGenBtn"
+        onclick="generateFundAttachments()">${I.download}Generate Attachment</button>`:''}
+      ${busy?`<button class="btn btn-outline" id="fundRefreshBtn"
+        onclick="refreshFundAttachments()">${I.refresh}Refresh</button>`:''}
+    </div>
+
+    <div class="rte">
+      <div class="rte-bar">
+        <button onclick="frte('formatBlock','p')" title="Format">Format ${I.chevD}</button>
+        <span class="sep"></span>
+        <button onclick="frte('bold')" title="Bold"><b>B</b></button>
+        <button onclick="frte('italic')" title="Italic"><i>I</i></button>
+        <button onclick="frte('underline')" title="Underline"><u>U</u></button>
+        <span class="sep"></span>
+        <button onclick="outOfScope('Insert link')" title="Link">${I.link}</button>
+        <button onclick="frte('removeFormat')" title="Clear formatting">${I.clearfmt}</button>
+        <span class="sep"></span>
+        <button onclick="frte('formatBlock','p')" title="Plain text">Tx</button>
+        <span class="sep"></span>
+        <button onclick="frte('insertUnorderedList')" title="Bulleted list">${I.bullets}</button>
+        <button onclick="frte('insertOrderedList')" title="Numbered list">${I.numlist}</button>
+        <button onclick="outOfScope('More formatting')" title="More">…</button>
+      </div>
+      <div class="rte-wrap">
+        <div class="rte-body" id="fundBox" contenteditable="true" role="textbox"
+          aria-multiline="true" aria-label="Covering memo">${S.fund.summary}</div>
+        <div class="rte-ph" id="fundPh">Enter some <b>rich text</b> here....</div>
+      </div>
+    </div>
+
+    <div class="coll-foot">
+      <button class="btn btn-outline" onclick="go('fund')">Cancel</button>
+      <button class="btn btn-primary" id="fundSubmit" ${canSubmitFund()?'':'disabled'}
+        title="${canSubmitFund()?'Submit this request to the Admin Manager':fundBlockedWhy()}"
+        onclick="submitFundRequest()">Submit</button>
+    </div>
+  </div>`;
+
+  const box=$('#fundBox');
+  const ph=()=>{ $('#fundPh').style.display = fundText().length ? 'none' : ''; };
+  box.addEventListener('input',()=>{ S.fund.summary=box.innerHTML; ph(); syncFundSubmit(); });
+  ph();
+}
+function frte(cmd,arg){
+  const box=$('#fundBox'); if(!box) return;
+  box.focus();
+  try{ document.execCommand(cmd,false,arg); }catch(e){}
+  S.fund.summary=box.innerHTML; syncFundSubmit();
+}
+function syncFundSubmit(){
+  const b=$('#fundSubmit'); if(!b) return;
+  const ok=canSubmitFund();
+  b.disabled=!ok;
+  b.title = ok ? 'Submit this request to the Admin Manager' : fundBlockedWhy();
+}
+
+/* both attachments generate in the background; Refresh is how you learn the result */
+function generateFundAttachments(){
+  S.fund.attach={dips:'generating', cat:'generating'};
+  S.fund.log.unshift({date:today(), status:'Generating', reason:'-'});
+  renderFundCollation();
+  banner('Generating PDF is In Progress','Keep writing — Refresh tells you when both are ready.','info');
+}
+function refreshFundAttachments(){
+  const a=S.fund.attach;
+  if(a.dips!=='generating' && a.cat!=='generating') return;
+  S.fund.attach={dips:'ready', cat:'ready'};
+  const row=S.fund.log.find(l=>l.status==='Generating');
+  if(row) row.status='Complete'; else S.fund.log.unshift({date:today(),status:'Complete',reason:'-'});
+  render();
+  banner('Attachments Generated Successfully','Project List and Cat ABCD are both complete.','good');
+}
+
+function openFundAttachment(which){
+  const rows=dipRows();
+  const body = which==='dips'
+   ? `<table><colgroup><col style="width:34%"><col style="width:30%"><col></colgroup>
+      <thead><tr><th>Diploma</th><th>Total Project</th><th>Total Budget</th></tr></thead>
+      <tbody>${rows.map(d=>`<tr><td>${esc(d.code)}</td>
+        <td>${d.projects}</td><td>${money(d.budget)}</td></tr>`).join('')}</tbody></table>`
+   : (()=>{ const all=rows.reduce((m,d)=>m+dipProjects(d.code).length,0)||1;
+       return `<table><colgroup><col style="width:34%"><col style="width:30%"><col></colgroup>
+       <thead><tr><th>CIL3 Category</th><th>Projects</th><th>Share</th></tr></thead>
+       <tbody>${['A','B','C','D'].map(c=>{
+         const n=rows.reduce((m,d)=>m+dipProjects(d.code).filter(p=>p.cat===c).length,0);
+         return `<tr><td>CAT ${c}</td><td>${n}</td><td>${Math.round(n/all*100)}%</td></tr>`;
+       }).join('')}</tbody></table>`; })();
+  layer(`<div class="scrim" onclick="if(event.target===this)closeLayer()">
+    <div class="dialog xl" role="dialog" aria-modal="true">
+      <div class="dlg-head"><h2>${which==='dips'?'All Dips proposal.pdf':'Cat ABCD.pdf'}</h2>
+        <button class="x" aria-label="Close" onclick="closeLayer()">${I.dismissBig}</button></div>
+      <div class="dlg-body">${body}</div>
+      <div class="dlg-foot"><button class="btn btn-outline" onclick="closeLayer()">Close</button></div>
+    </div></div>`);
+}
+
+/* ---------- Collation Status Log ---------- */
+function renderFundGenLog(){
+  $('#content').innerHTML=`
+  <div class="crumb">
+    <button onclick="go('fund')">Fund Approval</button>
+    <span class="sep">/</span>
+    <button onclick="go('fundCollation')">Fund Approval Collation</button>
+    <span class="sep">/</span><span class="cur">Collation Status Log</span>
+  </div>
+
+  <div class="card">
+    <div class="loghead">
+      <h2>Collation Status Log</h2>
+      <button class="btn btn-outline" onclick="refreshFundGenLog()">${I.refresh}Refresh</button>
+    </div>
+    <table>
+      <colgroup><col style="width:34%"><col style="width:28%"><col></colgroup>
+      <thead><tr><th>Generate Date</th><th>Status</th><th>Failed Reason</th></tr></thead>
+      <tbody>${S.fund.log.length?S.fund.log.map(l=>`
+        <tr><td>${esc(l.date)}</td><td>${esc(l.status)}</td><td>${esc(l.reason)}</td></tr>`).join(''):`
+        <tr><td colspan="3"><div class="empty"><span class="eico">${I.docBig}</span>
+          <b>Nothing generated yet</b>
+          <p>Press Generate Attachment on the collation page to start.</p>
+        </div></td></tr>`}
+      </tbody>
+    </table>
+  </div>`;
+}
+function refreshFundGenLog(){
+  if(S.fund.attach.dips==='generating'){ refreshFundAttachments(); return; }
+  render(); banner('Collation status log refreshed','','info');
+}
+
+/* ---------- submit the school-wide request ---------- */
+function submitFundRequest(){
+  if(!canSubmitFund()) return;
+  const t=dipTotals(), prev=S.fund.request, returning=!!prev;
+  const hist=(prev?prev.history:[]).concat(
+    [h('ok', returning?'Return Submitted by FYP Coordinator':'Collated by FYP Coordinator',
+        actor().name, stamp())]);
+  S.fund.request={
+    id: prev?prev.id:'FR-AY2627-S1-001',
+    sender: FYPC.name.split(' ')[0],
+    ay: S.fund.filters.ay, sem: S.fund.filters.sem,
+    total:t.projects, budget:t.budget, modified:longDate(),
+    status: returning?'Return Submitted':'Submitted',
+    stage: prev?prev.stage:'AM',           // a corrected request goes back to whoever returned it
+    summary:S.fund.summary, remark:'',
+    diplomas:dipRows().map(d=>d.code), history:hist };
+  const to=PEOPLE[S.fund.request.stage];
+  fundMail('School-wide fund request submitted',
+    `${t.projects} projects · ${money(t.budget)}`,
+    [{name:to.name,email:to.email,role:to.role}]);
+  S.view='fundReqDetail'; render(); scrollTop();
+  banner(returning?'Request resubmitted':`Request submitted to the ${to.role}`,
+    `${t.projects} projects · ${money(t.budget)}`,'good');
+}
+
+/* the Unit Leader passes the approved project list on to students */
+function notifyStudents(){
+  if(!S.fund.readiness) return;
+  const r=S.fund.request;
+  S.proposals.forEach(p=>{
+    const n=(p.students[0]||{});
+    const seats=(n.a1||0)+(n.a2||0)+(n.a3||0);
+    S.notifications.unshift({when:stamp(), to:`${seats} student${seats===1?'':'s'}`,
+      email:'students@nyp.edu.sg', role:'Student \u00b7 DADE', project:p.title,
+      subject:`Approved project open for expression of interest \u2014 AY ${r.ay} ${r.sem}`});
+  });
+  S.fund.studentsNotified=true;
+  render();
+  banner('Students notified',
+    `The approved project list for AY ${r.ay} ${r.sem} has been sent to your students.`,'good');
+}
+
+function notifyAllUnitLeaders(r){
+  const subject='Fund Request Approved \u2014 Action Required';
+  const detail=`AY ${r.ay} ${r.sem} \u2014 send the approved project list to your students`;
+  S.diplomas.forEach(d=>{
+    const name = d.code==='DADE' ? UL.name : `${d.code} Unit Leader`;
+    const mail = d.code==='DADE' ? UL.email : `${d.code.toLowerCase()}.ul@nyp.edu.sg`;
+    S.notifications.unshift({when:stamp(), to:name, email:mail,
+      role:`Unit Leader \u00b7 ${d.code}`, project:detail, subject});
+  });
+}
+
+function fundMail(subject, detail, recipients){
+  recipients.forEach(r=>S.notifications.unshift({
+    when:stamp(), to:r.name, email:r.email, role:r.role,
+    project:detail||'School-wide fund request', subject }));
+}
+
+/* the list status names the stage the request has reached, as the DIC and
+   Director frames draw it */
+function requestStatusLabel(r){
+  if(!r) return '';
+  if(r.status==='Approved') return 'Approved by Director';
+  if(r.status==='Rejected') return 'Rejected';
+  const done = r.history.filter(e=>e.kind==='ok' && e.title.startsWith('Approved by'));
+  return done.length ? done[done.length-1].title : r.status;
+}
+const approvedBy = role => {
+  const r=S.fund.request; if(!r) return '';
+  const e=[...r.history].reverse().find(x=>x.title==='Approved by '+PEOPLE[role].role);
+  return e ? e.who.split(' ')[0] : '';
+};
+
+/* ---------- Fund Approval, as the approvers see it ----------
+   An approver only sees the request once it has reached their own stage, so the
+   Directorate in Charge sees nothing until the Admin Manager has forwarded it. */
+function approverSees(){
+  const r=S.fund.request;
+  if(!r) return false;
+  if(r.stage===S.role) return true;
+  return r.history.some(e=>e.title.endsWith('by '+actor().role));
+}
+function renderFundReq(){
+  const r=S.fund.request, f=S.fund.filters, q=(f.q||'').trim().toLowerCase();
+  const show = approverSees() && (!q || String(r.sender).toLowerCase().includes(q));
+  $('#content').innerHTML=`
+  <div class="card">
+    <div class="filters">
+      <div class="fgrow">
+        <label class="flabel" for="rq">Search</label>
+        <input id="rq" class="inp" placeholder="Search by project title" value="${esc(f.q||'')}">
+      </div>
+      <div class="fgrow sm">
+        <label class="flabel" for="ray">Academic Year</label>
+        <div class="selectwrap"><select id="ray" class="sel">
+          ${['2026/2027','2025/2026','2024/2025'].map(v=>
+            `<option ${f.ay===v?'selected':''}>${v}</option>`).join('')}
+        </select>${I.chev}</div>
+      </div>
+      <div class="fgrow sm">
+        <label class="flabel" for="rsem">Semester</label>
+        <div class="selectwrap"><select id="rsem" class="sel">
+          ${['Semester 1','Semester 2'].map(v=>
+            `<option ${f.sem===v?'selected':''}>${v}</option>`).join('')}
+        </select>${I.chev}</div>
+      </div>
+      <button class="btn btn-primary" onclick="applyFundFilter()">Filter</button>
+    </div>
+  </div>
+
+  <div class="card" style="padding:16px">
+    <table>
+      <thead><tr><th>Total Fund</th><th>FYPC Sender</th>
+        ${S.role!=='AM'?'<th>Adm Manager</th>':''}
+        ${S.role==='DIR'?'<th>DIC</th>':''}
+        <th>${S.role==='DIC'?'Date':'Last Modified'}</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody>${show?`
+        <tr>
+          <td>${money(r.budget)}</td>
+          <td>${esc(r.sender||FYPC.name)}</td>
+          ${S.role!=='AM'?`<td>${esc(approvedBy('AM')||'&mdash;')}</td>`:''}
+          ${S.role==='DIR'?`<td>${esc(approvedBy('DIC')||'&mdash;')}</td>`:''}
+          <td>${esc(r.modified)}</td>
+          <td class="${stClass(r.status)}">${esc(requestStatusLabel(r))}</td>
+          <td><button class="tlink" onclick="go('fundReqDetail')">View</button></td>
+        </tr>`:`
+        <tr><td colspan="${S.role==='DIR'?7:S.role==='DIC'?6:5}">
+          <div class="empty"><span class="eico">${I.docBig}</span>
+          <b>No Results Found</b>
+          <p>No proposals match your search or filters. Try different keywords or clear your filters.</p>
+        </div></td></tr>`}
+      </tbody>
+    </table>
+  </div>`;
+  $('#rq').addEventListener('input',e=>{S.fund.filters.q=e.target.value; renderFundReq();
+    const n=$('#rq'); n.focus(); n.setSelectionRange(n.value.length,n.value.length);});
+  $('#ray').addEventListener('change',e=>{S.fund.filters.ay=e.target.value;});
+  $('#rsem').addEventListener('change',e=>{S.fund.filters.sem=e.target.value;});
+}
+
+const fundHome = () => S.role==='FYPC' ? 'fund' : 'fundReq';
+
+function renderFundReqDetail(){
+  const r=S.fund.request;
+  if(!r){ go(fundHome()); return; }
+  const last=r.history[r.history.length-1];
+  $('#content').innerHTML=`
+  <div class="crumb">
+    <button onclick="go('${fundHome()}')">${S.role==='DIC'||S.role==='DIR'?'Project approval':'Fund approval'}</button>
+    <span class="sep">/</span><span class="cur">Project proposal collation</span>
+  </div>
+
+  <div class="card statcard">
+    <div class="statrow">
+      <div class="statline">
+        <span class="badge">${last.kind==='ok'?I.okBig:I.noBig}</span>
+        <div>
+          <div class="stat-t">${esc(last.title)}</div>
+          <div class="stat-s">${esc(last.who)} - ${esc(last.when)}</div>
+        </div>
+      </div>
+      <button class="btn btn-outline" onclick="openFundReqHistory()">See Approval History</button>
+    </div>
+    ${last.remark?`<div>
+      <span class="fieldlbl">Remarks</span>
+      <div class="ro one" title="${esc(last.remark)}">${esc(last.remark)}</div>
+    </div>`:''}
+    ${r.status==='Approved'?`
+    <div class="finalbox">
+      <div class="final-t">${I.okBig}<span>Fund Request Fully Approved</span></div>
+      <dl class="final-l">
+        <div><dt>Approved by</dt><dd>${esc(DIR.role)} &middot; ${esc(DIR.name)}</dd></div>
+        <div><dt>Approved at</dt><dd>${esc(r.approvedAt||r.modified)}</dd></div>
+        <div><dt>Academic Year</dt><dd>${esc(r.ay)} &middot; ${esc(r.sem)}</dd></div>
+        <div><dt>Total approved fund</dt><dd>${money(r.budget)}</dd></div>
+        <div><dt>Fund status</dt><dd class="st-Approved">${esc(S.fund.readiness||'Ready for Finance')}</dd></div>
+        <div><dt>Project submission</dt><dd class="st-Rejected">Closed</dd></div>
+        <div><dt>Unit Leader notifications</dt><dd class="st-Approved">Sent to ${S.diplomas.length} diplomas</dd></div>
+      </dl>
+      <button class="btn btn-outline" onclick="go('${fundHome()}')">Back to Fund Approval</button>
+    </div>`:''}
+    ${(S.role==='FYPC' && r.status==='Rejected')?`<div class="protorow">
+      <button class="btn btn-outline" onclick="correctFundRequest()">Correct and resubmit</button>
+      <button class="btn btn-primary" onclick="simulateFundApprove()">Approve</button>
+      <span class="protonote">Correct and resubmit returns it to the
+        ${esc(PEOPLE[r.stage].role)}; Approve is prototype only and jumps to the approved end state</span>
+    </div>`:''}
+  </div>
+
+  <div class="card ddpanels">
+    <div class="attachpanel">
+      <div class="chipgroup">
+        <span class="chip ready" role="button" tabindex="0" onclick="openFundAttachment('dips')">All Dips proposal.pdf</span>
+        <span class="chip ready" role="button" tabindex="0" onclick="openFundAttachment('cat')">Cat ABCD.pdf</span>
+      </div>
+    </div>
+    <div class="msgpanel"><div class="rte-read">${r.summary}</div></div>
+  </div>`;
+}
+
+function openFundReqHistory(){
+  const r=S.fund.request;
+  layer(`<div class="scrim" onclick="if(event.target===this)closeLayer()">
+    <div class="dialog xl" role="dialog" aria-modal="true" aria-label="Approval History">
+      <div class="dlg-head"><h2>Approval History</h2>
+        <button class="x" aria-label="Close" onclick="closeLayer()">${I.dismissBig}</button></div>
+      <div class="dlg-body"><div class="hist">
+        ${r.history.map(e=>`
+          <div class="hitem">${e.kind==='ok'?I.ok:I.no}
+            <div class="hbody">
+              <div class="stat-t">${esc(e.title)}</div>
+              <div class="stat-s">${esc(e.who)} - ${esc(e.when)}</div>
+              ${e.remark?`<div class="hrem"><span class="fieldlbl">Remarks</span>
+                <div class="ro">${esc(e.remark)}</div></div>`:''}
+            </div>
+          </div>`).join('')}
+      </div></div>
+    </div></div>`);
+}
+
+/* ---------- the approval chain: AM -> DIC -> Director ---------- */
+const NEXT_STAGE={AM:'DIC', DIC:'DIR', DIR:null};
+/* an approver only acts while the request is sitting at their own stage */
+function myTurn(){
+  const r=S.fund.request;
+  return !!(r && isApprover() && r.stage===S.role
+            && (r.status==='Submitted' || r.status==='Return Submitted'));
+}
+
+function openFundApprove(){
+  const r=S.fund.request; if(!myTurn()) return;
+  const next=NEXT_STAGE[S.role];
+  layer(`<div class="scrim" onclick="if(event.target===this)closeLayer()">
+    <div class="dialog" role="dialog" aria-modal="true" aria-label="Approve Request">
+      <div class="dlg-head"><h2>Approve Request</h2>
+        <button class="x" aria-label="Close" onclick="closeLayer()">${I.dismissBig}</button></div>
+      <div class="dlg-body"><p style="margin:0;font-size:var(--t-body)">
+        ${r.total} projects, ${money(r.budget)}. ${next
+          ? 'The request moves on to the '+esc(PEOPLE[next].role)+'.'
+          : 'This is the final approval — the fund request becomes Approved and the Unit Leader is notified.'}
+      </p></div>
+      <div class="dlg-foot">
+        <button class="btn btn-outline" onclick="closeLayer()">Cancel</button>
+        <button class="btn btn-primary" onclick="doFundApprove()">Approve</button>
+      </div>
+    </div></div>`);
+}
+
+function doFundApprove(){
+  const r=S.fund.request; if(!myTurn()) return;
+  closeLayer();
+  const next=NEXT_STAGE[S.role];
+  r.history=r.history.concat([h('ok',`Approved by ${actor().role}`,actor().name,stamp())]);
+  r.modified=longDate();
+  if(next){
+    r.stage=next; r.status='Submitted';
+    fundMail('Fund request awaiting your approval',`${r.total} projects · ${money(r.budget)}`,
+      [{name:PEOPLE[next].name,email:PEOPLE[next].email,role:PEOPLE[next].role}]);
+    render();
+    banner(`Approved — sent to the ${PEOPLE[next].role}`,'','good');
+  } else {
+    r.stage=null; r.status='Approved'; r.approvedAt=stamp();
+    /* the final approval carries three consequences beyond the status itself */
+    S.fund.readiness='Ready for Finance';
+    S.fund.lock={ay:r.ay, sem:r.sem};
+    S.windowClosed=true;
+    notifyAllUnitLeaders(r);
+    fundMail('Fund request approved',`${r.total} projects · ${money(r.budget)}`,
+      [{name:FYPC.name,email:FYPC.email,role:'FYP Coordinator'}]);
+    render();
+    banner('Fund Request Fully Approved',
+      `Funds are Ready for Finance, project submission is closed for AY ${r.ay} ${r.sem}, `
+      + `and every diploma Unit Leader has been notified.`, 'good');
+  }
+}
+
+function openFundReject(){
+  if(!myTurn()) return;
+  layer(`<div class="scrim" onclick="if(event.target===this)closeLayer()">
+    <div class="dialog lg" role="dialog" aria-modal="true" aria-label="Reject Remarks">
+      <div class="dlg-head"><h2>Reject Remarks</h2>
+        <button class="x" aria-label="Close" onclick="closeLayer()">${I.dismissBig}</button></div>
+      <div class="dlg-body">
+        <textarea class="ta" id="fundRejectText" rows="3" placeholder="Input text"></textarea>
+      </div>
+      <div class="dlg-foot">
+        <button class="btn btn-outline" onclick="closeLayer()">Cancel</button>
+        <button class="btn btn-primary" id="fundRejectSubmit" disabled onclick="doFundReject()">Submit</button>
+      </div>
+    </div></div>`);
+  const ta=$('#fundRejectText'), btn=$('#fundRejectSubmit');
+  ta.focus();
+  ta.addEventListener('input',()=>{ btn.disabled = ta.value.trim().length===0; });
+}
+
+function doFundReject(){
+  const r=S.fund.request, remark=$('#fundRejectText').value.trim();
+  if(!myTurn() || !remark) return;
+  closeLayer();
+  /* the stage is kept, so a corrected request comes back to whoever returned it */
+  r.status='Rejected'; r.remark=remark; r.modified=longDate();
+  r.history=r.history.concat([h('no',`Rejected by ${actor().role}`,actor().name,stamp(),remark)]);
+  S.fund.attach={dips:'none', cat:'none'};
+  fundMail('Fund request returned for correction', remark,
+    [{name:FYPC.name,email:FYPC.email,role:'FYP Coordinator'}]);
+  render();
+  banner('Request returned to the FYP Coordinator','','bad');
+}
+
+/* prototype shortcut: take a returned request straight to the approved end state
+   without walking the Admin Manager, Directorate in Charge and Director steps again */
+function simulateFundApprove(){
+  const r=S.fund.request; if(!r || r.status!=='Rejected') return;
+  r.status='Approved'; r.stage=null; r.remark=''; r.modified=longDate();
+  r.history=r.history.concat([h('ok','Approved by Director',DIR.name,stamp())]);
+  S.fund.approved=true;
+  fundMail('Fund request approved',`${r.total} projects · ${money(r.budget)}`,
+    [{name:UL.name,email:UL.email,role:'Unit Leader'},
+     {name:FYPC.name,email:FYPC.email,role:'FYP Coordinator'}]);
+  render();
+  banner('Fund request approved','The Unit Leader can now invite students to express interest.','good');
+}
+
+/* the Coordinator reopens a returned request to correct it */
+function correctFundRequest(){
+  const r=S.fund.request; if(!r) return;
+  S.fund.summary=r.summary;
+  S.view='fundCollation'; render(); scrollTop();
+  banner('Correcting the returned request',
+    'Edit the memo, generate both attachments again, then resubmit.','info');
+}
+
+/* ============================================================
+   ROUTING
+   ============================================================ */
+function switchRole(role){
+  if(role===S.role) return;
+  S.role = role;
+  /* each role lands on the page it actually works from */
+  S.view = isApprover() ? 'fundReq' : S.role==='FYPC' ? 'fund' : 'list';
+  S.openId=null; S.tab=0;
+  S.ddFilters.q='';
+  S.filters={q:'', cat:'All CAT', status:'All project status.'};
+  closeLayer(); render(); scrollTop();
+  banner('Signed in as '+actor().role,'','info');
+}
+
+function openProposal(id){ S.openId=id; S.tab=0; S.view='detail'; clearBanner(); render(); scrollTop(); }
+function leaveDetail(){ go('list'); }
+function go(view){ S.view=view; if(view!=='detail') S.openId=null;
+  if(view!=='fundDetail') S.fund.openDip=null; render(); scrollTop(); }
+function scrollTop(){ const c=$('#content'); if(c) c.scrollTop=0; }
+
+function render(){
+  renderNav(); renderTop(); renderFooter();
+  if(S.view==='fund') renderFund();
+  else if(S.view==='fundDetail') renderFundDetail();
+  else if(S.view==='fundCollation') renderFundCollation();
+  else if(S.view==='fundGenlog') renderFundGenLog();
+  else if(S.view==='fundReq') renderFundReq();
+  else if(S.view==='fundReqDetail') renderFundReqDetail();
+  else if(S.view==='list' && isDD()) renderDDList();
+  else if(S.view==='ddDetail') renderDDDetail();
+  else if(S.view==='diploma') renderDiploma();
+  else if(S.view==='list') renderList();
+  else if(S.view==='log') renderLog();
+  else if(S.view==='collation') renderCollation();
+  else if(S.view==='genlog') renderGenLog();
+  else renderDetail();
+}
+
+/* ---------- prototype-only trigger bar ---------- */
+function renderFooter(){
+  const b=$('#winToggle'); if(!b) return;
+  b.innerHTML = `Submission window: <b class="${S.windowClosed?'closed':''}">${S.windowClosed?'CLOSED':'OPEN'}</b>`;
+  b.title = S.fund.lock ? 'Closed by the final fund approval'
+          : S.windowClosed ? 'Reopen the submission window'
+          : 'Simulate the submission window closing';
+  const a=$('#amendToggle');
+  a.innerHTML = `Amendment window: <b class="${S.fund.amendOpen?'':'closed'}">${S.fund.amendOpen?'OPEN':'CLOSED'}</b>`;
+  a.title = S.fund.amendOpen
+    ? 'Simulate the amendment window for rejected diplomas closing'
+    : 'Reopen the amendment window for rejected diplomas';
+}
+$('#amendToggle').addEventListener('click',()=>{
+  S.fund.amendOpen = !S.fund.amendOpen;
+  render();
+  banner(S.fund.amendOpen ? 'Amendment window reopened' : 'Amendment window closed',
+    S.fund.amendOpen
+      ? 'A rejected diploma can be amended and resubmitted again.'
+      : 'A rejected diploma can no longer be amended for this cycle.', 'info');
+});
+$('#winToggle').addEventListener('click',()=>{
+  if(S.fund.lock && S.windowClosed){
+    banner('Submission is closed for this semester',
+      'The fund request has had its final approval, so the window cannot be reopened here.','info');
+    return;
+  }
+  S.windowClosed = !S.windowClosed;
+  render();
+  banner(S.windowClosed ? 'Submission window closed' : 'Submission window reopened',
+    S.windowClosed
+      ? 'Supervisors can no longer submit. Collate all unlocks once every proposal is Submitted.'
+      : 'Supervisors can submit again, so collation is on hold.', 'info');
+});
+
+/* reset */
+$('#reset').addEventListener('click',()=>{
+  S=seed(); closeLayer(); clearBanner(); render();
+  banner('Demo data reset','','info');
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape') closeLayer();
+  if(e.key==='R' && e.shiftKey && !/input|textarea|select/i.test(document.activeElement.tagName))
+    $('#reset').click();
+});
+
+/* keep the walkthrough alive across a republish */
+function start(saved){
+  if(saved && saved.proposals && saved.cm && saved.role) S = saved;
+  render();
+}
+window.claude?.hot?.snapshot?.(()=>S);
+if(window.claude?.hot?.ready) window.claude.hot.ready(start);
+else start(null);
+</script>
+</body>
+</html>
