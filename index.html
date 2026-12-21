@@ -383,6 +383,35 @@ button.chip:hover{background:#f2f6fc}
 .lg-Failed{color:var(--error);font-weight:600}
 .lg-msg{font-weight:400;text-align:left}
 .lg-reason{font-size:14px;color:var(--error);margin-top:2px}
+.filechip{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:var(--r);
+  font-family:var(--f);font-size:var(--t-body);line-height:1.2}
+.filechip em{font-style:normal;font-size:13px;font-weight:400}
+.filechip.ghost{border:1px dashed var(--grey2);background:transparent;color:var(--grey2);cursor:default}
+.filechip.ghost.err em{color:var(--error)}
+.filechip.ready{border:1px solid var(--link);background:#fff;color:var(--link);font-weight:600;cursor:pointer}
+.filechip.ready:hover{background:#f2f6fc}
+.filechip.ready em{color:var(--grey)}
+.pdfview{width:1000px}
+.pdfview .dlg-head h2{display:flex;align-items:center;gap:6px}
+.pdfbg{background:#e9e9ef;padding:24px}
+.pdfpage{background:#fff;max-width:860px;margin:0 auto;padding:40px 44px 28px;box-shadow:0 2px 10px rgba(0,0,0,.12);
+  font-size:13px;color:#1b1b22}
+.pdfhead{border-bottom:2px solid var(--brand);padding-bottom:14px}
+.pdfbrand{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--anthracite)}
+.pdfhead h1{margin:14px 0 4px;font-size:22px;color:var(--brand)}
+.pdfhead p{margin:0;font-size:14px;color:var(--anthracite)}
+.pdfmeta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+.pdfmeta div{background:var(--th);border-radius:6px;padding:8px 10px}
+.pdfmeta dt{font-size:11px;color:var(--grey)}
+.pdfmeta dd{margin:2px 0 0;font-weight:600;font-size:14px}
+.pdftable{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed}
+.pdftable td,.pdftable th{white-space:normal;overflow-wrap:anywhere}
+.pdftable th{background:var(--brand);color:#fff;text-align:left;padding:7px 8px;font-weight:600}
+.pdftable td{border-bottom:1px solid var(--neutral);padding:8px;vertical-align:top}
+.pdfsub{color:var(--grey);font-size:11.5px;margin-top:2px}
+.pdffoot{display:flex;justify-content:space-between;margin-top:24px;padding-top:10px;
+  border-top:1px solid var(--neutral);font-size:11px;color:var(--grey)}
+@media (max-width:700px){.pdfmeta{grid-template-columns:repeat(2,minmax(0,1fr))}.pdfpage{padding:20px}}
 .banner.bad{background:#fde7e9;border-color:#f1aeb5}
 @media (max-width:1180px){.ns-grid{grid-template-columns:1fr}.ns-varbox{min-height:0}}
 
@@ -2470,7 +2499,9 @@ const notifyCtx = () => { const r=S.fund.request||{};
   return { dip:UL_DIP, ay:r.ay||S.fund.filters.ay, sem:r.sem||S.fund.filters.sem }; };
 /* the projects that made it through: anything still rejected is not offered to students */
 const approvedProjects = () => S.proposals.filter(p=>p.status!=='Rejected')
-  .map(p=>({ title:p.title, supervisor:p.supervisor, cat:p.cat, budget:p.ooe+p.it }));
+  .map(p=>({ title:p.title, supervisor:p.supervisor, email:p.email, cat:p.cat, budget:p.ooe+p.it,
+             research:p.research, seg:p.seg, sdg:p.sdg,
+             seats:p.students.reduce((t,r)=>t+(r.a1||0)+(r.a2||0)+(r.a3||0),0) }));
 const notifyText = () => (S.notify.message||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').trim();
 const canSubmitNotify = () => { const n=S.notify;
   return !n.sending && n.attach.state==='ready' && !!n.subject.trim() && !!notifyText() && STUDENTS.length>0; };
@@ -2594,8 +2625,11 @@ function renderNotifyAttach(){
   el.innerHTML=`
     <div class="ns-att">
       ${a.state==='ready'
-        ? `<button class="chip ready" onclick="openNotifyAttachment()" title="Open the generated project list">${esc(a.file)}</button>`
-        : `<span class="chip ${a.state==='generating'?'busy':''}">${esc(a.file)}</span>`}
+        ? `<button class="filechip ready" onclick="openNotifyAttachment()" title="Open the generated project list">
+             ${I.doc}${esc(a.file)}<em>${esc(a.snapshot.size)}</em></button>`
+        : `<span class="filechip ghost ${a.state==='failed'?'err':''}" aria-disabled="true"
+             title="${a.state==='generating'?'Still generating':a.state==='failed'?'No file: generation failed':'No file yet'}">
+             ${I.doc}${esc(a.file)}<em>${a.state==='generating'?'generating…':a.state==='failed'?'not available':'not generated'}</em></span>`}
       ${stat}
     </div>
     <div class="ns-acts">
@@ -2635,25 +2669,46 @@ function refreshNotifyAttachment(){
     banner('Attachment generation failed','','bad');
   } else {
     /* fixed at this moment, so what is sent is exactly what the Unit Leader inspected */
-    a.state='ready'; a.snapshot={ ...notifyCtx(), projects:approvedProjects() };
+    const projects=approvedProjects();
+    a.state='ready'; a.snapshot={ ...notifyCtx(), projects, generated:stamp(), by:UL.name,
+                                  size:`${38+projects.length*6} KB` };
     banner('Attachment Generated Successfully');
   }
   renderNotifyAttach(); syncNotifySubmit();
 }
 function projectListDialog(file, snap){
+  const ps=snap.projects, seats=ps.reduce((t,p)=>t+(p.seats||0),0);
   layer(`<div class="scrim" onclick="if(event.target===this)closeLayer()">
-    <div class="dialog xl" role="dialog" aria-modal="true" aria-label="${esc(file)}">
-      <div class="dlg-head"><h2>${esc(file)}</h2>
+    <div class="dialog xl pdfview" role="dialog" aria-modal="true" aria-label="${esc(file)}">
+      <div class="dlg-head"><h2>${I.doc} ${esc(file)} <span class="muted" style="font-weight:400">· ${esc(snap.size||'')} · 1 page</span></h2>
         <button class="x" aria-label="Close" onclick="closeLayer()">${I.dismissBig}</button></div>
-      <div class="dlg-body">
-        <div class="sl-meta"><span class="muted">Approved projects ·</span><b>Diploma ${esc(snap.dip)}</b>
-          <span class="vsep"></span><span>AY ${esc(snap.ay)} · ${esc(snap.sem)}</span></div>
-        <table>
-          <colgroup><col style="width:52px"><col><col style="width:24%"><col style="width:60px"><col style="width:16%"></colgroup>
-          <thead><tr><th>S/N</th><th>Project</th><th>Supervisor</th><th>CAT</th><th>Total Budget</th></tr></thead>
-          <tbody>${snap.projects.map((p,i)=>`<tr><td>${i+1}</td><td>${esc(p.title)}</td>
-            <td>${esc(p.supervisor)}</td><td>${esc(p.cat)}</td><td>${money(p.budget)}</td></tr>`).join('')}</tbody>
-        </table>
+      <div class="dlg-body pdfbg">
+        <article class="pdfpage">
+          <header class="pdfhead">
+            <div class="pdfbrand"><span class="logomark"><span class="n">N</span><span class="y">Y</span><span class="p">P</span></span>
+              <span>School of Engineering · Final Year Project</span></div>
+            <h1>Approved FYP Project List</h1>
+            <p>Diploma ${esc(snap.dip)} · AY ${esc(snap.ay)} · ${esc(snap.sem)}</p>
+          </header>
+          <dl class="pdfmeta">
+            <div><dt>Approved projects</dt><dd>${ps.length}</dd></div>
+            <div><dt>Student places</dt><dd>${seats}</dd></div>
+            <div><dt>Fund status</dt><dd>Approved by Director</dd></div>
+            <div><dt>Expression of interest</dt><dd>Reply to your Unit Leader</dd></div>
+          </dl>
+          <table class="pdftable">
+            <colgroup><col style="width:44px"><col><col style="width:24%"><col style="width:48px"><col style="width:18%"><col style="width:60px"></colgroup>
+            <thead><tr><th>No.</th><th>Project title</th><th>Supervisor</th><th>CAT</th><th>Research area</th><th>Places</th></tr></thead>
+            <tbody>${ps.map((p,i)=>`<tr><td>${i+1}</td>
+              <td><b>${esc(p.title)}</b>${p.seg?`<div class="pdfsub">${esc(p.seg)}${p.sdg?' · '+esc(p.sdg):''}</div>`:''}</td>
+              <td>${esc(p.supervisor)}${p.email?`<div class="pdfsub">${esc(p.email)}</div>`:''}</td>
+              <td>${esc(p.cat)}</td><td>${esc(p.research||'—')}</td><td>${p.seats??'—'}</td></tr>`).join('')}</tbody>
+          </table>
+          <footer class="pdffoot">
+            <span>Generated ${esc(snap.generated||'')}${snap.by?' by '+esc(snap.by)+', Unit Leader':''}</span>
+            <span>Page 1 of 1</span>
+          </footer>
+        </article>
       </div>
       <div class="dlg-foot"><button class="btn btn-outline" onclick="closeLayer()">Close</button></div>
     </div></div>`);
@@ -2782,6 +2837,7 @@ function submitNotify(){
   n.sending=true;
   const snap=n.attach.snapshot;
   const rec={ date:today(), when:stamp(), dip:snap.dip, ay:snap.ay, sem:snap.sem,
+              generated:snap.generated, by:snap.by, size:snap.size,
               subject:n.subject.trim(), message:n.message, file:n.attach.file,
               projects:snap.projects, recipients:STUDENTS.length };
   renderNotify();
@@ -2851,8 +2907,8 @@ function openNotifyRecord(i){
         ${l.reason?`<p class="lg-reason" style="margin:8px 0 0">${esc(l.reason)}</p>`:''}
         <div class="msgpanel" style="margin-top:12px"><div class="rte-read">${l.message}</div></div>
         <div style="margin-top:12px">${l.projects
-          ? `<button class="chip ready" onclick="projectListDialog('${esc(l.file)}',S.notify.log[${i}])">${esc(l.file)}</button>`
-          : `<span class="chip">${esc(l.file)}</span>`}</div>
+          ? `<button class="filechip ready" onclick="projectListDialog('${esc(l.file)}',S.notify.log[${i}])">${I.doc}${esc(l.file)}<em>${esc(l.size||'')}</em></button>`
+          : `<span class="filechip ghost">${I.doc}${esc(l.file)}<em>archived</em></span>`}</div>
       </div>
       <div class="dlg-foot"><button class="btn btn-outline" onclick="closeLayer()">Close</button></div>
     </div></div>`);
