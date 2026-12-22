@@ -3822,6 +3822,8 @@ function openTimeslot(){
   const t={}; p.students.forEach(s=>{ t[s.adm]={...(p.t1?.[s.adm]||{s:'',e:'',as:'',ae:''})}; });
   g.tdraft={ t, order:p.t1order ? p.t1order.slice() : p.students.map(s=>s.adm) };
   go('timeslot');
+  /* the interval is set up first; the table follows once slots are generated */
+  if(g.ttab===0) openGenerate();
 }
 function setTtab(i){ if(i===0 && !firstOn()) return; G().ttab=i; render(); }
 function timeInp(adm,k,val,ro){
