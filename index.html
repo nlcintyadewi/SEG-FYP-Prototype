@@ -4335,7 +4335,9 @@ function openSaForm(adm){
   const byTerm={};
   saTerms().forEach(t=>{ const r=saRec(adm,t);
     byTerm[t]={}; SA_TYPES.forEach(ty=>byTerm[t][ty]=(r?.scores?.[ty]||['','','','']).slice()); });
-  SA().draft={adm, term:'', type:'', byTerm, init:JSON.stringify(byTerm)};
+  /* a record that already has scores (Submitted, Rejected, Return Submitted) opens on them */
+  const saved=saRec(adm,2);
+  SA().draft={adm, term:saved?2:'', type:saved?saved.type:'', byTerm, init:JSON.stringify(byTerm)};
   SA().saving=false;
   go('saForm');
 }
@@ -4626,7 +4628,8 @@ function openSupForm(adm){
   const r=SP().recs[adm];
   const byType={Individual:{},Group:{}};
   if(r) Object.keys(r.scores).forEach(t=>byType[t]=JSON.parse(JSON.stringify(r.scores[t])));
-  SP().draft={adm, type:'', byType, init:JSON.stringify(byType), comp:null};
+  /* a record that already has scores opens on them, totals included */
+  SP().draft={adm, type:r?r.type:'', byType, init:JSON.stringify(byType), comp:r?r.comp:null};
   SP().saving=false;
   go('supForm');
 }
