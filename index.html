@@ -415,6 +415,53 @@ button.chip:hover{background:#f2f6fc}
 .as-ok{color:var(--green);display:flex}
 @media (prefers-reduced-motion:reduce){.as-switch .knob,.as-switch .knob::after{transition:none}}
 
+/* ---------- D2 presentation set up ---------- */
+.gr-paths{display:flex;gap:12px;flex-wrap:wrap}
+.pchip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px 0 10px;border-radius:500px;
+  border:1px solid var(--grey2);background:#fff;font-family:var(--f);font-size:16px;color:var(--anthracite);cursor:pointer}
+.pchip.on{background:#e3effc;border-color:#9cc3ee;color:var(--brand)}
+.pc-ok{width:16px;height:16px;border-radius:50%;background:var(--link);display:inline-flex;align-items:center;justify-content:center}
+.pc-warn{width:16px;text-align:center;font-weight:700;color:var(--black)}
+.gr-search{display:flex;gap:12px;margin-top:8px}
+.gr-search .inp{flex:1}
+.gr-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.gr-head-l{display:flex;align-items:center;gap:10px}
+.gr-head-l h2{margin:0;font-size:20px;font-weight:600}
+.gr-head-r{display:flex;gap:12px;flex-wrap:wrap}
+.gr-cnt{background:var(--th);border:1px solid var(--neutral);border-radius:500px;padding:3px 10px;font-size:13px;color:var(--anthracite)}
+.gr-sums{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.gr-sum{background:#f6f7f9;border-radius:6px;padding:10px 10px 12px}
+.gr-sum.off{color:var(--grey2)}
+.gr-sum-t{font-size:14px;font-weight:600;text-decoration:underline;margin-bottom:8px}
+.gr-sum-r{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--anthracite);flex-wrap:wrap}
+.gr-sum.off .gr-sum-r{color:var(--grey2)}
+.gr-sum-r b{font-weight:600;margin-right:6px}
+.gr-scroll{overflow-x:auto}
+.gr-main{min-width:1500px}
+.gr-ell{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gr-sort{display:inline-flex;align-items:center;gap:8px;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}
+.gr-form{display:flex;flex-direction:column;gap:16px}
+.gr-box{border:1px solid var(--neutral);border-radius:var(--r);padding:12px 12px 16px;display:flex;flex-direction:column;gap:14px;
+  max-height:calc(100vh - 330px);overflow-y:auto}
+.gr-sec{margin:0;font-size:16px;font-weight:600;padding:4px 4px 12px;border-bottom:1px solid var(--neutral)}
+.gr-period{background:#f6f7f9;border-radius:6px;padding:8px 10px;font-size:13px;color:var(--anthracite);display:flex;align-items:center;gap:10px}
+.gr-period b{font-weight:600}
+.gr-row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.gr-row3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.gr-date[disabled],.gr-form .sel[disabled]{background:#f2f2f5;color:var(--grey2);cursor:not-allowed}
+.tab[disabled]{cursor:not-allowed;opacity:.45}
+.gr-tswrap{border:1px solid var(--neutral);border-radius:var(--r);overflow:auto;max-height:calc(100vh - 330px)}
+.gr-ts{min-width:1100px}
+.gr-ts thead th{position:sticky;top:0;z-index:1}
+.gr-ts td{font-size:14px}
+.gr-ts .gr-tsplit{border-left:1px solid var(--neutral)}
+.gr-time{height:44px;padding:0 8px}
+.gr-time[disabled]{background:#f2f2f5;color:var(--grey);cursor:not-allowed}
+.gr-clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gr-gen{width:868px;max-width:100%}
+.gr-gen .dlg-body{display:flex;flex-direction:column;gap:12px}
+@media (max-width:900px){.gr-sums,.gr-row2,.gr-row3{grid-template-columns:1fr}}
+
 /* ---------- prototype chrome ---------- */
 #protobar{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:8px 16px;
   background:#1b1b22;color:#fff;font-size:12.5px;border-top:1px solid #2c2c36}
@@ -471,6 +518,8 @@ const I = {
   upload:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 2.5a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5Zm5.35 2.15a.5.5 0 0 0-.7 0l-3 3a.5.5 0 1 0 .7.7L7.5 6.21V13.5a.5.5 0 0 0 1 0V6.2l2.15 2.15a.5.5 0 0 0 .7-.7l-3-3Z" fill="currentColor"/></svg>',
   xcircle:'<svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7.5" stroke="currentColor"/><path d="m7.2 7.2 5.6 5.6m0-5.6-5.6 5.6" stroke="currentColor" stroke-linecap="round"/></svg>',
   check:'<svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4.5 10.5 3.5 3.5 7.5-8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  clock:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 1.5a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13ZM7.75 4a.5.5 0 0 0-.5.5V8c0 .17.08.32.22.42l2.25 1.5a.5.5 0 1 0 .56-.84L8.25 7.73V4.5a.5.5 0 0 0-.5-.5Z" fill="currentColor"/></svg>',
+  checkSm:'<svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="m2 5.2 2 2 4-4.4" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   bell:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none"> <path d="M8.00001 2C5.51473 2 3.50001 4.01472 3.50001 6.5V8.9014L2.5357 11.3145C2.47415 11.4685 2.49299 11.643 2.58601 11.7804C2.67904 11.9177 2.83412 12 3 12H6C6 13.1084 6.89164 14 8 14C9.10836 14 10 13.1084 10 12H13C13.1659 12 13.321 11.9177 13.414 11.7804C13.507 11.643 13.5259 11.4685 13.4643 11.3145L12.5 8.9014V6.5C12.5 4.01472 10.4853 2 8.00001 2ZM9 12C9 12.5561 8.55607 13 8 13C7.44393 13 7 12.5561 7 12H9ZM4.50001 6.5C4.50001 4.567 6.06701 3 8.00001 3C9.933 3 11.5 4.567 11.5 6.5V8.9976C11.5 9.06116 11.5121 9.12413 11.5357 9.18315L12.2617 11H3.73826L4.46431 9.18315C4.48789 9.12413 4.50001 9.06116 4.50001 8.9976V6.5Z" fill="currentColor"/> </svg>',
   gear:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none"> <path d="M7.99994 6C6.89537 6 5.99994 6.89543 5.99994 8C5.99994 9.10457 6.89537 10 7.99994 10C9.10451 10 9.99994 9.10457 9.99994 8C9.99994 6.89543 9.10451 6 7.99994 6ZM6.99994 8C6.99994 7.44772 7.44765 7 7.99994 7C8.55222 7 8.99994 7.44772 8.99994 8C8.99994 8.55228 8.55222 9 7.99994 9C7.44765 9 6.99994 8.55228 6.99994 8ZM10.618 4.39833C10.233 4.46825 9.86392 4.21413 9.7937 3.83074L9.53397 2.41496C9.50816 2.27427 9.39961 2.16301 9.25912 2.13325C8.84818 2.04621 8.42685 2.00195 8 2.00195C7.57289 2.00195 7.1513 2.04627 6.74013 2.13341C6.5996 2.1632 6.49104 2.27452 6.46529 2.41527L6.20629 3.8308C6.1994 3.86844 6.18942 3.90551 6.17647 3.9416C6.04476 4.30859 5.6392 4.49978 5.27062 4.36863L3.91115 3.88463C3.77603 3.83652 3.62511 3.87431 3.52891 3.98033C2.96005 4.60729 2.52892 5.34708 2.2672 6.15302C2.22305 6.28899 2.26562 6.43805 2.37502 6.53053L3.47694 7.46206C3.50626 7.48685 3.53352 7.51399 3.55843 7.5432C3.81177 7.84027 3.77528 8.28558 3.47693 8.53783L2.37502 9.46935C2.26562 9.56183 2.22305 9.71089 2.2672 9.84685C2.52892 10.6528 2.96005 11.3926 3.52891 12.0196C3.62511 12.1256 3.77603 12.1634 3.91115 12.1153L5.27068 11.6312C5.30687 11.6184 5.3441 11.6084 5.38196 11.6015C5.76701 11.5316 6.13608 11.7857 6.2063 12.1691L6.46529 13.5846C6.49104 13.7254 6.5996 13.8367 6.74013 13.8665C7.1513 13.9536 7.57289 13.9979 8 13.9979C8.42685 13.9979 8.84818 13.9537 9.25912 13.8666C9.39961 13.8369 9.50816 13.7256 9.53397 13.5849L9.79368 12.1692C9.8006 12.1314 9.81058 12.0944 9.82353 12.0583C9.95524 11.6913 10.3608 11.5001 10.7294 11.6312L12.0888 12.1153C12.224 12.1634 12.3749 12.1256 12.4711 12.0196C13.04 11.3926 13.4711 10.6528 13.7328 9.84685C13.777 9.71089 13.7344 9.56183 13.625 9.46935L12.5231 8.53782C12.4937 8.51303 12.4665 8.48589 12.4416 8.45667C12.1882 8.1596 12.2247 7.71429 12.5231 7.46205L13.625 6.53053C13.7344 6.43805 13.777 6.28899 13.7328 6.15302C13.4711 5.34708 13.04 4.60729 12.4711 3.98033C12.3749 3.87431 12.224 3.83652 12.0888 3.88463L10.7293 4.36865C10.6931 4.38152 10.6559 4.39146 10.618 4.39833ZM3.99863 4.97726L4.93522 5.3107C5.82017 5.62559 6.79872 5.16815 7.11769 4.2794C7.14903 4.19207 7.17324 4.1021 7.18996 4.01078L7.36738 3.04113C7.5757 3.01512 7.78684 3.00195 8 3.00195C8.213 3.00195 8.42397 3.0151 8.63214 3.04107L8.81011 4.01117C8.98053 4.9408 9.87266 5.55003 10.7967 5.38225C10.8877 5.36572 10.9775 5.34176 11.0647 5.31073L12.0014 4.97726C12.2564 5.31084 12.4684 5.67476 12.6319 6.06064L11.8774 6.6984C11.1566 7.30787 11.0675 8.38649 11.6807 9.10555C11.7408 9.17609 11.8067 9.24166 11.8775 9.3015L12.6319 9.93924C12.4684 10.3251 12.2564 10.689 12.0014 11.0226L11.0646 10.6891C10.1797 10.3742 9.20128 10.8317 8.88231 11.7205C8.85096 11.8078 8.82677 11.8978 8.81004 11.9891L8.63214 12.9588C8.42397 12.9848 8.213 12.9979 8 12.9979C7.78684 12.9979 7.5757 12.9848 7.36738 12.9587L7.18994 11.989C7.01965 11.0592 6.12743 10.4498 5.2033 10.6176C5.11227 10.6342 5.0225 10.6581 4.93528 10.6892L3.99863 11.0226C3.74357 10.689 3.53161 10.3251 3.36814 9.93924L4.12257 9.30148C4.84343 8.69201 4.93254 7.61339 4.31933 6.89433C4.25917 6.82378 4.19332 6.75822 4.12254 6.69838L3.36814 6.06064C3.53161 5.67476 3.74357 5.31084 3.99863 4.97726Z" fill="currentColor"/> </svg>',
   folderBack:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none"> <path d="M2 4.5V6H5.58579C5.71839 6 5.84557 5.94732 5.93934 5.85355L7.29289 4.5L5.93934 3.14645C5.84557 3.05268 5.71839 3 5.58579 3H3.5C2.67157 3 2 3.67157 2 4.5ZM1 4.5C1 3.11929 2.11929 2 3.5 2H5.58579C5.98361 2 6.36514 2.15804 6.64645 2.43934L8.20711 4H12.5C13.8807 4 15 5.11929 15 6.5V7.25716C14.6929 7.00353 14.3578 6.78261 14 6.59971V6.5C14 5.67157 13.3284 5 12.5 5H8.20711L6.64645 6.56066C6.36514 6.84197 5.98361 7 5.58579 7H2V11.5C2 12.3284 2.67157 13 3.5 13H6.20703C6.30564 13.3486 6.43777 13.6832 6.59971 14H3.5C2.11929 14 1 12.8807 1 11.5V4.5ZM11.5 16C9.01472 16 7 13.9853 7 11.5C7 9.01472 9.01472 7 11.5 7C13.9853 7 16 9.01472 16 11.5C16 13.9853 13.9853 16 11.5 16ZM9.14684 11.146L9.14433 11.1486C9.09744 11.196 9.06198 11.2505 9.03794 11.3086C9.01385 11.3667 9.0004 11.4303 9.00001 11.497L9 11.5L9.00001 11.503C9.0004 11.5697 9.01385 11.6333 9.03794 11.6914C9.06234 11.7504 9.09851 11.8056 9.14645 11.8536L11.1464 13.8536C11.3417 14.0488 11.6583 14.0488 11.8536 13.8536C12.0488 13.6583 12.0488 13.3417 11.8536 13.1464L10.7071 12H13.5C13.7761 12 14 11.7761 14 11.5C14 11.2239 13.7761 11 13.5 11H10.7071L11.8536 9.85355C12.0488 9.65829 12.0488 9.34171 11.8536 9.14645C11.6583 8.95118 11.3417 8.95118 11.1464 9.14645L9.14684 11.146Z" fill="currentColor"/> </svg>',
@@ -512,7 +561,8 @@ const FYPC = {name:'Moorthi Raj',  email:'moorthi.raj@nyp.edu.sg',  role:'FYP Co
 const AM   = {name:'Jessica Wang', email:'jessica.wang@nyp.edu.sg', role:'Admin Manager'};
 const DIC  = {name:'Dominic Halvorson', email:'dominic@nyp.edu.sg', role:'Directorate in Charge'};
 const DIR  = {name:'Ananta Noer',       email:'ananta@nyp.edu.sg',  role:'Director'};
-const PEOPLE = {UL:UL, CM:CM, DD:DD, FYPC:FYPC, AM:AM, DIC:DIC, DIR:DIR};
+const GR   = {name:'Edwin Goodwin',     email:'edwin@nyp.edu.sg',   role:'Group Representative'};
+const PEOPLE = {UL:UL, CM:CM, DD:DD, FYPC:FYPC, AM:AM, DIC:DIC, DIR:DIR, GR:GR};
 const actor = () => PEOPLE[S.role] || UL;
 /* both director roles do the same job; only the name on the record differs */
 const isDD  = () => S.role==='DD';
@@ -582,6 +632,7 @@ function seed(){
     notifications:[],
     notify:notifySeed(),       // B5: the Unit Leader's notification to students
     assess:assessSeed(),       // D1: the FYP Coordinator's assessment set-up
+    gr:grSeed(),               // D2: the Group Representative's presentation set-up
     filters:{q:'', cat:'All CAT', status:'All project status.'},
     view:'list',
     openId:null,
@@ -721,7 +772,8 @@ const NAV_HOME = {             /* which menu entry each page belongs to */
   fund:'fund', fundDetail:'fund', fundCollation:'fund', fundGenlog:'fund',
   fundReq:'fundReq', fundReqDetail:'fundReq',
   assess:'assess', assessCat:'assess', assessWeight:'assess', rubric:'assess', rubricLog:'assess',
-  log:'log', diploma:'diploma'
+  log:'log', diploma:'diploma',
+  present:'present', presentSetup:'present', timeslot:'present', grNotify:'present', grNotifyLog:'present'
 };
 const navPage = () => NAV_HOME[S.view] || S.view;
 const M = (label,o={},kids=[]) => ({label, ...o, kids});
@@ -747,6 +799,12 @@ function navMenus(){
     project([M('Browse All Submission'),M('Submission',{page:'list'}),M('Project Proposal'),M('FYP Project')]),
     M('Student',{icon:I.person}),
     M('Student Assessment',{icon:I.doc}),
+    M('Archived Data',{icon:I.folderBack}),
+    M('Useful Link',{icon:I.star})];
+  if(S.role==='GR') return [
+    project([M('Browse All Submission'),M('Project Allocation'),M('FYP Project')]),
+    M('Student',{icon:I.person}),
+    M('Assessment',{icon:I.doc,chev:1},[M('Presentation Setup',{page:'present'}),M('Student Assessment')]),
     M('Archived Data',{icon:I.folderBack}),
     M('Useful Link',{icon:I.star})];
   if(S.role==='CM') return [
@@ -803,17 +861,19 @@ function renderNav(){
           <option value="AM" ${S.role==='AM'?'selected':''}>Admin Manager</option>
           <option value="DIC" ${S.role==='DIC'?'selected':''}>Directorate in Charge</option>
           <option value="DIR" ${S.role==='DIR'?'selected':''}>Director</option>
+          <option value="GR" ${S.role==='GR'?'selected':''}>Group Representative</option>
         </select>${I.chev}
       </div>
     </div>
-    ${(isDD()||isFund())?'':`<div class="lucode"><span>LU Code</span><span>EGL300</span></div>`}
+    ${S.role==='GR'?`<div class="lucode"><span>Group Code</span><span>OTGC</span></div>`
+      :(isDD()||isFund())?'':`<div class="lucode"><span>LU Code</span><span>EGL300</span></div>`}
     <div class="navlist">${navMenu(menus)}
     </div>
   </div>
   <div class="navfoot">
     <div class="semcard">
-      <div class="semrow">${I.cal}<b>${S.role==='CM'?'AY2026 S1':'AY2026 S1 - B1 &amp; B2'}</b>${I.info}</div>
-      ${(isDD()||isFund())?'':`<div><div class="semlbl">Project Proposal</div>
+      <div class="semrow">${I.cal}<b>${S.role==='CM'?'AY2026 S1':S.role==='GR'?'AY2026 S1 - B2 &amp; B3':'AY2026 S1 - B1 &amp; B2'}</b>${I.info}</div>
+      ${(isDD()||isFund()||S.role==='GR')?'':`<div><div class="semlbl">Project Proposal</div>
         <div class="semnum">10/30</div><div class="semsub">Submitted/target</div></div>`}
     </div>
     <div class="usercard">
@@ -996,6 +1056,28 @@ function renderTop(){
     t.innerHTML=`<div class="tb-left"><div class="tb-title">Assessment Component</div></div><div class="tb-actions"></div>`;
   } else if(S.view==='rubric' || S.view==='rubricLog'){
     t.innerHTML=`<div class="tb-left"><div class="tb-title">Rubric Assessment</div></div><div class="tb-actions"></div>`;
+  } else if(S.view==='present'){
+    const ok=grScheduleSaved();
+    t.innerHTML=`<div class="tb-left"><div class="tb-title">Presentation Set Up</div></div>
+      <div class="tb-actions">
+        <button class="btn btn-outline" ${ok?'':'disabled'} onclick="openGrNotify()">${I.bell}Notify Student</button>
+        <button class="btn btn-danger" onclick="outOfScope('Export')">${I.export}Export</button></div>`;
+  } else if(S.view==='presentSetup'){
+    t.innerHTML=`<div class="tb-left">
+        <button class="backbtn" aria-label="Back" onclick="leavePresentSetup()">${I.back}</button>
+        <div><div class="tb-title">Path ${G().path} - Presentation Set Up</div></div></div><div class="tb-actions"></div>`;
+  } else if(S.view==='timeslot'){
+    t.innerHTML=`<div class="tb-left">
+        <button class="backbtn" aria-label="Back" onclick="leaveTimeslot()">${I.back}</button>
+        <div><div class="tb-title">Path ${G().path} - Timeslot Set Up</div></div></div>
+      <div class="tb-actions">${G().ttab===0&&firstOn()?`<button class="btn btn-outline" onclick="openGenerate()">Set Up Interval</button>`:''}</div>`;
+  } else if(S.view==='grNotify'){
+    t.innerHTML=`<div class="tb-left"><div class="tb-title">Notify Student - Presentation Slot</div></div>
+      <div class="tb-actions"><button class="linkbtn" onclick="go('grNotifyLog')">View Generate Log</button></div>`;
+  } else if(S.view==='grNotifyLog'){
+    t.innerHTML=`<div class="tb-left">
+        <button class="backbtn" aria-label="Back" onclick="go('grNotify')">${I.back}</button>
+        <div><div class="tb-title">View Generation Log</div></div></div><div class="tb-actions"></div>`;
   } else if(S.view==='notifyLog'){
     t.innerHTML=`
       <div class="tb-left">
@@ -2561,25 +2643,9 @@ function openNotify(){
 }
 
 /* ---------- the editor ---------- */
-function renderNotify(){
-  const n=S.notify, c=notifyCtx();
-  $('#content').innerHTML=`
-  <div class="crumb">
-    <button onclick="go('list')">Project Submission</button>
-    <span class="sep">/</span><span class="cur">Notify Student</span>
-  </div>
-  <div class="ns-grid">
-    <div class="card ns-editor">
-      <div class="ns-to">
-        <div class="ns-to-l"><b>To:</b><span class="muted">Diploma</span><span>${esc(c.dip)}</span>
-          <span class="vsep"></span><span class="n">${roster().length} Students</span></div>
-        <button class="linkbtn" onclick="openStudentList()">View List</button>
-      </div>
-      <label class="ns-subj"><b>Subject:</b>
-        <input id="nsSubject" type="text" placeholder="Type Subject here..." value="${esc(n.subject)}"
-          aria-required="true" ${n.sending?'disabled':''}></label>
-      <div class="attachpanel" id="nsAttach"></div>
-      <div class="rte">
+/* the rich-text editor shared by the notify pages (B5 and D2) */
+function rteHtml(n){
+  return `      <div class="rte">
         <div class="rte-bar" onmousedown="if(event.target.tagName!=='INPUT')event.preventDefault()">
           <span class="dd"><button onclick="toggleRteMenu('nsFmt')" title="Text format">Format ${I.chevD}</button>
             <span class="rte-menu" id="nsFmt" hidden>
@@ -2613,7 +2679,27 @@ function renderNotify(){
             aria-multiline="true" aria-label="Message" aria-required="true">${n.message}</div>
           <div class="rte-ph" id="nsPh">Enter some <b>rich text</b> here....</div>
         </div>
+      </div>`;
+}
+function renderNotify(){
+  const n=S.notify, c=notifyCtx();
+  $('#content').innerHTML=`
+  <div class="crumb">
+    <button onclick="go('list')">Project Submission</button>
+    <span class="sep">/</span><span class="cur">Notify Student</span>
+  </div>
+  <div class="ns-grid">
+    <div class="card ns-editor">
+      <div class="ns-to">
+        <div class="ns-to-l"><b>To:</b><span class="muted">Diploma</span><span>${esc(c.dip)}</span>
+          <span class="vsep"></span><span class="n">${roster().length} Students</span></div>
+        <button class="linkbtn" onclick="openStudentList()">View List</button>
       </div>
+      <label class="ns-subj"><b>Subject:</b>
+        <input id="nsSubject" type="text" placeholder="Type Subject here..." value="${esc(n.subject)}"
+          aria-required="true" ${n.sending?'disabled':''}></label>
+      <div class="attachpanel" id="nsAttach"></div>
+      ${rteHtml(n)}
       <div class="ns-foot">
         <button class="btn btn-outline" onclick="cancelNotify()" ${n.sending?'disabled':''}>Cancel</button>
         <button class="btn btn-primary" id="nsSubmit" onclick="submitNotify()">Submit</button>
@@ -2705,10 +2791,12 @@ function toggleRteMenu(id){
   document.querySelectorAll('.rte-menu').forEach(m=>{ if(m.id!==id) m.hidden=true; });
   const m=$('#'+id); if(m) m.hidden=!m.hidden;
 }
+const curN = () => S.view==='grNotify' ? S.gr.notify : S.notify;
+const curSync = () => S.view==='grNotify' ? grSyncSubmit() : syncNotifySubmit();
 function nsSave(){ const box=$('#nsBox'); if(!box) return;
-  S.notify.message=box.innerHTML; syncNotifySubmit(); }
+  curN().message=box.innerHTML; curSync(); }
 function nrte(cmd,arg){
-  const box=$('#nsBox'); if(!box || S.notify.sending) return;
+  const box=$('#nsBox'); if(!box || curN().sending) return;
   document.querySelectorAll('.rte-menu').forEach(m=>m.hidden=true);
   box.focus();
   try{ document.execCommand(cmd,false,arg); }catch(e){}
@@ -2716,7 +2804,7 @@ function nrte(cmd,arg){
 }
 let nsRange=null;
 function openLinkDialog(){
-  const box=$('#nsBox'); if(!box || S.notify.sending) return;
+  const box=$('#nsBox'); if(!box || curN().sending) return;
   const sel=getSelection();
   nsRange = sel.rangeCount && box.contains(sel.anchorNode) ? sel.getRangeAt(0).cloneRange() : null;
   layer(`<div class="scrim" onclick="if(event.target===this)closeLayer()">
@@ -2746,7 +2834,7 @@ function insertLink(){
   nsRange=null; nsSave();
 }
 function nsUnlink(){
-  const box=$('#nsBox'); if(!box || S.notify.sending) return;
+  const box=$('#nsBox'); if(!box || curN().sending) return;
   box.focus();
   const sel=getSelection();
   if(sel.rangeCount && sel.isCollapsed){
@@ -3484,13 +3572,518 @@ function toggleRubricFail(){
 }
 
 /* ============================================================
+   D2 — GROUP REPRESENTATIVE: 1ST ASSESSMENT
+   Presentation Set Up per path: dates and panel assessors, the student
+   timeslots, and the presentation-slot notification to students.
+   The 2nd Assessment belongs to the Unit Leader and is read-only here.
+   ============================================================ */
+const ASSESSORS = ['Tan Wei Ling','Lim Jia Hui','Lee Kai Wen','Ng Jun Hao','Ong Hui Min','Goh En Xi',
+  'Chua Zi Yang','Lim Wei Jie','Rachel Ong','Daniel Wong'];
+const LOCATIONS = ['Lab 122782','Lab 122783','Lab T1234','Seminar Room 2'];
+const GR_PERIOD = {first:'17 Sep 2026', second:'1 Dec 2026'};
+const GR_DIP = 'DEEE';
+const GR_PATHS = ['B1','B2','B3'];
+
+function grSeed(){
+  const st=(adm,name,lab,title,sup,co,office,dip,group)=>({adm,name,lab,title,sup,co,office,dip,group});
+  const students={
+    B1:[
+      st('122829A','Jessica Tan','S222','Design and Development of Bridging Network Solution that enables connectivity between Physical/Simulated network','Tan Wei Ling','Aarav Aiko','S.321','DEEE','SIMG'),
+      st('187282B','Chuck Bass','S2628','Development of fault reporting application using low code platform','Lim Jia Hui','Chua Zi Yang','S.239','DME','PCG'),
+      st('345678C','Michael Lee','S443B','Development of an Oversea Travel Database System with UI Dashboard (Phase 2)','Lee Kai Wen','Ji-woo Kaito','S.198','DADM','GDCAG'),
+      st('901234D','Sarah Tan','S333','Development of field work attendance application using low-code software','Ng Jun Hao','Lee Kai Wen','S. 545','DEB','GDCAG'),
+      st('567890E','David Wong','S441','Enhancement to Cyber Awareness Game for Youths (Phase 1)','Ong Hui Min','Mei Min-jun','S. 500','DECE','PCG'),
+      st('234567F','Emily Chen','S333','Analysis of Chiller Plant Anomaly and the Correlations between Features using Machine Learning and Data Visualization Approach (Phase 3)','Goh En Xi','Mira','S.400','DIME','PCG'),
+      st('678901G','Kevin Lim','S441','Development of an immersive experience showcase','Chua Zi Yang','Muhammad Farhan','S.453','DRM','SIMG'),
+      st('678902H','Aisha Tan','S442','Designing interactive AR environments','Lim Wei Jie','Nur Safira','S.410','DEEE','ARX'),
+      st('678903J','Marcus Lee','S443','User interface innovations for VR apps','Rachel Ong','Aditya Kumar','S.412','DEEE','VRUI'),
+      st('678904K','Siti Nurhaliza','S444','Exploring multisensory feedback systems','Daniel Wong','Emily Tan','S.415','DEEE','MSFX')],
+    B2:[
+      st('241101A','Owen Tan','S510','Smart energy meter dashboard for campus labs','Lee Kai Wen','Goh En Xi','S.198','DEEE','PCG'),
+      st('241102B','Priya Nair','S511','Low-cost air quality sensor network','Tan Wei Ling','Ng Jun Hao','S.321','DEEE','SIMG'),
+      st('241103C','Ryan Goh','S512','Automated plant watering with IoT feedback','Ong Hui Min','Lim Jia Hui','S. 500','DEEE','GDCAG'),
+      st('241104D','Sofia Lim','S513','Indoor navigation aid using BLE beacons','Lee Kai Wen','Chua Zi Yang','S.198','DEEE','PCG'),
+      st('241105E','Tristan Ng','S514','Predictive maintenance for lab compressors','Goh En Xi','Rachel Ong','S.400','DEEE','SIMG'),
+      st('241106F','Nadia Rahman','S515','Gesture-controlled presentation remote','Daniel Wong','Lim Wei Jie','S.415','DEEE','ARX')],
+    B3:[
+      st('241201A','Hakim Ismail','S610','Edge AI people counter for study spaces','Ng Jun Hao','Tan Wei Ling','S. 545','DEEE','VRUI'),
+      st('241202B','Irene Koh','S611','Solar tracker with weather-aware control','Lim Wei Jie','Ong Hui Min','S.410','DEEE','MSFX'),
+      st('241203C','Javier Ong','S612','Wearable fall detection for the elderly','Rachel Ong','Goh En Xi','S.412','DEEE','PCG'),
+      st('241204D','Kelvin Teo','S613','Voice-controlled lab equipment logger','Chua Zi Yang','Daniel Wong','S.453','DEEE','SIMG'),
+      st('241205E','Lydia Chua','S614','Digital twin of a campus HVAC loop','Tan Wei Ling','Lee Kai Wen','S.321','DEEE','GDCAG')]
+  };
+  /* the Unit Leader's 2nd Assessment, already set up: shown to the GR read-only */
+  const second = path => {
+    const t={}; let m=9*60;
+    students[path].forEach(s=>{ t[s.adm]={s:hm(m), e:hm(m+20), as:'', ae:''}; m+=20; });
+    return { p:{date:'2026-12-01', loc:'Lab 122782', a:['Lee Kai Wen','Ong Hui Min','Daniel Wong'],
+                altDate:'2026-12-03', altA:['Tan Wei Ling','Goh En Xi','Rachel Ong']}, t };
+  };
+  const paths={};
+  ['B1','B2','B3'].forEach(k=>{ const s2=second(k);
+    paths[k]={ students:students[k], p1:null, t1:null, p2:s2.p, t2:s2.t }; });
+  return { path:'B1', paths, q:'', admDesc:false,
+    ptab:0, pdraft:null,            /* Presentation Set Up form */
+    ttab:0, tdraft:null,            /* Timeslot Set Up */
+    notify: grNotifySeed() };
+}
+function grNotifySeed(){
+  return { subject:'FYP Presentation Slot Details', message:'', sending:false,
+    attach:{ state:'none', file:'Assessment Schedule.pdf', readyAt:0, reason:'', snapshot:null },
+    failGen:false, failSend:false,
+    log:[ {date:'25/05/2026', status:'Sent', subject:'-'}, {date:'26/05/2026', status:'Failed', subject:'-'} ] };
+}
+const G = () => S.gr;
+const GP = () => S.gr.paths[S.gr.path];
+/* function declarations: grSeed runs inside seed(), before this file's consts exist */
+function hm(m){ return `${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`; }
+function mins(t){ const m=/^(\d{1,2}):(\d{2})$/.exec(t||''); return m ? (+m[1])*60+(+m[2]) : null; }
+const firstOn = () => S.assess.firstEnabled;           /* D1: FYPC can switch the 1st Assessment off */
+function shortDate(iso){
+  if(!iso) return '-';
+  const [y,m,d]=iso.split('-').map(Number);
+  return `${d} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m-1]} ${y}`;
+}
+const slotTxt = r => r && r.s && r.e ? `${r.s.replace(':','')}-${r.e.replace(':','')}` : '-';
+const altTxt  = r => r && r.as && r.ae ? `${r.as.replace(':','')}-${r.ae.replace(':','')}` : '-';
+const isGrView = v => ['present','presentSetup','timeslot','grNotify','grNotifyLog'].includes(v);
+/* a path is ready once its 1st Assessment dates and assessors are saved */
+const pathReady = k => !!S.gr.paths[k].p1;
+/* the schedule students receive: only what is saved, and only once every student has a slot */
+function grScheduleSaved(){
+  const p=GP();
+  if(!firstOn()) return true;
+  return !!p.p1 && !!p.t1 && p.students.every(s=>p.t1[s.adm]?.s && p.t1[s.adm]?.e);
+}
+
+/* ---------- Presentation Set Up (main) ---------- */
+function setGrPath(k){ G().path=k; G().q=''; render(); }
+function renderPresent(){
+  const g=G(), p=GP();
+  const q=g.q.trim().toLowerCase();
+  let rows=p.students.filter(s=>!q || s.adm.toLowerCase().includes(q) || s.name.toLowerCase().includes(q));
+  rows=rows.slice().sort((a,b)=>g.admDesc ? b.adm.localeCompare(a.adm) : a.adm.localeCompare(b.adm));
+  const box=(title,pr,off)=>`<div class="gr-sum ${off?'off':''}">
+      <div class="gr-sum-t">${title}</div>
+      <div class="gr-sum-r"><span><b>Date</b>${shortDate(pr?.date)}</span><span class="vsep"></span>
+        <span><b>Alternative Date</b>${shortDate(pr?.altDate)}</span><span class="vsep"></span>
+        <span><b>Location</b>${esc(pr?.loc||'-')}</span></div></div>`;
+  $('#content').innerHTML=`
+  <div class="gr-paths" role="tablist" aria-label="Path">${GR_PATHS.map(k=>`
+    <button class="pchip ${g.path===k?'on':''}" role="tab" aria-selected="${g.path===k}" onclick="setGrPath('${k}')">
+      ${pathReady(k)?`<span class="pc-ok">${I.checkSm}</span>`:'<span class="pc-warn" aria-hidden="true">!</span>'}Path ${k}</button>`).join('')}</div>
+  <div class="card">
+    <div class="fgroup">
+      <label class="flab" for="grQ">Search</label>
+      <div class="gr-search"><input class="inp" id="grQ" placeholder="Search by Adm No or student name" value="${esc(g.q)}">
+        <button class="btn btn-primary" onclick="G().q=$('#grQ').value;renderPresent()">Search</button></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="gr-head">
+      <div class="gr-head-l"><h2>Path ${g.path} Presentation Set Up</h2><span class="gr-cnt">${p.students.length} Students</span></div>
+      <div class="gr-head-r">
+        <button class="btn btn-outline" onclick="openPresentSetup()">${I.doc}Presentation Set Up</button>
+        <button class="btn btn-outline" onclick="openTimeslot()">${I.clock}Set Up Time Slot</button>
+      </div>
+    </div>
+    <div class="gr-sums">${box('1st Assessment',p.p1,!firstOn())}${box('2nd Assessment',p.p2,false)}</div>
+  </div>
+  <div class="card">
+    <div class="gr-scroll">
+      <table class="gr-main">
+        <colgroup><col style="width:56px"><col style="width:110px"><col style="width:150px"><col style="width:90px">
+          <col style="width:260px"><col style="width:140px"><col style="width:150px"><col style="width:90px">
+          <col style="width:120px"><col style="width:120px"><col style="width:120px"><col style="width:120px"></colgroup>
+        <thead><tr><th>S/N</th>
+          <th><button class="gr-sort" onclick="G().admDesc=!G().admDesc;renderPresent()" aria-label="Sort by Adm No">Adm No ${I.chevD}</button></th>
+          <th>Student Name</th><th>Lab Loc</th><th>Project Titles</th><th>Supervisor</th><th>Co Supervisor</th><th>Group</th>
+          <th>Mid Presentation Time</th><th>Alt Mid Presentation Time</th><th>Final Presentation Time</th><th>Alt Final Presentation Time</th></tr></thead>
+        <tbody>${rows.length?rows.map((s,i)=>{ const a=p.t1?.[s.adm], b=p.t2?.[s.adm]; return `<tr>
+          <td>${i+1}</td><td>${esc(s.adm)}</td><td>${esc(s.name)}</td><td>${esc(s.lab)}</td>
+          <td><span class="gr-ell" title="${esc(s.title)}">${esc(s.title)}</span></td><td>${esc(s.sup)}</td><td>${esc(s.co)}</td><td>${esc(s.group)}</td>
+          <td>${firstOn()?slotTxt(a):'-'}</td><td>${firstOn()?altTxt(a):'-'}</td><td>${slotTxt(b)}</td><td>${altTxt(b)}</td></tr>`; }).join('')
+          :`<tr><td colspan="12"><div class="empty"><b>No students found</b></div></td></tr>`}</tbody>
+      </table>
+    </div>
+  </div>`;
+  $('#grQ').addEventListener('keydown',e=>{ if(e.key==='Enter'){ G().q=e.target.value; renderPresent(); } });
+}
+
+/* ---------- D2.1 Presentation Set Up form: dates and panel assessors ---------- */
+function openPresentSetup(){
+  const g=G(), p=GP();
+  g.ptab = firstOn() ? 0 : 1;
+  const blank={date:'', loc:'', a:['','',''], altDate:'', altA:['','','']};
+  g.pdraft = JSON.parse(JSON.stringify(p.p1 || blank));
+  go('presentSetup');
+}
+function setPtab(i){ if(i===0 && !firstOn()) return; G().ptab=i; renderPresentSetup(); renderFooter(); }
+const pdraftComplete = d => !!(d.date && d.loc && d.altDate && d.a.every(Boolean) && d.altA.every(Boolean));
+function grSelect(id,val,opts,ro){
+  return `<div class="selectwrap"><select class="sel" id="${id}" ${ro?'disabled':''}>
+    <option value="">Select</option>${opts.map(o=>`<option ${o===val?'selected':''}>${esc(o)}</option>`).join('')}
+    </select>${I.chev}</div>`;
+}
+function grDate(id,val,ro){
+  return `<input class="inp gr-date" type="date" id="${id}" value="${esc(val||'')}" ${ro?'disabled':''} aria-label="Presentation Date">`;
+}
+function renderPresentSetup(){
+  const g=G(), first=g.ptab===0;
+  const d = first ? g.pdraft : GP().p2;
+  const ro = !first;                       /* 2nd Assessment belongs to the Unit Leader */
+  const row3=(pref,arr)=>`<div class="gr-row3">${[0,1,2].map(i=>`
+      <label class="field"><span class="flab">Assesor ${i+1}<span class="req">*</span></span>
+        ${grSelect(`${pref}${i}`,arr[i],ASSESSORS,ro)}</label>`).join('')}</div>`;
+  $('#content').innerHTML=`
+  <div class="crumb"><button onclick="leavePresentSetup()">Presentation Set Up</button>
+    <span class="sep">/</span><span class="cur">Assessor assignment</span></div>
+  <div class="card gr-form">
+    <div class="tabs" role="tablist">
+      ${['1st Assessment','2nd Assessment'].map((t,i)=>`<button class="tab ${g.ptab===i?'on':''}" role="tab"
+        aria-selected="${g.ptab===i}" ${i===0&&!firstOn()?'disabled':''} onclick="setPtab(${i})"><span class="tl">${t}</span><span class="ul"></span></button>`).join('')}
+    </div>
+    <div class="gr-box">
+      <h3 class="gr-sec">Presentation</h3>
+      ${first?`<div class="gr-period"><b>1st Assessment</b> ${GR_PERIOD.first}<span class="vsep"></span><b>2nd Assessment</b> ${GR_PERIOD.second}</div>`:''}
+      ${first?`<div class="gr-row2">
+        <label class="field"><span class="flab">Presentation Date<span class="req">*</span></span>${grDate('pDate',d.date,ro)}</label>
+        <label class="field"><span class="flab">Location<span class="req">*</span></span>${grSelect('pLoc',d.loc,LOCATIONS,ro)}</label></div>`
+      :`<label class="field"><span class="flab">Presentation Date<span class="req">*</span></span>${grDate('pDate',d.date,ro)}</label>`}
+      ${row3('pA',d.a)}
+      <h3 class="gr-sec">Alternative Presentation</h3>
+      <label class="field"><span class="flab">Presentation Date<span class="req">*</span></span>${grDate('pAlt',d.altDate,ro)}</label>
+      ${row3('pB',d.altA)}
+    </div>
+    ${first?`<div class="coll-foot">
+      <button class="btn btn-outline" onclick="leavePresentSetup()">Cancel</button>
+      <button class="btn btn-primary" id="pSave" onclick="savePresentSetup()">Save</button></div>`:''}
+  </div>`;
+  if(!first) return;
+  const bind=(id,fn)=>{ const el=$('#'+id); el.addEventListener('input',()=>{ fn(el.value); syncPresentSave(); }); el.addEventListener('change',()=>{ fn(el.value); syncPresentSave(); }); };
+  bind('pDate',v=>d.date=v); bind('pLoc',v=>d.loc=v); bind('pAlt',v=>d.altDate=v);
+  [0,1,2].forEach(i=>{ bind('pA'+i,v=>d.a[i]=v); bind('pB'+i,v=>d.altA[i]=v); });
+  syncPresentSave();
+}
+function syncPresentSave(){ const b=$('#pSave'); if(b) b.disabled=!pdraftComplete(G().pdraft); }
+function presentDirty(){
+  const g=G(); if(g.ptab!==0 || !g.pdraft) return false;
+  const saved=GP().p1 || {date:'', loc:'', a:['','',''], altDate:'', altA:['','','']};
+  return JSON.stringify(saved)!==JSON.stringify(g.pdraft);
+}
+function leavePresentSetup(){
+  if(!presentDirty()){ G().pdraft=null; go('present'); return; }
+  confirmDiscard('Cancel Presentation Set Up','Are you sure? All filled information will not be saved',
+    "G().pdraft=null;go('present')");
+}
+function savePresentSetup(){
+  const g=G(), d=g.pdraft; if(!d || !pdraftComplete(d)) return;
+  GP().p1 = JSON.parse(JSON.stringify(d));   /* main and alternative kept apart, each with its own three */
+  g.pdraft=null; go('present');
+  banner('Presentation set up saved',`Path ${g.path} · 1st Assessment`);
+}
+/* the Figma cancel modal: Keep Editing / Discard */
+function confirmDiscard(title,text,onDiscard){
+  layer(`<div class="scrim" onclick="if(event.target===this)closeLayer()">
+    <div class="dialog" style="width:467px;max-width:100%" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+      <div class="dlg-head"><h2>${esc(title)}</h2>
+        <button class="x" aria-label="Close" onclick="closeLayer()">${I.dismissBig}</button></div>
+      <div class="dlg-body"><p style="margin:0">${esc(text)}</p></div>
+      <div class="dlg-foot">
+        <button class="btn btn-outline" onclick="closeLayer()">Keep Editing</button>
+        <button class="btn btn-primary" onclick="closeLayer();${onDiscard}">Discard</button>
+      </div>
+    </div></div>`);
+}
+
+/* ---------- D2.2 / D2.3 Timeslot Set Up ---------- */
+function openTimeslot(){
+  const g=G(), p=GP();
+  g.ttab = firstOn() ? 0 : 1;
+  const t={}; p.students.forEach(s=>{ t[s.adm]={...(p.t1?.[s.adm]||{s:'',e:'',as:'',ae:''})}; });
+  g.tdraft={ t, order:p.t1order ? p.t1order.slice() : p.students.map(s=>s.adm) };
+  go('timeslot');
+}
+function setTtab(i){ if(i===0 && !firstOn()) return; G().ttab=i; render(); }
+function timeInp(adm,k,val,ro){
+  return `<input class="cellinp gr-time" type="time" data-adm="${esc(adm)}" data-k="${k}" value="${esc(val||'')}"
+    ${ro?'disabled':''} aria-label="${{s:'Start',e:'End',as:'Alt Start',ae:'Alt End'}[k]}">`;
+}
+function renderTimeslot(){
+  const g=G(), p=GP(), first=g.ttab===0;
+  const byAdm=Object.fromEntries(p.students.map(s=>[s.adm,s]));
+  const order = first ? g.tdraft.order : p.students.map(s=>s.adm);
+  const src = first ? g.tdraft.t : p.t2;
+  $('#content').innerHTML=`
+  <div class="crumb"><button onclick="leaveTimeslot()">Presentation Set Up</button>
+    <span class="sep">/</span><span class="cur">Timeslot Set Up</span></div>
+  <div class="card gr-form">
+    <div class="tabs" role="tablist">
+      ${['1st Assessment','2nd Assessment'].map((t,i)=>`<button class="tab ${g.ttab===i?'on':''}" role="tab"
+        aria-selected="${g.ttab===i}" ${i===0&&!firstOn()?'disabled':''} onclick="setTtab(${i})"><span class="tl">${t}</span><span class="ul"></span></button>`).join('')}
+    </div>
+    <div class="gr-tswrap">
+      <table class="gr-ts">
+        <colgroup><col style="width:100px"><col style="width:120px"><col style="width:120px"><col style="width:150px"><col style="width:80px">
+          <col style="width:120px"><col style="width:120px"><col style="width:120px"><col style="width:120px"></colgroup>
+        <thead><tr><th>Adm No</th><th>Student Name</th><th>Supervisor</th><th>Project Title</th><th>Group</th>
+          <th class="gr-tsplit">Start</th><th>End</th><th>Alt Start</th><th>Alt End</th></tr></thead>
+        <tbody>${order.map(adm=>{ const s=byAdm[adm], r=src[adm]||{}; return `<tr>
+          <td><b>${esc(s.adm)}</b></td><td><b>${esc(s.name)}</b></td><td><b>${esc(s.sup)}</b></td>
+          <td><span class="gr-clamp" title="${esc(s.title)}">${esc(s.title)}</span></td><td><b>${esc(s.group)}</b></td>
+          <td class="gr-tsplit">${timeInp(adm,'s',r.s,!first)}</td><td>${timeInp(adm,'e',r.e,!first)}</td>
+          <td>${timeInp(adm,'as',r.as,!first)}</td><td>${timeInp(adm,'ae',r.ae,!first)}</td></tr>`; }).join('')}</tbody>
+      </table>
+    </div>
+    ${first?`<div class="coll-foot">
+      <button class="btn btn-outline" onclick="leaveTimeslot()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveTimeslot()">Save</button></div>`:''}
+  </div>`;
+  if(!first) return;
+  /* a manual change touches only its own cell */
+  document.querySelectorAll('.gr-time').forEach(el=>el.addEventListener('input',()=>{
+    g.tdraft.t[el.dataset.adm][el.dataset.k]=el.value; }));
+}
+function timeslotDirty(){
+  const g=G(), p=GP(); if(!g.tdraft) return false;
+  return p.students.some(s=>{ const a=g.tdraft.t[s.adm], b=p.t1?.[s.adm]||{s:'',e:'',as:'',ae:''};
+    return ['s','e','as','ae'].some(k=>(a[k]||'')!==(b[k]||'')); });
+}
+function leaveTimeslot(){
+  if(G().ttab!==0 || !timeslotDirty()){ G().tdraft=null; go('present'); return; }
+  confirmDiscard('Cancel Timeslot Set Up','Are you sure? All filled information will not be saved',
+    "G().tdraft=null;go('present')");
+}
+function saveTimeslot(){
+  const g=G(), p=GP(); if(!g.tdraft) return;
+  p.t1=JSON.parse(JSON.stringify(g.tdraft.t)); p.t1order=g.tdraft.order.slice();
+  g.tdraft=null; go('present');
+  banner('Timeslots saved',`Path ${g.path} · 1st Assessment`);
+}
+/* Set Up Interval → Generate Time Slot */
+function openGenerate(){
+  if(G().ttab!==0 || !firstOn()) return;
+  const f=(id,label,type,ph)=>`<label class="field"><span class="flab">${label}<span class="req">*</span></span>
+    <input class="inp" id="${id}" type="${type}" ${type==='number'?'min="1" step="1" inputmode="numeric"':''} placeholder="${ph}"></label>`;
+  layer(`<div class="scrim" onclick="if(event.target===this)closeLayer()">
+    <div class="dialog gr-gen" role="dialog" aria-modal="true" aria-label="Generate Time Slot">
+      <div class="dlg-head"><h2>Generate Time Slot</h2>
+        <button class="x" aria-label="Close" onclick="closeLayer()">${I.dismissBig}</button></div>
+      <div class="dlg-body">
+        <div class="gr-row2">${f('gStart','Presentation Start','time','hh:mm')}${f('gInt','Interval (minutes)','number','Input number')}</div>
+        <div class="gr-row2">${f('gBs','Break Start','time','hh:mm')}${f('gBe','Break End','time','hh:mm')}</div>
+        <label class="field"><span class="flab">Sort By</span>
+          <div class="selectwrap"><select class="sel" id="gSort">
+            <option value="sup" selected>Supervisor (Default)</option><option value="name">Student Name</option>
+          </select>${I.chev}</div></label>
+      </div>
+      <div class="dlg-foot">
+        <button class="btn btn-outline" onclick="closeLayer()">Cancel</button>
+        <button class="btn btn-primary" id="gGo" disabled onclick="generateSlots()">Generate Time Slot</button>
+      </div>
+    </div></div>`);
+  const ids=['gStart','gInt','gBs','gBe'];
+  const sync=()=>{ const v=ids.map(i=>$('#'+i).value);
+    $('#gGo').disabled = !v.every(Boolean) || !(+v[1]>0); };
+  ids.forEach(i=>{ $('#'+i).addEventListener('input',sync); $('#'+i).addEventListener('change',sync); });
+}
+function generateSlots(){
+  const g=G(), p=GP();
+  const start=mins($('#gStart').value), step=parseInt($('#gInt').value,10);
+  const bs=mins($('#gBs').value), be=mins($('#gBe').value), sort=$('#gSort').value;
+  if(start===null || !(step>0) || bs===null || be===null) return;
+  const key = sort==='name' ? s=>s.name : s=>s.sup;
+  const list = p.students.slice().sort((a,b)=>key(a).localeCompare(key(b)) || a.name.localeCompare(b.name));
+  let t=start;
+  list.forEach(s=>{
+    if(be>bs && t<be && t+step>bs) t=be;            /* a slot never runs into the break */
+    const r=g.tdraft.t[s.adm]; r.s=hm(t); r.e=hm(t+step); t+=step;
+  });
+  g.tdraft.order=list.map(s=>s.adm);
+  closeLayer(); renderTimeslot();
+  banner('Time slots generated','Adjust any row, then Save.','info');
+}
+
+/* ---------- D2.4 Notify Student - Presentation Slot ---------- */
+const GN = () => S.gr.notify;
+const grRecipients = () => GP().students;
+const grNotifyText = () => (GN().message||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').trim();
+function openGrNotify(){ if(!grScheduleSaved()) return; go('grNotify'); }
+const canGrSubmit = () => { const n=GN();
+  return !n.sending && n.attach.state==='ready' && !!n.subject.trim() && !!grNotifyText() && grScheduleSaved(); };
+function grBlockedWhy(){
+  const n=GN();
+  if(n.sending) return 'Sending to students…';
+  if(n.attach.state==='generating') return 'The schedule is still generating. Press Refresh to check.';
+  if(n.attach.state==='failed') return 'The schedule failed to generate. Retry it first.';
+  if(n.attach.state!=='ready') return 'Generate the schedule attachment first.';
+  if(!n.subject.trim()) return 'Enter a subject.';
+  if(!grNotifyText()) return 'Write the message.';
+  return '';
+}
+function renderGrNotify(){
+  const n=GN();
+  $('#content').innerHTML=`
+  <div class="crumb"><button onclick="go('present')">Presentation Set Up</button>
+    <span class="sep">/</span><span class="cur">Notify Student</span></div>
+  <div class="ns-grid">
+    <div class="card ns-editor">
+      <div class="ns-to">
+        <div class="ns-to-l"><b>To:</b><span class="muted">Diploma</span><span>${GR_DIP}</span>
+          <span class="vsep"></span><span class="n">${grRecipients().length} Students</span></div>
+        <button class="linkbtn" onclick="openGrStudentList()">View List</button>
+      </div>
+      <label class="ns-subj"><b>Subject:</b>
+        <input id="nsSubject" type="text" placeholder="Type Subject here..." value="${esc(n.subject)}"
+          aria-required="true" ${n.sending?'disabled':''}></label>
+      <div class="attachpanel" id="nsAttach"></div>
+      ${rteHtml(n)}
+      <div class="ns-foot">
+        <button class="btn btn-outline" onclick="cancelGrNotify()" ${n.sending?'disabled':''}>Cancel</button>
+        <button class="btn btn-primary" id="nsSubmit" onclick="submitGrNotify()">Submit</button>
+      </div>
+    </div>
+    <aside class="card ns-vars" aria-label="Template variables">
+      <h3>Available template variables - Click to copy</h3>
+      <div class="ns-varbox">${TEMPLATE_VARS.map(v=>`
+        <button class="varchip" onclick="copyVar(this,'${v}')">${I.copy}{${v}}</button>`).join('')}</div>
+    </aside>
+  </div>`;
+  const subj=$('#nsSubject'), box=$('#nsBox');
+  subj.addEventListener('input',()=>{ n.subject=subj.value; grSyncSubmit(); });
+  box.addEventListener('input',()=>{ n.message=box.innerHTML; grSyncSubmit(); });
+  renderGrAttach(); grSyncSubmit();
+}
+function renderGrAttach(){
+  const el=$('#nsAttach'); if(!el) return;
+  const a=GN().attach, busy=GN().sending;
+  el.innerHTML=`
+    ${a.state==='ready' ? `<span class="chip ready">${esc(a.file)}</span>`
+                        : `<span class="chip" aria-disabled="true">${esc(a.file)}</span>`}
+    ${a.state==='none'?`<button class="btn btn-primary" onclick="generateGrAttach()" ${busy?'disabled':''}>${I.download}Generate Attachment</button>`:''}
+    ${a.state==='generating'?`<button class="btn btn-outline" onclick="refreshGrAttach()">${I.refresh}Refresh</button>`:''}
+    ${a.state==='failed'?`<button class="btn btn-danger" onclick="generateGrAttach()">${I.refresh}Retry</button>`:''}`;
+}
+function grSyncSubmit(){
+  const b=$('#nsSubmit'); if(!b) return;
+  const ok=canGrSubmit(), why=grBlockedWhy();
+  b.disabled=!ok; b.textContent = GN().sending ? 'Sending…' : 'Submit';
+  b.title = ok ? `Send to all ${grRecipients().length} students` : why;
+  const ph=$('#nsPh'); if(ph) ph.style.display = grNotifyText().length ? 'none' : '';
+}
+/* the schedule each student receives, taken from what is saved */
+function grScheduleSnapshot(){
+  const p=GP(), useFirst=firstOn();
+  const pr = useFirst ? p.p1 : p.p2, ts = useFirst ? p.t1 : p.t2;
+  return { path:S.gr.path, assessment: useFirst?'1st Assessment':'2nd Assessment',
+    date:pr.date, altDate:pr.altDate, venue:pr.loc, assessors:pr.a.slice(), altAssessors:pr.altA.slice(),
+    rows:p.students.map(s=>({adm:s.adm, name:s.name, start:ts[s.adm].s, end:ts[s.adm].e,
+                             altStart:ts[s.adm].as, altEnd:ts[s.adm].ae})) };
+}
+function generateGrAttach(){
+  const a=GN().attach;
+  a.state='generating'; a.reason=''; a.snapshot=null; a.readyAt=Date.now()+3000;
+  renderGrAttach(); grSyncSubmit();
+  banner('Generating PDF is In Progress','','info');
+}
+function refreshGrAttach(){
+  const a=GN().attach; if(a.state!=='generating') return;
+  if(Date.now()<a.readyAt){ banner('The schedule is still generating','Try Refresh again in a moment.','info'); return; }
+  if(GN().failGen){ a.state='failed'; a.reason='the PDF service timed out'; banner('Attachment generation failed','','bad'); }
+  else { a.state='ready'; a.snapshot=grScheduleSnapshot(); banner('Attachment Generated Successfully'); }
+  renderGrAttach(); grSyncSubmit();
+}
+function openGrStudentList(){
+  const list=grRecipients();
+  layer(`<div class="scrim" onclick="if(event.target===this)closeLayer()">
+    <div class="dialog sl-dlg" role="dialog" aria-modal="true" aria-label="Student List">
+      <div class="dlg-head"><h2>Student List</h2>
+        <button class="x" aria-label="Close" onclick="closeLayer()">${I.dismissBig}</button></div>
+      <div class="sl-to"><div class="ns-to-l"><b>To:</b><span class="muted">Diploma</span><span>${GR_DIP}</span>
+        <span class="vsep"></span><span class="n">${list.length} Students</span></div></div>
+      <div class="dlg-body">
+        <table>
+          <colgroup><col style="width:52px"><col><col></colgroup>
+          <thead><tr><th>S/N</th><th>Adm No</th><th>Student Name</th></tr></thead>
+          <tbody>${list.map((s,i)=>`<tr><td>${i+1}</td><td>${esc(s.adm)}</td><td>${esc(s.name)}</td></tr>`).join('')}</tbody>
+        </table>
+      </div>
+    </div></div>`);
+}
+function grDraftEmpty(){ const n=GN();
+  return n.subject===grNotifySeed().subject && !grNotifyText() && n.attach.state==='none'; }
+function clearGrDraft(){ const n=GN(), f=grNotifySeed(); n.subject=f.subject; n.message=''; n.attach=f.attach; }
+function cancelGrNotify(){
+  if(grDraftEmpty()){ go('present'); return; }
+  layer(`<div class="scrim" onclick="if(event.target===this)closeLayer()">
+    <div class="dialog" style="width:467px;max-width:100%" role="dialog" aria-modal="true" aria-label="Leave without saving?">
+      <div class="dlg-head"><h2>Leave without saving?</h2>
+        <button class="x" aria-label="Close" onclick="closeLayer()">${I.dismissBig}</button></div>
+      <div class="dlg-body"><p style="margin:0">If you leave now, all filled information will not be saved.</p></div>
+      <div class="dlg-foot">
+        <button class="btn btn-outline" onclick="closeLayer()">Keep Editing</button>
+        <button class="btn btn-primary" onclick="closeLayer();clearGrDraft();go('present')">Discard</button>
+      </div>
+    </div></div>`);
+}
+function submitGrNotify(){
+  const n=GN();
+  if(n.sending || !canGrSubmit()){ grSyncSubmit(); return; }
+  n.sending=true;
+  const snap=n.attach.snapshot;
+  const rec={ date:today(), when:stamp(), subject:n.subject.trim(), message:n.message, file:n.attach.file,
+              schedule:snap, recipients:grRecipients().length };
+  renderGrNotify();
+  setTimeout(()=>{
+    if(S.gr.notify!==n) return;
+    n.sending=false;
+    if(n.failSend){
+      rec.status='Failed'; n.log.push(rec); clearGrDraft(); go('present');
+      banner('Notification failed to send','No student received it.','bad');
+      return;
+    }
+    rec.status='Sent'; n.log.push(rec);
+    /* each student gets their own date, time, venue and panel */
+    snap.rows.forEach(r=>S.notifications.unshift({ when:rec.when, to:r.name,
+      email:`${r.adm.toLowerCase()}@mymail.nyp.edu.sg`, role:`Student · Path ${snap.path}`,
+      project:`${snap.assessment} · ${shortDate(snap.date)} ${r.start}–${r.end} · ${snap.venue} · Panel: ${snap.assessors.join(', ')}`,
+      subject:rec.subject }));
+    clearGrDraft(); go('present');
+    banner('Students notified',`${rec.recipients} students received their presentation slot.`,'good');
+  },900);
+}
+function grNotifyLogCard(){
+  const rows=GN().log;
+  return `<div class="card">
+    <div class="loghead"><h2>Generate Log</h2>
+      <button class="btn btn-outline" onclick="render();banner('Log refreshed','','info')">${I.refresh}Refresh</button></div>
+    <table>
+      <colgroup><col style="width:28%"><col style="width:22%"><col></colgroup>
+      <thead><tr><th>Upload Date</th><th>Status</th><th>Message</th></tr></thead>
+      <tbody>${rows.map(l=>`<tr><td>${esc(l.date)}</td><td>${esc(l.status)}</td><td>${esc(l.subject||'-')}</td></tr>`).join('')}</tbody>
+    </table>
+  </div>`;
+}
+function renderGrNotifyLog(){
+  $('#content').innerHTML=`
+  <div class="crumb"><button onclick="go('present')">Presentation Set Up</button><span class="sep">/</span>
+    <button onclick="go('grNotify')">Notify Student</button><span class="sep">/</span>
+    <span class="cur">View Generate Log</span></div>
+  ${grNotifyLogCard()}`;
+}
+function toggleGrFail(key){
+  GN()[key]=!GN()[key]; renderFooter();
+  banner(`${key==='failGen'?'PDF generation':'Delivery'} will ${GN()[key]?'fail':'succeed'} next time`,'','info');
+}
+
+/* ============================================================
    ROUTING
    ============================================================ */
 function switchRole(role){
   if(role===S.role) return;
   S.role = role;
   /* each role lands on the page it actually works from */
-  S.view = isApprover() ? 'fundReq' : S.role==='FYPC' ? 'fund' : 'list';
+  S.view = isApprover() ? 'fundReq' : S.role==='FYPC' ? 'fund' : S.role==='GR' ? 'present' : 'list';
   S.openId=null; S.tab=0;
   S.ddFilters.q='';
   S.filters={q:'', cat:'All CAT', status:'All project status.'};
@@ -3524,6 +4117,11 @@ function render(){
   else if(S.view==='assessWeight') renderWeightEdit();
   else if(S.view==='rubric') renderRubric();
   else if(S.view==='rubricLog') renderRubricLog();
+  else if(S.view==='present') renderPresent();
+  else if(S.view==='presentSetup') renderPresentSetup();
+  else if(S.view==='timeslot') renderTimeslot();
+  else if(S.view==='grNotify') renderGrNotify();
+  else if(S.view==='grNotifyLog') renderGrNotifyLog();
   else if(S.view==='collation') renderCollation();
   else if(S.view==='genlog') renderGenLog();
   else renderDetail();
@@ -3537,6 +4135,11 @@ function renderFooter(){
       PDF generation: <b class="${S.notify.failGen?'closed':''}">${S.notify.failGen?'FAILS':'SUCCEEDS'}</b></button>
     <button class="pb-btn" onclick="toggleNotifyFail('failSend')" title="Make the next send fail or succeed">
       Delivery: <b class="${S.notify.failSend?'closed':''}">${S.notify.failSend?'FAILS':'SUCCEEDS'}</b></button>`
+    : (S.role==='GR' && (S.view==='grNotify'||S.view==='grNotifyLog')) ? `
+    <button class="pb-btn" onclick="toggleGrFail('failGen')" title="Make the next PDF generation fail or succeed">
+      PDF generation: <b class="${S.gr.notify.failGen?'closed':''}">${S.gr.notify.failGen?'FAILS':'SUCCEEDS'}</b></button>
+    <button class="pb-btn" onclick="toggleGrFail('failSend')" title="Make the next send fail or succeed">
+      Delivery: <b class="${S.gr.notify.failSend?'closed':''}">${S.gr.notify.failSend?'FAILS':'SUCCEEDS'}</b></button>`
     : (S.role==='FYPC' && (S.view==='rubric'||S.view==='rubricLog')) ? `
     <button class="pb-btn" onclick="toggleRubricFail()" title="Make the next rubric upload fail or succeed">
       Rubric upload: <b class="${A().rubric.failNext?'closed':''}">${A().rubric.failNext?'FAILS':'SUCCEEDS'}</b></button>` : '';
@@ -3592,6 +4195,7 @@ function start(saved){
   if(saved && saved.proposals && saved.cm && saved.role) S = saved;
   if(!S.notify) S.notify = notifySeed();
   if(!S.assess) S.assess = assessSeed();
+  if(!S.gr) S.gr = grSeed();
   S.notify.sending = false;
   render();
 }
