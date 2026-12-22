@@ -439,6 +439,19 @@ button.chip:hover{background:#f2f6fc}
 .gr-scroll{overflow-x:auto}
 .gr-main{min-width:1500px}
 .gr-ell{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st-NotStarted{color:var(--grey)}
+.btn-danger-fill{border-color:var(--error);background:var(--error);color:#fff}
+.btn-danger-fill:hover{filter:brightness(.92)}
+.sa-top{display:grid;grid-template-columns:repeat(2,minmax(0,320px));gap:24px;margin-bottom:24px}
+.sa-wrap{border:1px solid var(--neutral);border-radius:var(--r);overflow-x:auto}
+.sa-tbl{min-width:900px}
+.sa-tbl th{background:#f6f6f9}
+.sa-tbl td{vertical-align:middle}
+.sa-tbl .sa-cat{font-weight:600;border-right:1px solid var(--neutral)}
+.sa-tbl .sa-cons{background:#fdf4e7}
+.sa-tbl .sa-sel{height:44px}
+.sa-foot{display:flex;justify-content:space-between;gap:12px;margin-top:24px}
+.sa-foot-r{display:flex;gap:12px}
 .gr-sort{display:inline-flex;align-items:center;gap:8px;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}
 .gr-form{display:flex;flex-direction:column;gap:16px}
 .gr-box{border:1px solid var(--neutral);border-radius:var(--r);padding:12px 12px 16px;display:flex;flex-direction:column;gap:14px;
@@ -782,6 +795,7 @@ const NAV_HOME = {             /* which menu entry each page belongs to */
   fundReq:'fundReq', fundReqDetail:'fundReq',
   assess:'assess', assessCat:'assess', assessWeight:'assess', rubric:'assess', rubricLog:'assess',
   log:'log', diploma:'diploma',
+  saList:'saList', saForm:'saList',
   present:'present', presentSetup:'present', timeslot:'present', grNotify:'present', grNotifyLog:'present'
 };
 const navPage = () => NAV_HOME[S.view] || S.view;
@@ -798,7 +812,7 @@ function navMenus(){
   if(isFund()) return [
     M('Home',{icon:I.home}),
     project([M('Browse All Submission'),M('Fund Approval',{page:'fund'}),M('FYP Project')]),
-    M('Student Assessment',{icon:I.doc}),
+    M('Student Assessment',{icon:I.doc,page:'saList'}),
     M('Notification',{icon:I.bell,chev:1},[M('Notification Template'),M('Notification Log',{page:'log'})]),
     M('Setting',{icon:I.gear,chev:1},[M('Project Setting'),M('Assessment Components',{page:'assess'}),
       M('Diploma Management',{page:'diploma'}),M('Group Management'),M('Useful Link')]),
@@ -819,10 +833,10 @@ function navMenus(){
   if(S.role==='CM') return [
     M('Home',{icon:I.home}),
     project([M('Browse All Submission'),M('Submission',{page:'list'}),M('Project Proposal'),M('Project Allocation'),M('FYP Project')]),
-    M('Assessment',{icon:I.doc,chev:1},[M('Presentation Setup'),M('Student Assessment'),M('Student Score')])];
+    M('Assessment',{icon:I.doc,chev:1},[M('Presentation Setup'),M('Student Assessment',{page:'saList'}),M('Student Score')])];
   return [
     project([M('Browse All Submission'),M('Submission',{page:'list'}),M('Project Proposal'),M('Project Allocation'),M('FYP Project')]),
-    M('Assessment',{icon:I.doc,chev:1},[M('Presentation Set Up',{page:'present'}),M('Student Assessment'),M('Assessment Score')]),
+    M('Assessment',{icon:I.doc,chev:1},[M('Presentation Set Up',{page:'present'}),M('Student Assessment',{page:'saList'}),M('Assessment Score')]),
     M('Notification Log',{icon:I.bell,page:'log'}),
     M('Setting',{icon:I.gear,chev:1},[M('Diploma Management'),M('Group Management'),M('Student Management'),M('Location Management')]),
     M('Archived Data',{icon:I.folderBack}),
@@ -1096,6 +1110,24 @@ function renderTop(){
         <button class="backbtn" aria-label="Back" onclick="go('notify')">${I.back}</button>
         <div><div class="tb-title">View Generation Log</div></div>
       </div><div class="tb-actions"></div>`;
+  } else if(S.view==='saList'){
+    t.innerHTML=`
+      <div class="tb-left">
+        <button class="backbtn" aria-label="Back" onclick="outOfScope('The assessment path list')">${I.back}</button>
+        <div><div class="tb-title">2024 S1 P6 Path B1 - Final Presentation Assessment</div>
+          <div class="tb-sub">Showing ${saRows().length} Student &middot; AY 2026/2027 &middot; ${esc(SA().applied.st)}</div></div>
+      </div>
+      <div class="tb-actions">
+        <button class="btn btn-outline" onclick="outOfScope('Collate All')">Collate All</button>
+        <button class="btn btn-outline" onclick="outOfScope('Export')">${I.export}Export</button>
+      </div>`;
+  } else if(S.view==='saForm'){
+    t.innerHTML=`
+      <div class="tb-left">
+        <button class="backbtn" aria-label="Back" onclick="go('saList')">${I.back}</button>
+        <div><div class="tb-title">Presentation Assessment for ${esc(saStudent().name)}</div></div>
+      </div>
+      <div class="tb-actions"><button class="btn btn-outline" onclick="openSaRubric()">View Rubrics</button></div>`;
   } else if(S.view==='log'){
     t.innerHTML=`
       <div class="tb-left">
@@ -4152,10 +4184,304 @@ function toggleGrFail(key){
 }
 
 /* ============================================================
+   D4 — Panel Assessor: Student Assessment
+   The Unit Leader, Course Manager and FYP Coordinator each assess as a panel assessor.
+   Each assessor keeps their own scores; the other panel members are read-only.
+   ============================================================ */
+const SA_CRITERIA = ['Presentation Delivery','Presentation Preparedness','Content Organization','Content Visual Aids'];
+const SA_SCORES = ['0','0.5','1','1.5','2','2.5','3','3.5','4','4.5','5'];
+const SA_STATUS = ['All Status','Not Started','Submitted','Rejected','Return Submitted'];
+const SA_TYPES = ['Individual','Group'];
+const SA_ROLES = ['UL','CM','FYPC'];
+const SA_EARLY = 'Tan Wei Ling';   /* saved before you opened the form */
+const SA_LATE  = 'Lim Jia Hui';    /* saves later: shows after Refresh */
+const SA_REJECT_REMARK = 'The scores for Content Organization and Content Visual Aids do not match the comments recorded for this presentation. Please review them and submit again.';
+const SA_STUDENTS = [
+  {adm:'123456A', name:'Alya Khan',     sup:'Elizabeth Gerlach', slot:'09.00 - 09.15', score:'50',   title:'Edge-AI visual inspection for PCB assembly lines'},
+  {adm:'789012B', name:'Alex Andreas',  sup:'Carroll Mueller',   slot:'09.15 - 09.30', score:'71.5', title:'Development of fault detection for factory conveyors'},
+  {adm:'345678C', name:'Sophia Lee',    sup:'Carrie Klocko',     slot:'09.30 - 09.45', score:'60',   title:'Design and Development of a smart parking guide'},
+  {adm:'901234D', name:'Liam Smith',    sup:'Phil Heaney',       slot:'09.45 - 10.00', score:'68',   title:'Enhancement to Cyber security monitoring for SMEs'},
+  {adm:'901235E', name:'Emma Johnson',  sup:'Ella Fadel',        slot:'10.00 - 10.15', score:'75',   title:'Development of AI-driven tutoring chatbot'},
+  {adm:'901236F', name:'Noah Williams', sup:'Alex Metz',         slot:'10.15 - 10.30', score:'42',   title:'Sustainable Urban Farming sensor network'},
+  {adm:'901237G', name:'Olivia Brown',  sup:'Alex Metz',         slot:'10.30 - 10.45', score:'89',   title:'Mobile App for Real-Time bus arrival alerts'},
+  {adm:'901238H', name:'James Miller',  sup:'Alex Metz',         slot:'10.45 - 11.00', score:'53',   title:'Research on Renewable energy storage for HDB blocks'},
+  {adm:'901239I', name:'Sophia Davis',  sup:'Alex Metz',         slot:'12.00 - 12.15', score:'67',   title:'Virtual Reality Therapy for stroke rehabilitation'},
+  {adm:'901240J', name:'Ethan Tan',     sup:'Ella Fadel',        slot:'12.15 - 12.30', score:'80',   title:'Smart energy meter dashboard for campus labs'}
+];
+/* a fixed made-up score for a panel member, so the demo looks the same every time */
+function saFake(who,adm,term,type,i){
+  let n=0; for(const c of who+adm+term+type+i) n=(n*31+c.charCodeAt(0))%9973;
+  return SA_SCORES[5+(n%5)];
+}
+function saKey(who,adm,term){ return who+'|'+adm+'|'+term; }
+function saSeed(){
+  const recs={};
+  const done=(who,adm)=>({status:'Submitted', type:'Group',
+    scores:{Individual:['','','',''], Group:SA_CRITERIA.map((c,i)=>saFake(who,adm,2,'Group',i))}, history:[]});
+  SA_ROLES.forEach(r=>{
+    const who=PEOPLE[r].name;
+    recs[saKey(who,'123456A',2)]=done(who,'123456A');
+    recs[saKey(who,'789012B',2)]=done(who,'789012B');
+    /* rejections come from the Unit Leader or the Course Manager */
+    const rejecters = r==='UL' ? [CM] : r==='CM' ? [UL] : [UL,CM];
+    rejecters.forEach((by,j)=>{
+      const adm=SA_STUDENTS[2+j].adm, x=done(who,adm);
+      x.status='Rejected';
+      x.history=[h('ok','Submitted',who,'20 Nov 2026 · 10:05'),
+                 h('no','Rejected by '+by.role,by.name,'21 Nov 2026 · 15:40',SA_REJECT_REMARK)];
+      recs[saKey(who,adm,2)]=x;
+    });
+    const ret=SA_STUDENTS[4].adm, y=done(who,ret);
+    y.status='Return Submitted';
+    y.history=[h('ok','Submitted',who,'18 Nov 2026 · 09:30'),
+               h('no','Rejected by '+(r==='CM'?UL:CM).role,(r==='CM'?UL:CM).name,'19 Nov 2026 · 11:12',SA_REJECT_REMARK),
+               h('ok','Return Submitted',who,'20 Nov 2026 · 16:02')];
+    recs[saKey(who,ret,2)]=y;
+  });
+  return {q:'', st:'All Status', applied:{q:'', st:'All Status'}, sort:{k:'name', asc:true},
+          avail:true, recs, revealed:{}, draft:null, saving:false};
+}
+const SA = () => S.sa || (S.sa = saSeed());   /* made on first use, so Reset demo data starts it fresh */
+const saRec = (adm,term) => SA().recs[saKey(actor().name,adm,term)];
+const saTerms = () => firstOn() ? [1,2] : [2];   /* the terms this assessor is assigned to */
+const saTermLbl = t => t===1 ? '1st Assessment' : '2nd Assessment';
+const saStatus = s => saRec(s.adm,2)?.status || 'Not Started';
+const saScore = s => saStatus(s)==='Not Started' ? '-' : s.score;
+const saClass = s => s==='Not Started' ? 'st-NotStarted' : stClass(s);
+
+function saRows(){
+  const a=SA().applied, q=a.q.trim().toLowerCase(), so=SA().sort;
+  let rows=SA_STUDENTS.filter(s=>(!q || s.name.toLowerCase().includes(q) || s.adm.toLowerCase().includes(q))
+    && (a.st==='All Status' || saStatus(s)===a.st));
+  const num=s=>saScore(s)==='-' ? -1 : parseFloat(saScore(s));
+  rows=rows.slice().sort((x,y)=> so.k==='name'
+    ? (so.asc?1:-1)*x.name.localeCompare(y.name)
+    : (so.asc?1:-1)*(num(x)-num(y)));
+  return SA().avail ? rows : [];
+}
+function saSort(k){
+  const so=SA().sort;
+  if(so.k===k) so.asc=!so.asc; else { so.k=k; so.asc = k==='name'; }
+  renderSaList();
+}
+function saApply(){ const s=SA(); s.applied={q:s.q, st:s.st}; render(); }
+function renderSaList(){
+  const s=SA(), rows=saRows(), off=!s.avail, so=s.sort;
+  const arrow=k=> so.k===k ? (so.asc?'↑':'↓') : (k==='name'?'↑':'↓');
+  $('#content').innerHTML=`
+  <div class="card">
+    <div class="filters">
+      <div class="fgrow">
+        <label class="flabel" for="saQ">Search</label>
+        <input id="saQ" class="inp" placeholder="Search by student name and adm no" value="${esc(s.q)}" ${off?'disabled':''}>
+      </div>
+      <div class="fgrow sm">
+        <label class="flabel" for="saSt">Status</label>
+        <div class="selectwrap"><select id="saSt" class="sel" ${off?'disabled':''}>
+          ${SA_STATUS.map(v=>`<option ${s.st===v?'selected':''}>${v}</option>`).join('')}
+        </select>${I.chev}</div>
+      </div>
+      <button class="btn btn-primary" ${off?'disabled':''} onclick="saApply()">Search</button>
+    </div>
+  </div>
+  <div class="card" style="padding:16px">
+    <table>
+      <colgroup><col style="width:48px"><col style="width:9%"><col style="width:13%"><col style="width:13%">
+        <col style="width:11%"><col style="width:7%"><col style="width:11%"><col><col style="width:96px"></colgroup>
+      <thead><tr><th>S/N</th><th>Adm No</th>
+        <th><button class="gr-sort" onclick="saSort('name')" aria-label="Sort by student name">Student Name ${arrow('name')}</button></th>
+        <th>Supervisor</th><th>Time Slot</th>
+        <th><button class="gr-sort" onclick="saSort('score')" aria-label="Sort by score">Score ${arrow('score')}</button></th>
+        <th>Status</th><th>Project Title</th><th>Action</th></tr></thead>
+      <tbody>${rows.length?rows.map((x,i)=>{ const st=saStatus(x); return `<tr>
+        <td>${i+1}</td><td>${esc(x.adm)}</td><td>${esc(x.name)}</td><td>${esc(x.sup)}</td><td>${esc(x.slot)}</td>
+        <td>${saScore(x)}</td><td class="${saClass(st)}">${st}</td>
+        <td><span class="gr-ell" title="${esc(x.title)}">${esc(x.title)}</span></td>
+        <td><button class="tlink" onclick="openSaForm('${x.adm}')">View Details</button></td></tr>`; }).join('')
+        : `<tr><td colspan="9"><div class="empty"><span class="eico">${I.docBig}</span>
+            <b>${off?'No students to assess':'No matching student'}</b>
+            ${off?'':'<p>Try a different search term or clear the filters.</p>'}</div></td></tr>`}</tbody>
+    </table>
+  </div>`;
+  const q=$('#saQ');
+  q.addEventListener('input',e=>{ SA().q=e.target.value; });
+  q.addEventListener('keydown',e=>{ if(e.key==='Enter') saApply(); });
+  $('#saSt').addEventListener('change',e=>{ SA().st=e.target.value; });
+}
+
+/* ---------- the assessment form ---------- */
+function openSaForm(adm){
+  const byTerm={};
+  saTerms().forEach(t=>{ const r=saRec(adm,t);
+    byTerm[t]={}; SA_TYPES.forEach(ty=>byTerm[t][ty]=(r?.scores?.[ty]||['','','','']).slice()); });
+  SA().draft={adm, term:'', type:'', byTerm, init:JSON.stringify(byTerm)};
+  SA().saving=false;
+  go('saForm');
+}
+const saDirty = () => { const d=SA()?.draft; return !!d && JSON.stringify(d.byTerm)!==d.init; };
+const saStudent = () => SA_STUDENTS.find(x=>x.adm===SA().draft.adm);
+function saSetTerm(v){ const d=SA().draft; d.term=v?+v:''; d.type = d.term ? (saRec(d.adm,d.term)?.type || d.type) : d.type; renderSaForm(); }
+function saSetType(v){ SA().draft.type=v; renderSaForm(); }
+function saSetScore(i,v){ const d=SA().draft; d.byTerm[d.term][d.type][i]=v; renderSaForm(); }
+const saReady = () => { const d=SA().draft; return !!(d.term && d.type) && d.byTerm[d.term][d.type].every(v=>v!==''); };
+/* the other panel members: one saved already, the other once you press Refresh */
+function saOther(who,i){
+  const d=SA().draft; if(!d.term || !d.type) return '';
+  if(who===SA_LATE && !SA().revealed[d.adm+'|'+d.term+'|'+d.type]) return '';
+  return saFake(who,d.adm,d.term,d.type,i);
+}
+function saRefresh(){ const d=SA().draft; if(d.term && d.type) SA().revealed[d.adm+'|'+d.term+'|'+d.type]=true; renderSaForm(); }
+function saScoreSel(i,val,ro,who){
+  return `<div class="selectwrap"><select class="sel sa-sel" ${ro?'disabled':''} aria-label="${esc(who)} score for ${esc(SA_CRITERIA[i])}"
+    ${ro?'':`onchange="saSetScore(${i},this.value)"`}>
+    <option value="">Select</option>${SA_SCORES.map(o=>`<option ${o===val?'selected':''}>${o}</option>`).join('')}
+    </select>${I.chev}</div>`;
+}
+function renderSaForm(){
+  const d=SA().draft, me=actor().name, x=saStudent();
+  const on=!!(d.term && d.type), mine=on ? d.byTerm[d.term][d.type] : ['','','',''];
+  const rec=d.term ? saRec(d.adm,d.term) : null;
+  const hist=rec?.history||[], last=hist[hist.length-1];
+  const rej=[...hist].reverse().find(e=>e.kind==='no');
+  $('#content').innerHTML=`
+  <div class="crumb"><button onclick="go('saList')">Student Assesment</button><span class="sep">/</span>
+    <button onclick="go('saList')">Assesment</button><span class="sep">/</span>
+    <span class="cur">Presentation Assessment for ${esc(x.name)}</span></div>
+  ${rej?`<div class="card statcard">
+    <div class="statrow">
+      <div class="statline"><span class="badge">${last.kind==='ok'?I.okBig:I.noBig}</span>
+        <div><div class="stat-t">${esc(last.title)}</div><div class="stat-s">${esc(last.who)} - ${esc(last.when)}</div></div></div>
+      <button class="btn btn-outline" onclick="openSaHistory()">See Approval History</button>
+    </div>
+    <div><span class="fieldlbl">Rejection Remarks</span>
+      <div class="ro one" title="${esc(rej.remark)}">${esc(rej.remark)}</div></div>
+  </div>`:''}
+  <div class="card">
+    <div class="sa-top">
+      <div class="fgroup"><label class="flab" for="saTerm">Term <span class="req">*</span></label>
+        <div class="selectwrap"><select class="sel" id="saTerm" onchange="saSetTerm(this.value)">
+          <option value="">Select</option>${saTerms().map(t=>`<option value="${t}" ${d.term===t?'selected':''}>${saTermLbl(t)}</option>`).join('')}
+        </select>${I.chev}</div></div>
+      <div class="fgroup"><label class="flab" for="saType">Type of Project <span class="req">*</span></label>
+        <div class="selectwrap"><select class="sel" id="saType" onchange="saSetType(this.value)">
+          <option value="">Select</option>${SA_TYPES.map(t=>`<option ${d.type===t?'selected':''}>${t}</option>`).join('')}
+        </select>${I.chev}</div></div>
+    </div>
+    <div class="sa-wrap"><table class="sa-tbl">
+      <colgroup><col style="width:14%"><col style="width:22%"><col><col><col><col style="width:14%"></colgroup>
+      <thead><tr><th>Category</th><th>Criteria</th><th>${esc(me)}</th><th>${esc(SA_EARLY)}</th><th>${esc(SA_LATE)}</th><th>Consolidated marks</th></tr></thead>
+      <tbody>${SA_CRITERIA.map((c,i)=>`<tr>
+        ${i===0?`<td rowspan="${SA_CRITERIA.length}" class="sa-cat">Presentation</td>`:''}
+        <td>${esc(c)}</td>
+        <td>${saScoreSel(i,mine[i],!on,me)}</td>
+        <td>${saScoreSel(i,saOther(SA_EARLY,i),true,SA_EARLY)}</td>
+        <td>${saScoreSel(i,saOther(SA_LATE,i),true,SA_LATE)}</td>
+        <td class="sa-cons">-</td></tr>`).join('')}</tbody>
+    </table></div>
+    <div class="sa-foot">
+      <button class="btn btn-danger" onclick="openSaReset()">Reset</button>
+      <div class="sa-foot-r">
+        <button class="btn btn-outline" onclick="saCancel()">Cancel</button>
+        <button class="btn btn-outline" onclick="saRefresh()">Refresh</button>
+        <button class="btn btn-primary" id="saSave" ${saReady() && !SA().saving?'':'disabled'} onclick="saSave()">${SA().saving?'Saving…':'Save'}</button>
+      </div>
+    </div>
+  </div>`;
+}
+function openSaHistory(){
+  const d=SA().draft, r=saRec(d.adm,d.term); if(!r) return;
+  layer(`<div class="scrim" onclick="if(event.target===this)closeLayer()">
+    <div class="dialog" id="historyDlg" role="dialog" aria-modal="true" aria-label="Approval History">
+      <div class="dlg-head"><h2>Approval History</h2>
+        <button class="x" aria-label="Close" onclick="closeLayer()">${I.dismissBig}</button></div>
+      <div class="dlg-body"><div class="hist">
+        ${r.history.map(e=>`
+          <div class="hitem">${e.kind==='ok'?I.ok:I.no}
+            <div class="hbody">
+              <div class="stat-t">${esc(e.title)}</div>
+              <div class="stat-s">${esc(e.who)} - ${esc(e.when)}</div>
+              ${e.remark?`<div class="hrem"><span class="fieldlbl">Remarks</span>
+                <div class="ro">${esc(e.remark)}</div></div>`:''}
+            </div>
+          </div>`).join('')}
+      </div></div>
+    </div></div>`);
+}
+/* Figma reset modal: Cancel / Reset */
+function openSaReset(){
+  layer(`<div class="scrim" onclick="if(event.target===this)closeLayer()">
+    <div class="dialog" style="width:467px;max-width:100%" role="dialog" aria-modal="true" aria-label="Reset Form?">
+      <div class="dlg-head"><h2>Reset Form?</h2>
+        <button class="x" aria-label="Close" onclick="closeLayer()">${I.dismissBig}</button></div>
+      <div class="dlg-body"><p style="margin:0">All filled information will be cleared and can't be recovered.</p></div>
+      <div class="dlg-foot">
+        <button class="btn btn-outline" onclick="closeLayer()">Cancel</button>
+        <button class="btn btn-danger-fill" onclick="closeLayer();saReset()">Reset</button>
+      </div>
+    </div></div>`);
+}
+function saReset(){
+  const d=SA().draft;
+  if(d.term && d.type) d.byTerm[d.term][d.type]=['','','',''];
+  renderSaForm();
+}
+function saCancel(){
+  if(!saDirty()) return go('saList');
+  confirmDiscard('Cancel Assessment?','Are you sure? All filled information will not be saved',"SA().draft=null;go('saList')");
+}
+function saSave(){
+  const s=SA(), d=s.draft; if(s.saving || !saReady()) return;
+  s.saving=true; renderSaForm();
+  setTimeout(()=>{
+    const k=saKey(actor().name,d.adm,d.term), old=s.recs[k];
+    const r=old || {status:'Not Started', type:d.type, scores:{Individual:['','','',''],Group:['','','','']}, history:[]};
+    r.type=d.type; r.scores[d.type]=d.byTerm[d.term][d.type].slice();
+    const back = r.status==='Rejected';
+    r.status = back || r.status==='Return Submitted' ? 'Return Submitted' : 'Submitted';
+    r.history=(r.history||[]).concat([h('ok', back?'Return Submitted':'Submitted', actor().name, stamp())]);
+    s.recs[k]=r; s.saving=false; s.draft=null;
+    go('saList');
+    banner('Student Assessment Submitted','','good');
+  },600);
+}
+/* the rubric is an uploaded file, so it opens on its own page like an attachment */
+function openSaRubric(){
+  const file=A().rubric.current;
+  const bands=[['5','Excellent'],['4','Good'],['3','Satisfactory'],['2','Developing'],['1','Weak'],['0','Not shown']];
+  const body=`<table><thead><tr><th>Category</th><th>Criteria</th>${bands.map(b=>`<th>${b[0]} - ${b[1]}</th>`).join('')}</tr></thead>
+    <tbody>${SA_CRITERIA.map((c,i)=>`<tr>${i===0?`<td rowspan="${SA_CRITERIA.length}"><b>Presentation</b></td>`:''}<td>${esc(c)}</td>${bands.map(()=>'<td></td>').join('')}</tr>`).join('')}</tbody></table>
+    <p style="color:#737373">Scores go from 0 to 5 in steps of 0.5.</p>`;
+  const html=`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(file)}</title>
+    <style>body{font-family:system-ui,sans-serif;margin:32px;color:#1d1d1f}table{border-collapse:collapse;width:100%}
+    th,td{border:1px solid #d9d9e0;padding:10px;text-align:left;vertical-align:top}th{background:#f6f6f9}</style></head>
+    <body><h1 style="font-size:20px">${esc(file)}</h1>${body}</body></html>`;
+  let w=null;
+  try{ w=window.open(URL.createObjectURL(new Blob([html],{type:'text/html'})),'_blank'); }catch(e){}
+  if(w) return;
+  /* a page that cannot open new tabs shows the file in place */
+  layer(`<div class="scrim" onclick="if(event.target===this)closeLayer()">
+    <div class="dialog" id="historyDlg" role="dialog" aria-modal="true" aria-label="${esc(file)}">
+      <div class="dlg-head"><h2>${esc(file)}</h2>
+        <button class="x" aria-label="Close" onclick="closeLayer()">${I.dismissBig}</button></div>
+      <div class="dlg-body">${body}</div>
+    </div></div>`);
+}
+/* leaving the form with unsaved scores asks first */
+function saGuard(then){
+  if(S.view!=='saForm' || !saDirty()) return false;
+  confirmDiscard('Leave without saving?','If you leave now, all filled information will not be saved.',"SA().draft=null;"+then);
+  return true;
+}
+function toggleSaAvail(){
+  SA().avail=!SA().avail; render();
+}
+
+/* ============================================================
    ROUTING
    ============================================================ */
 function switchRole(role){
   if(role===S.role) return;
+  if(saGuard(`switchRole('${role}')`)){ $('#roleSel').value=S.role; return; }
   S.role = role;
   /* each role lands on the page it actually works from */
   S.view = isApprover() ? 'fundReq' : S.role==='FYPC' ? 'fund' : S.role==='GR' ? 'present' : 'list';
@@ -4168,7 +4494,8 @@ function switchRole(role){
 
 function openProposal(id){ S.openId=id; S.tab=0; S.view='detail'; clearBanner(); render(); scrollTop(); }
 function leaveDetail(){ go('list'); }
-function go(view){ S.view=view; if(view!=='detail') S.openId=null;
+function go(view){ if(view!==S.view && saGuard(`go('${view}')`)) return;
+  S.view=view; if(view!=='detail') S.openId=null;
   if(view!=='fundDetail') S.fund.openDip=null; render(); scrollTop(); }
 function scrollTop(){ const c=$('#content'); if(c) c.scrollTop=0; }
 
@@ -4192,6 +4519,8 @@ function render(){
   else if(S.view==='assessWeight') renderWeightEdit();
   else if(S.view==='rubric') renderRubric();
   else if(S.view==='rubricLog') renderRubricLog();
+  else if(S.view==='saList') renderSaList();
+  else if(S.view==='saForm') renderSaForm();
   else if(S.view==='present') renderPresent();
   else if(S.view==='presentSetup') renderPresentSetup();
   else if(S.view==='timeslot') renderTimeslot();
@@ -4215,6 +4544,9 @@ function renderFooter(){
       PDF generation: <b class="${S.gr.notify.failGen?'closed':''}">${S.gr.notify.failGen?'FAILS':'SUCCEEDS'}</b></button>
     <button class="pb-btn" onclick="toggleGrFail('failSend')" title="Make the next send fail or succeed">
       Delivery: <b class="${S.gr.notify.failSend?'closed':''}">${S.gr.notify.failSend?'FAILS':'SUCCEEDS'}</b></button>`
+    : (S.view==='saList' && SA_ROLES.includes(S.role)) ? `
+    <button class="pb-btn" onclick="toggleSaAvail()" title="Show the list with or without students to assess">
+      Student Availability: <b class="${SA().avail?'':'closed'}">${SA().avail?'Students Available':'No Students Available'}</b></button>`
     : (S.role==='FYPC' && (S.view==='rubric'||S.view==='rubricLog')) ? `
     <button class="pb-btn" onclick="toggleRubricFail()" title="Make the next rubric upload fail or succeed">
       Rubric upload: <b class="${A().rubric.failNext?'closed':''}">${A().rubric.failNext?'FAILS':'SUCCEEDS'}</b></button>` : '';
