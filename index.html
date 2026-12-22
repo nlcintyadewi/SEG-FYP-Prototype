@@ -1148,7 +1148,7 @@ function renderTop(){
         <button class="backbtn" aria-label="Back" onclick="go('saList')">${I.back}</button>
         <div><div class="tb-title">Presentation Assessment for ${esc(saStudent().name)}</div></div>
       </div>
-      <div class="tb-actions"><button class="btn btn-outline" onclick="openSaRubric()">View Rubrics</button></div>`;
+      <div class="tb-actions"><button class="btn btn-outline" onclick="outOfScope('View Rubrics')">View Rubrics</button></div>`;
   } else if(S.view==='log'){
     t.innerHTML=`
       <div class="tb-left">
@@ -4471,28 +4471,6 @@ function saSave(){
     go('saList');
     banner('Student Assessment Submitted','','good');
   },600);
-}
-/* the rubric is an uploaded file, so it opens on its own page like an attachment */
-function openSaRubric(){
-  const file=A().rubric.current;
-  const bands=[['5','Excellent'],['4','Good'],['3','Satisfactory'],['2','Developing'],['1','Weak'],['0','Not shown']];
-  const body=`<table><thead><tr><th>Category</th><th>Criteria</th>${bands.map(b=>`<th>${b[0]} - ${b[1]}</th>`).join('')}</tr></thead>
-    <tbody>${SA_CRITERIA.map((c,i)=>`<tr>${i===0?`<td rowspan="${SA_CRITERIA.length}"><b>Presentation</b></td>`:''}<td>${esc(c)}</td>${bands.map(()=>'<td></td>').join('')}</tr>`).join('')}</tbody></table>
-    <p style="color:#737373">Scores go from 0 to 5 in steps of 0.5.</p>`;
-  const html=`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(file)}</title>
-    <style>body{font-family:system-ui,sans-serif;margin:32px;color:#1d1d1f}table{border-collapse:collapse;width:100%}
-    th,td{border:1px solid #d9d9e0;padding:10px;text-align:left;vertical-align:top}th{background:#f6f6f9}</style></head>
-    <body><h1 style="font-size:20px">${esc(file)}</h1>${body}</body></html>`;
-  let w=null;
-  try{ w=window.open(URL.createObjectURL(new Blob([html],{type:'text/html'})),'_blank'); }catch(e){}
-  if(w) return;
-  /* a page that cannot open new tabs shows the file in place */
-  layer(`<div class="scrim" onclick="if(event.target===this)closeLayer()">
-    <div class="dialog" id="historyDlg" role="dialog" aria-modal="true" aria-label="${esc(file)}">
-      <div class="dlg-head"><h2>${esc(file)}</h2>
-        <button class="x" aria-label="Close" onclick="closeLayer()">${I.dismissBig}</button></div>
-      <div class="dlg-body">${body}</div>
-    </div></div>`);
 }
 /* leaving the form with unsaved scores asks first */
 function saGuard(then){
