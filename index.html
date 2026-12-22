@@ -1080,10 +1080,10 @@ function applyFilters(){ refreshTableOnly(); $('#q').blur(); }
    NOTIFICATION LOG
    ============================================================ */
 function renderLog(){
+  /* the Unit Leader's Notification Log is the notify-student log alone */
+  if(S.role==='UL'){ $('#content').innerHTML=notifyLogCard(); return; }
   $('#content').innerHTML=`
-  ${S.role==='UL'?notifyLogCard():''}
   <div class="card" style="padding:16px">
-    ${S.role==='UL'?'<h2 class="cardtitle">System Emails</h2>':''}
     <table>
       <colgroup><col style="width:17%"><col style="width:20%"><col style="width:13%"><col><col style="width:24%"></colgroup>
       <thead><tr><th>Date / Time</th><th>Recipient</th><th>Role</th><th>Project</th><th>Notification</th></tr></thead>
