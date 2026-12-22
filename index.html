@@ -3823,7 +3823,7 @@ function openTimeslot(){
   g.tdraft={ t, order:p.t1order ? p.t1order.slice() : p.students.map(s=>s.adm) };
   go('timeslot');
   /* the interval is set up first; the table follows once slots are generated */
-  if(g.ttab===0) openGenerate();
+  if(g.ttab===0) openGenerate(true);
 }
 function setTtab(i){ if(i===0 && !firstOn()) return; G().ttab=i; render(); }
 function timeInp(adm,k,val,ro){
@@ -3882,14 +3882,16 @@ function saveTimeslot(){
   banner('Timeslots saved',`Path ${g.path} · 1st Assessment`);
 }
 /* Set Up Interval → Generate Time Slot */
-function openGenerate(){
+function openGenerate(onEntry){
+  /* opened on entry: closing it without generating returns to Presentation Set Up */
+  const close = onEntry ? "closeLayer();go('present')" : 'closeLayer()';
   if(G().ttab!==0 || !firstOn()) return;
   const f=(id,label,type,ph)=>`<label class="field"><span class="flab">${label}<span class="req">*</span></span>
     <input class="inp" id="${id}" type="${type}" ${type==='number'?'min="1" step="1" inputmode="numeric"':''} placeholder="${ph}"></label>`;
-  layer(`<div class="scrim" onclick="if(event.target===this)closeLayer()">
+  layer(`<div class="scrim" onclick="if(event.target===this){${close}}">
     <div class="dialog gr-gen" role="dialog" aria-modal="true" aria-label="Generate Time Slot">
       <div class="dlg-head"><h2>Generate Time Slot</h2>
-        <button class="x" aria-label="Close" onclick="closeLayer()">${I.dismissBig}</button></div>
+        <button class="x" aria-label="Close" onclick="${close}">${I.dismissBig}</button></div>
       <div class="dlg-body">
         <div class="gr-row2">${f('gStart','Presentation Start','time','hh:mm')}${f('gInt','Interval (minutes)','number','Input number')}</div>
         <div class="gr-row2">${f('gBs','Break Start','time','hh:mm')}${f('gBe','Break End','time','hh:mm')}</div>
@@ -3899,7 +3901,7 @@ function openGenerate(){
           </select>${I.chev}</div></label>
       </div>
       <div class="dlg-foot">
-        <button class="btn btn-outline" onclick="closeLayer()">Cancel</button>
+        <button class="btn btn-outline" onclick="${close}">Cancel</button>
         <button class="btn btn-primary" id="gGo" disabled onclick="generateSlots()">Generate Time Slot</button>
       </div>
     </div></div>`);
