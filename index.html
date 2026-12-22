@@ -84,6 +84,7 @@ button{font-family:inherit}
 .ni:hover{background:#f6f7fb}
 .ni.active{color:var(--brand);border-left:3px solid var(--link);padding-left:49px}
 .ni.parent{color:var(--brand)}
+.nsub[hidden]{display:none}
 .ni.active.sub{padding-left:49px}
 .ni .lbl{flex:1;min-width:0}
 .ni.inert{cursor:default}
@@ -393,6 +394,48 @@ button.chip:hover{background:#f2f6fc}
 .banner.bad{background:#fde7e9;border-color:#f1aeb5}
 @media (max-width:1180px){.ns-grid{grid-template-columns:1fr}.ns-varbox{min-height:0}}
 
+/* ---------- D1 assessment components ---------- */
+.as-bar{display:flex;justify-content:flex-end;padding-bottom:var(--s-lg)}
+.as-form{display:flex;flex-direction:column;gap:var(--s-lg)}
+.as-form .field .inp{margin-top:8px}
+.as-crit{padding:12px}
+.as-crit thead th{padding:12px}
+.as-crit tbody td{padding:12px}
+.as-addrow{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:16px 16px 4px;
+  cursor:pointer;font-family:var(--f);font-size:16px;font-weight:600;color:var(--brand)}
+.as-linkbtn{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:8px 16px;
+  cursor:pointer;font-family:var(--f);font-size:16px;font-weight:600;color:var(--brand)}
+.as-wt{border:1px solid var(--neutral);border-radius:var(--r);overflow:hidden}
+.as-wt td.as-term{vertical-align:middle;border-right:1px solid var(--neutral);font-size:16px}
+.as-wt tbody td{font-size:16px}
+.as-wt tbody + tbody td{border-top:1px solid var(--neutral)}
+.as-wt tbody tr:hover{background:none}
+.as-off td:not(.as-term){color:var(--grey2)}
+.as-wt-edit{max-height:calc(100vh - 360px);overflow-y:auto}
+.as-wt-edit .cellinp[disabled]{background:#f2f2f5;color:var(--grey2);cursor:not-allowed}
+.as-totals{font-size:16px;color:var(--anthracite)}
+.as-totals b{color:var(--black)}
+.as-totals span{margin-left:20px}
+.as-switch{display:inline-flex;align-items:center;gap:10px;margin-top:12px;font-size:16px;cursor:pointer;position:relative;
+  border:0;padding:0;background:none;min-height:0}
+.as-switch input{position:absolute;opacity:0;width:44px;height:24px;margin:0;cursor:pointer}
+.as-switch .knob{width:44px;height:24px;border-radius:12px;background:var(--grey2);position:relative;transition:background .15s;flex:0 0 auto}
+.as-switch .knob::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;
+  background:#fff;transition:transform .15s}
+.as-switch input:checked + .knob{background:var(--link)}
+.as-switch input:checked + .knob::after{transform:translateX(20px)}
+.as-switch input:focus-visible + .knob{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--primary)}
+.as-switch.ro{cursor:default}
+.as-switch.ro input{cursor:default}
+.as-cur{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.as-file{background:none;border:0;padding:0;cursor:pointer;font-family:var(--f);font-size:16px;font-weight:600;
+  color:var(--brand);text-decoration:underline}
+.as-file.sm{font-size:14px;cursor:default;color:var(--link)}
+.as-chosen{display:flex;align-items:center;gap:8px;padding-bottom:var(--s-lg)}
+.as-rm{background:none;border:0;padding:0;cursor:pointer;color:var(--error);display:flex}
+.as-ok{color:var(--green);display:flex}
+@media (prefers-reduced-motion:reduce){.as-switch .knob,.as-switch .knob::after{transition:none}}
+
 /* ---------- prototype chrome ---------- */
 #protobar{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:8px 16px;
   background:#1b1b22;color:#fff;font-size:12.5px;border-top:1px solid #2c2c36}
@@ -439,11 +482,16 @@ button.chip:hover{background:#f2f6fc}
 const I = {
   chev:'<svg class="chev" width="20" height="20" viewBox="0 0 20 20" fill="none"> <path d="M15.8527 7.64582C16.0484 7.84073 16.0489 8.15731 15.854 8.35292L10.389 13.8374C10.1741 14.0531 9.82477 14.0531 9.60982 13.8374L4.14484 8.35292C3.94993 8.15731 3.95049 7.84073 4.1461 7.64582C4.34171 7.4509 4.65829 7.45147 4.85321 7.64708L9.99942 12.8117L15.1456 7.64708C15.3406 7.45147 15.6571 7.4509 15.8527 7.64582Z" fill="currentColor"/> </svg>',
   chevR:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none"> <path d="M5.64645 3.14645C5.45118 3.34171 5.45118 3.65829 5.64645 3.85355L9.79289 8L5.64645 12.1464C5.45118 12.3417 5.45118 12.6583 5.64645 12.8536C5.84171 13.0488 6.15829 13.0488 6.35355 12.8536L10.8536 8.35355C11.0488 8.15829 11.0488 7.84171 10.8536 7.64645L6.35355 3.14645C6.15829 2.95118 5.84171 2.95118 5.64645 3.14645Z" fill="currentColor"/> </svg>',
+  chevR:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5.65 3.15a.5.5 0 0 1 .7 0l4.5 4.5a.5.5 0 0 1 0 .7l-4.5 4.5a.5.5 0 0 1-.7-.7L9.79 8 5.65 3.85a.5.5 0 0 1 0-.7Z" fill="currentColor"/></svg>',
   chevD:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none"> <path d="M3.14645 5.64645C3.34171 5.45118 3.65829 5.45118 3.85355 5.64645L8 9.79289L12.1464 5.64645C12.3417 5.45118 12.6583 5.45118 12.8536 5.64645C13.0488 5.84171 13.0488 6.15829 12.8536 6.35355L8.35355 10.8536C8.15829 11.0488 7.84171 11.0488 7.64645 10.8536L3.14645 6.35355C2.95118 6.15829 2.95118 5.84171 3.14645 5.64645Z" fill="currentColor"/> </svg>',
   folder:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none"> <path d="M2 4.5V6H5.58579C5.71839 6 5.84557 5.94732 5.93934 5.85355L7.29289 4.5L5.93934 3.14645C5.84557 3.05268 5.71839 3 5.58579 3H3.5C2.67157 3 2 3.67157 2 4.5ZM1 4.5C1 3.11929 2.11929 2 3.5 2H5.58579C5.98361 2 6.36514 2.15804 6.64645 2.43934L8.20711 4H12.5C13.8807 4 15 5.11929 15 6.5V11.5C15 12.8807 13.8807 14 12.5 14H3.5C2.11929 14 1 12.8807 1 11.5V4.5ZM2 7V11.5C2 12.3284 2.67157 13 3.5 13H12.5C13.3284 13 14 12.3284 14 11.5V6.5C14 5.67157 13.3284 5 12.5 5H8.20711L6.64645 6.56066C6.36514 6.84197 5.98361 7 5.58579 7H2Z" fill="currentColor"/> </svg>',
   doc:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none"> <path d="M5 1C3.89543 1 3 1.89543 3 3V13C3 14.1046 3.89543 15 5 15H11C12.1046 15 13 14.1046 13 13V5.41421C13 5.01639 12.842 4.63486 12.5607 4.35355L9.64645 1.43934C9.36514 1.15804 8.98361 1 8.58579 1H5ZM4 3C4 2.44772 4.44772 2 5 2H8V4.5C8 5.32843 8.67157 6 9.5 6H12V13C12 13.5523 11.5523 14 11 14H5C4.44772 14 4 13.5523 4 13V3ZM11.7929 5H9.5C9.22386 5 9 4.77614 9 4.5V2.20711L11.7929 5Z" fill="currentColor"/> </svg>',
   lock:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M5 6V4.5a3 3 0 0 1 6 0V6h.5A1.5 1.5 0 0 1 13 7.5v5a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 3 12.5v-5A1.5 1.5 0 0 1 4.5 6H5Zm1 0h4V4.5a2 2 0 1 0-4 0V6Zm-1.5 1a.5.5 0 0 0-.5.5v5a.5.5 0 0 0 .5.5h7a.5.5 0 0 0 .5-.5v-5a.5.5 0 0 0-.5-.5h-7Z" fill="currentColor"/></svg>',
   copy:'<svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5 2h6.5A1.5 1.5 0 0 1 13 3.5V11h-1V3.5a.5.5 0 0 0-.5-.5H5V2Zm-1.5 2h6A1.5 1.5 0 0 1 11 5.5v8A1.5 1.5 0 0 1 9.5 15h-6A1.5 1.5 0 0 1 2 13.5v-8A1.5 1.5 0 0 1 3.5 4Z" fill="currentColor"/></svg>',
+  pencil:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M11.3 1.9a1.8 1.8 0 0 1 2.6 2.6l-.8.8-2.6-2.6.8-.8Zm-1.5 1.5 2.6 2.6-7.2 7.2a1 1 0 0 1-.5.27l-2.9.65.65-2.9a1 1 0 0 1 .27-.5l7.1-7.32Z" fill="currentColor"/></svg>',
+  upload:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 2.5a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5Zm5.35 2.15a.5.5 0 0 0-.7 0l-3 3a.5.5 0 1 0 .7.7L7.5 6.21V13.5a.5.5 0 0 0 1 0V6.2l2.15 2.15a.5.5 0 0 0 .7-.7l-3-3Z" fill="currentColor"/></svg>',
+  xcircle:'<svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7.5" stroke="currentColor"/><path d="m7.2 7.2 5.6 5.6m0-5.6-5.6 5.6" stroke="currentColor" stroke-linecap="round"/></svg>',
+  check:'<svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4.5 10.5 3.5 3.5 7.5-8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   bell:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none"> <path d="M8.00001 2C5.51473 2 3.50001 4.01472 3.50001 6.5V8.9014L2.5357 11.3145C2.47415 11.4685 2.49299 11.643 2.58601 11.7804C2.67904 11.9177 2.83412 12 3 12H6C6 13.1084 6.89164 14 8 14C9.10836 14 10 13.1084 10 12H13C13.1659 12 13.321 11.9177 13.414 11.7804C13.507 11.643 13.5259 11.4685 13.4643 11.3145L12.5 8.9014V6.5C12.5 4.01472 10.4853 2 8.00001 2ZM9 12C9 12.5561 8.55607 13 8 13C7.44393 13 7 12.5561 7 12H9ZM4.50001 6.5C4.50001 4.567 6.06701 3 8.00001 3C9.933 3 11.5 4.567 11.5 6.5V8.9976C11.5 9.06116 11.5121 9.12413 11.5357 9.18315L12.2617 11H3.73826L4.46431 9.18315C4.48789 9.12413 4.50001 9.06116 4.50001 8.9976V6.5Z" fill="currentColor"/> </svg>',
   gear:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none"> <path d="M7.99994 6C6.89537 6 5.99994 6.89543 5.99994 8C5.99994 9.10457 6.89537 10 7.99994 10C9.10451 10 9.99994 9.10457 9.99994 8C9.99994 6.89543 9.10451 6 7.99994 6ZM6.99994 8C6.99994 7.44772 7.44765 7 7.99994 7C8.55222 7 8.99994 7.44772 8.99994 8C8.99994 8.55228 8.55222 9 7.99994 9C7.44765 9 6.99994 8.55228 6.99994 8ZM10.618 4.39833C10.233 4.46825 9.86392 4.21413 9.7937 3.83074L9.53397 2.41496C9.50816 2.27427 9.39961 2.16301 9.25912 2.13325C8.84818 2.04621 8.42685 2.00195 8 2.00195C7.57289 2.00195 7.1513 2.04627 6.74013 2.13341C6.5996 2.1632 6.49104 2.27452 6.46529 2.41527L6.20629 3.8308C6.1994 3.86844 6.18942 3.90551 6.17647 3.9416C6.04476 4.30859 5.6392 4.49978 5.27062 4.36863L3.91115 3.88463C3.77603 3.83652 3.62511 3.87431 3.52891 3.98033C2.96005 4.60729 2.52892 5.34708 2.2672 6.15302C2.22305 6.28899 2.26562 6.43805 2.37502 6.53053L3.47694 7.46206C3.50626 7.48685 3.53352 7.51399 3.55843 7.5432C3.81177 7.84027 3.77528 8.28558 3.47693 8.53783L2.37502 9.46935C2.26562 9.56183 2.22305 9.71089 2.2672 9.84685C2.52892 10.6528 2.96005 11.3926 3.52891 12.0196C3.62511 12.1256 3.77603 12.1634 3.91115 12.1153L5.27068 11.6312C5.30687 11.6184 5.3441 11.6084 5.38196 11.6015C5.76701 11.5316 6.13608 11.7857 6.2063 12.1691L6.46529 13.5846C6.49104 13.7254 6.5996 13.8367 6.74013 13.8665C7.1513 13.9536 7.57289 13.9979 8 13.9979C8.42685 13.9979 8.84818 13.9537 9.25912 13.8666C9.39961 13.8369 9.50816 13.7256 9.53397 13.5849L9.79368 12.1692C9.8006 12.1314 9.81058 12.0944 9.82353 12.0583C9.95524 11.6913 10.3608 11.5001 10.7294 11.6312L12.0888 12.1153C12.224 12.1634 12.3749 12.1256 12.4711 12.0196C13.04 11.3926 13.4711 10.6528 13.7328 9.84685C13.777 9.71089 13.7344 9.56183 13.625 9.46935L12.5231 8.53782C12.4937 8.51303 12.4665 8.48589 12.4416 8.45667C12.1882 8.1596 12.2247 7.71429 12.5231 7.46205L13.625 6.53053C13.7344 6.43805 13.777 6.28899 13.7328 6.15302C13.4711 5.34708 13.04 4.60729 12.4711 3.98033C12.3749 3.87431 12.224 3.83652 12.0888 3.88463L10.7293 4.36865C10.6931 4.38152 10.6559 4.39146 10.618 4.39833ZM3.99863 4.97726L4.93522 5.3107C5.82017 5.62559 6.79872 5.16815 7.11769 4.2794C7.14903 4.19207 7.17324 4.1021 7.18996 4.01078L7.36738 3.04113C7.5757 3.01512 7.78684 3.00195 8 3.00195C8.213 3.00195 8.42397 3.0151 8.63214 3.04107L8.81011 4.01117C8.98053 4.9408 9.87266 5.55003 10.7967 5.38225C10.8877 5.36572 10.9775 5.34176 11.0647 5.31073L12.0014 4.97726C12.2564 5.31084 12.4684 5.67476 12.6319 6.06064L11.8774 6.6984C11.1566 7.30787 11.0675 8.38649 11.6807 9.10555C11.7408 9.17609 11.8067 9.24166 11.8775 9.3015L12.6319 9.93924C12.4684 10.3251 12.2564 10.689 12.0014 11.0226L11.0646 10.6891C10.1797 10.3742 9.20128 10.8317 8.88231 11.7205C8.85096 11.8078 8.82677 11.8978 8.81004 11.9891L8.63214 12.9588C8.42397 12.9848 8.213 12.9979 8 12.9979C7.78684 12.9979 7.5757 12.9848 7.36738 12.9587L7.18994 11.989C7.01965 11.0592 6.12743 10.4498 5.2033 10.6176C5.11227 10.6342 5.0225 10.6581 4.93528 10.6892L3.99863 11.0226C3.74357 10.689 3.53161 10.3251 3.36814 9.93924L4.12257 9.30148C4.84343 8.69201 4.93254 7.61339 4.31933 6.89433C4.25917 6.82378 4.19332 6.75822 4.12254 6.69838L3.36814 6.06064C3.53161 5.67476 3.74357 5.31084 3.99863 4.97726Z" fill="currentColor"/> </svg>',
   folderBack:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none"> <path d="M2 4.5V6H5.58579C5.71839 6 5.84557 5.94732 5.93934 5.85355L7.29289 4.5L5.93934 3.14645C5.84557 3.05268 5.71839 3 5.58579 3H3.5C2.67157 3 2 3.67157 2 4.5ZM1 4.5C1 3.11929 2.11929 2 3.5 2H5.58579C5.98361 2 6.36514 2.15804 6.64645 2.43934L8.20711 4H12.5C13.8807 4 15 5.11929 15 6.5V7.25716C14.6929 7.00353 14.3578 6.78261 14 6.59971V6.5C14 5.67157 13.3284 5 12.5 5H8.20711L6.64645 6.56066C6.36514 6.84197 5.98361 7 5.58579 7H2V11.5C2 12.3284 2.67157 13 3.5 13H6.20703C6.30564 13.3486 6.43777 13.6832 6.59971 14H3.5C2.11929 14 1 12.8807 1 11.5V4.5ZM11.5 16C9.01472 16 7 13.9853 7 11.5C7 9.01472 9.01472 7 11.5 7C13.9853 7 16 9.01472 16 11.5C16 13.9853 13.9853 16 11.5 16ZM9.14684 11.146L9.14433 11.1486C9.09744 11.196 9.06198 11.2505 9.03794 11.3086C9.01385 11.3667 9.0004 11.4303 9.00001 11.497L9 11.5L9.00001 11.503C9.0004 11.5697 9.01385 11.6333 9.03794 11.6914C9.06234 11.7504 9.09851 11.8056 9.14645 11.8536L11.1464 13.8536C11.3417 14.0488 11.6583 14.0488 11.8536 13.8536C12.0488 13.6583 12.0488 13.3417 11.8536 13.1464L10.7071 12H13.5C13.7761 12 14 11.7761 14 11.5C14 11.2239 13.7761 11 13.5 11H10.7071L11.8536 9.85355C12.0488 9.65829 12.0488 9.34171 11.8536 9.14645C11.6583 8.95118 11.3417 8.95118 11.1464 9.14645L9.14684 11.146Z" fill="currentColor"/> </svg>',
@@ -554,6 +602,7 @@ function seed(){
                {date:'25/05/2026', status:'Complete', reason:'-'} ] },
     notifications:[],
     notify:notifySeed(),       // B5: the Unit Leader's notification to students
+    assess:assessSeed(),       // D1: the FYP Coordinator's assessment set-up
     filters:{q:'', cat:'All CAT', status:'All project status.'},
     view:'list',
     openId:null,
@@ -684,14 +733,83 @@ function sendMail(p, subject, recipients){
 /* ============================================================
    SIDEBAR
    ============================================================ */
-function navItem(label,{icon,sub,chev,page,parent}={}){
-  /* the Notify Student pages sit under Submission */
-  const active = page && (S.view===page || (page==='list' && (S.view==='notify'||S.view==='notifyLog')));
-  return `<button class="ni ${sub?'sub':''} ${active?'active':''} ${parent?'parent':''} ${page?'':'inert'}"
-    ${page?`onclick="go('${page}')"`:''}>
-    ${icon?icon:''}<span class="lbl">${esc(label)}</span>${chev?I.chevD:''}</button>`;
+/* ---------- navigation: one component for every role ----------
+   Main menus show first; a main menu with submenus opens and closes on click.
+   The menu that holds the current page opens by itself whenever the page changes
+   (direct access included), and both it and the page are shown in blue. */
+const NAV_HOME = {             /* which menu entry each page belongs to */
+  list:'list', detail:'list', collation:'list', genlog:'list', notify:'list', notifyLog:'list', ddDetail:'list',
+  fund:'fund', fundDetail:'fund', fundCollation:'fund', fundGenlog:'fund',
+  fundReq:'fundReq', fundReqDetail:'fundReq',
+  assess:'assess', assessCat:'assess', assessWeight:'assess', rubric:'assess', rubricLog:'assess',
+  log:'log', diploma:'diploma'
+};
+const navPage = () => NAV_HOME[S.view] || S.view;
+const M = (label,o={},kids=[]) => ({label, ...o, kids});
+function navMenus(){
+  if(isApprover()) return [
+    M('Home',{icon:I.home}),
+    M('Project',{icon:I.folder,chev:1},[M('Browse All Submission'),M('Fund Approval',{page:'fundReq'}),M('FYP Project')]),
+    M('Student Assessment',{icon:I.doc}),
+    M('Archived Data',{icon:I.folderBack}),
+    M('Useful Link',{icon:I.star})];
+  if(isFund()) return [
+    M('Home',{icon:I.home}),
+    M('Project',{icon:I.folder,chev:1},[M('Browse All Submission'),M('Fund Approval',{page:'fund'}),M('FYP Project')]),
+    M('Student Assessment',{icon:I.doc}),
+    M('Notification',{icon:I.bell,chev:1,page:'log'}),
+    M('Setting',{icon:I.gear,chev:1},[M('Assessment Components',{page:'assess'})]),
+    M('Archived Data',{icon:I.folderBack})];
+  if(isDD()) return [
+    M('Home',{icon:I.home}),
+    M('Project',{icon:I.folder,chev:1},[M('Browse All Submission'),M('Submission',{page:'list'}),M('Project Proposal'),M('FYP Project')]),
+    M('Student',{icon:I.person}),
+    M('Student Assessment',{icon:I.doc}),
+    M('Archived Data',{icon:I.folderBack}),
+    M('Useful Link',{icon:I.star})];
+  if(S.role==='CM') return [
+    M('Home',{icon:I.home}),
+    M('Project',{icon:I.folder,chev:1},[M('Browse All Submission'),M('Submission',{page:'list'}),M('Project Proposal'),M('Project Allocation'),M('FYP Project')]),
+    M('Assessment',{icon:I.doc,chev:1},[M('Presentation Setup')]),
+    M('Setting',{icon:I.gear,chev:1}),
+    M('Archived Data',{icon:I.folderBack})];
+  return [
+    M('Project',{icon:I.folder,chev:1},[M('Browse All Submission'),M('Submission',{page:'list'}),M('Project Proposal'),M('Project Allocation'),M('FYP Project')]),
+    M('Assessment',{icon:I.doc,chev:1}),
+    M('Notification Log',{icon:I.bell,page:'log'}),
+    M('Setting',{icon:I.gear,chev:1},[M('Diploma Management',{page:'diploma'}),M('Group Management'),M('Student Management'),M('Location Management')]),
+    M('Archived Data',{icon:I.folderBack}),
+    M('Useful Link',{icon:I.star})];
+}
+/* open the menu that holds the current page, once per page change */
+function syncNavOpen(menus){
+  const key=S.role+'|'+S.view; if(S.navSynced===key) return;
+  S.navSynced=key; S.navOpen=S.navOpen||{};
+  const here=navPage();
+  menus.forEach(m=>{ if(m.kids.some(k=>k.page===here)) S.navOpen[S.role+'|'+m.label]=true; });
+}
+function toggleNav(label){
+  S.navOpen=S.navOpen||{}; const k=S.role+'|'+label;
+  S.navOpen[k]=!S.navOpen[k]; renderNav();
+}
+function navRow(m,{sub,parentOn,open}={}){
+  const here=navPage(), active=!!m.page && m.page===here, hasKids=m.kids.length>0;
+  const act = m.page ? `onclick="go('${m.page}')"` : hasKids ? `onclick="toggleNav('${m.label}')"` : '';
+  return `<button class="ni ${sub?'sub':''} ${active?'active':''} ${parentOn?'parent':''} ${act?'':'inert'}" ${act}
+    ${hasKids?`aria-expanded="${!!open}"`:''} ${active?'aria-current="page"':''}>
+    ${m.icon||''}<span class="lbl">${esc(m.label)}</span>${m.chev?I.chevR:''}</button>`;
+}
+function navMenu(menus){
+  const here=navPage();
+  return menus.map(m=>{
+    const open=!!(S.navOpen||{})[S.role+'|'+m.label];
+    const parentOn=m.kids.some(k=>k.page===here);
+    return navRow(m,{parentOn,open}) + (m.kids.length
+      ? `<div class="nsub" ${open?'':'hidden'}>${m.kids.map(k=>navRow(k,{sub:1})).join('')}</div>` : '');
+  }).join('');
 }
 function renderNav(){
+  const menus=navMenus(); syncNavOpen(menus);
   $('#nav').innerHTML = `
   <div class="nav-scroll">
     <div class="brandbox">
@@ -712,60 +830,7 @@ function renderNav(){
       </div>
     </div>
     ${(isDD()||isFund())?'':`<div class="lucode"><span>LU Code</span><span>EGL300</span></div>`}
-    <div class="navlist">${isApprover()?`
-      ${navItem('Home',{icon:I.home})}
-      ${navItem('Project',{icon:I.folder,chev:1,parent:1})}
-      ${navItem('Browse All Submission',{sub:1})}
-      ${navItem('Fund Approval',{sub:1,page:'fundReq'})}
-      ${navItem('FYP Project',{sub:1})}
-      ${navItem('Student Assessment',{icon:I.doc})}
-      ${navItem('Archived Data',{icon:I.folderBack})}
-      ${navItem('Useful Link',{icon:I.star})}`:isFund()?`
-      ${navItem('Home',{icon:I.home})}
-      ${navItem('Project',{icon:I.folder,chev:1,parent:1})}
-      ${navItem('Browse All Submission',{sub:1})}
-      ${navItem('Fund Approval',{sub:1,page:'fund'})}
-      ${navItem('FYP Project',{sub:1})}
-      ${navItem('Student Assessment',{icon:I.doc})}
-      ${navItem('Notification',{icon:I.bell,chev:1,page:'log'})}
-      ${navItem('Setting',{icon:I.gear,chev:1})}
-      ${navItem('Archived Data',{icon:I.folderBack})}`:isDD()?`
-      ${navItem('Home',{icon:I.home})}
-      ${navItem('Project',{icon:I.folder,chev:1,parent:1})}
-      ${navItem('Browse All Submission',{sub:1})}
-      ${navItem('Submission',{sub:1,page:'list'})}
-      ${navItem('Project Proposal',{sub:1})}
-      ${navItem('FYP Project',{sub:1})}
-      ${navItem('Student',{icon:I.person})}
-      ${navItem('Student Assessment',{icon:I.doc})}
-      ${navItem('Archived Data',{icon:I.folderBack})}
-      ${navItem('Useful Link',{icon:I.star})}`:S.role==='CM'?`
-      ${navItem('Home',{icon:I.home})}
-      ${navItem('Project',{icon:I.folder,chev:1,parent:1})}
-      ${navItem('Browse All Submission',{sub:1})}
-      ${navItem('Submission',{sub:1,page:'list'})}
-      ${navItem('Project Proposal',{sub:1})}
-      ${navItem('Project Allocation',{sub:1})}
-      ${navItem('FYP Project',{sub:1})}
-      ${navItem('Assessment',{icon:I.doc,chev:1})}
-      ${navItem('Presentation Setup',{sub:1})}
-      ${navItem('Setting',{icon:I.gear,chev:1})}
-      ${navItem('Archived Data',{icon:I.folderBack})}`:`
-      ${navItem('Project',{icon:I.folder,chev:1})}
-      ${navItem('Browse All Submission',{sub:1})}
-      ${navItem('Submission',{sub:1,page:'list'})}
-      ${navItem('Project Proposal',{sub:1})}
-      ${navItem('Project Allocation',{sub:1})}
-      ${navItem('FYP Project',{sub:1})}
-      ${navItem('Assessment',{icon:I.doc,chev:1})}
-      ${navItem('Notification Log',{icon:I.bell,page:'log'})}
-      ${navItem('Setting',{icon:I.gear,chev:1})}
-      ${navItem('Diploma Management',{sub:1,page:'diploma'})}
-      ${navItem('Group Management',{sub:1})}
-      ${navItem('Student Management',{sub:1})}
-      ${navItem('Location Management',{sub:1})}
-      ${navItem('Archived Data',{icon:I.folderBack})}
-      ${navItem('Useful Link',{icon:I.star})}`}
+    <div class="navlist">${navMenu(menus)}
     </div>
   </div>
   <div class="navfoot">
@@ -912,7 +977,6 @@ function renderTop(){
           <span class="st ${closed?'closed':'open'}">${closed?'CLOSED':'OPEN'}</span>
           <span class="dash">-</span><span class="win">Current window 2–20 Sep 2026</span>
         </div>
-        ${cm?'':notifyNote()}
       </div></div>
       <div class="tb-actions">
         ${cm?`<button class="btn btn-outline" onclick="outOfScope('Project Target')">Project Target</button>`:''}
@@ -944,6 +1008,17 @@ function renderTop(){
       <div class="tb-actions">
         <button class="linkbtn" onclick="go('notifyLog')">View Generate Log</button>
       </div>`;
+  } else if(S.view==='assess'){
+    t.innerHTML = A().tab===0 ? `
+      <div class="tb-left"><div class="tb-title">Assessment Components</div></div>
+      <div class="tb-actions"><button class="btn btn-outline" onclick="go('rubric')">Rubric Setting</button></div>`
+    : `<div class="tb-left"><div class="tb-title">Assessment Component</div></div><div class="tb-actions"></div>`;
+  } else if(S.view==='assessCat'){
+    t.innerHTML=`<div class="tb-left"><div class="tb-title">${A().draft?.id?'Edit':'Add'} Category</div></div><div class="tb-actions"></div>`;
+  } else if(S.view==='assessWeight'){
+    t.innerHTML=`<div class="tb-left"><div class="tb-title">Assessment Component</div></div><div class="tb-actions"></div>`;
+  } else if(S.view==='rubric' || S.view==='rubricLog'){
+    t.innerHTML=`<div class="tb-left"><div class="tb-title">Rubric Assessment</div></div><div class="tb-actions"></div>`;
   } else if(S.view==='notifyLog'){
     t.innerHTML=`
       <div class="tb-left">
@@ -2493,11 +2568,6 @@ function notifyBlockedWhy(){
 }
 
 /* ---------- Submission page: the lock and its state ---------- */
-function notifyNote(){
-  if(notifyUnlocked()) return '';
-  return `<div class="tb-note"><span class="nstate lock">${I.lock}
-    Notify Student is locked: awaiting the Director's final fund approval</span></div>`;
-}
 function openNotify(){
   if(!notifyUnlocked()){
     banner('Notify Student is locked','Available once the Director has given final approval.','info');
@@ -3137,6 +3207,340 @@ function correctFundRequest(){
 }
 
 /* ============================================================
+   D1 — FYP COORDINATOR: ASSESSMENT MANAGEMENT
+   Setting → Assessment Components. Categories and their criteria, the weightage
+   per term for Individual and Group projects, the First Assessment switch, and
+   the rubric upload with its log. Every edit works on a draft and only lands
+   in state when the user saves.
+   ============================================================ */
+function assessSeed(){
+  const c=(id,name,criteria)=>({id,name,criteria});
+  return {
+    tab:0,                    /* 0 Assessment Component, 1 Assessment Weightage */
+    cats:[
+      c(1,'Attribute',['Initiative','Professionalism and work ethics']),
+      c(2,'Technical',['Problem analysis','Technical competency','Quality of solution']),
+      c(3,'Presentation',['Content and organisation','Delivery','Response to questions']),
+      c(4,'Documentation',['Report structure','Clarity of writing']),
+      c(5,'Teamwork',['Contribution to the team','Communication'])
+    ],
+    nextId:6,
+    firstEnabled:true,        /* off: the semester runs on the Second Assessment alone */
+    /* per term, per category id: [Individual, Group]; null shows as "-" */
+    weight:{
+      first: {1:[10,10],2:[10,10],3:[10,10],4:[0,10],5:[0,0]},
+      second:{1:[10,10],2:[30,20],3:[15,10],4:[15,15],5:[null,15]}
+    },
+    draft:null,               /* category being added or edited */
+    wdraft:null,              /* weightage being edited */
+    rubric:{ current:'Uploaded file 1.pdf', chosen:'', failNext:false, log:[
+      {date:'24/05/2026', status:'In Progress', message:'-', remarks:'Rubric file is being validated. Check status again shortly.'},
+      {date:'25/05/2026', status:'Completed',   message:'-', remarks:'5 components and 21 criteria added.'},
+      {date:'26/05/2026', status:'Failed',      message:'file is empty', remarks:'Add rubric data to the template and upload again.'},
+      {date:'27/05/2026', status:'Completed',   message:'-', remarks:'3 criteria updated, 1 criterion removed.'}
+    ] }
+  };
+}
+const A = () => S.assess;
+const isAssessView = v => ['assess','assessCat','assessWeight','rubric','rubricLog'].includes(v);
+const pct = v => v===null||v===undefined||v==='' ? '-' : `${v}%`;
+function setAssessTab(i){ A().tab=i; render(); }
+
+/* ---------- Assessment Component / Assessment Weightage tabs ---------- */
+function assessTabs(){
+  return `<div class="tabs" role="tablist">
+    ${['Assessment Component','Assessment Weightage'].map((t,i)=>`
+      <button class="tab ${A().tab===i?'on':''}" role="tab" aria-selected="${A().tab===i}"
+        onclick="setAssessTab(${i})"><span class="tl">${t}</span><span class="ul"></span></button>`).join('')}
+  </div>`;
+}
+function renderAssess(){
+  $('#content').innerHTML = assessTabs() + (A().tab===0 ? categoryCard() : weightCard());
+}
+
+/* ---------- 1. categories and criteria ---------- */
+function categoryCard(){
+  return `<div class="card">
+    <div class="as-bar"><button class="btn btn-primary" onclick="openCategory(null)">${I.add}Add Category</button></div>
+    <table>
+      <colgroup><col><col style="width:160px"></colgroup>
+      <thead><tr><th>Category Name</th><th>Action</th></tr></thead>
+      <tbody>${A().cats.map(c=>`<tr><td>${esc(c.name)}</td>
+        <td><div class="acts"><button class="a-edit" onclick="openCategory(${c.id})">View/Update</button>
+          <button class="a-del" onclick="openDeleteCategory(${c.id})">Delete</button></div></td></tr>`).join('')}</tbody>
+    </table>
+  </div>`;
+}
+function openCategory(id){
+  const c=A().cats.find(x=>x.id===id);
+  A().draft = c ? {id, name:c.name, criteria:c.criteria.slice()} : {id:null, name:'', criteria:['']};
+  go('assessCat');
+}
+function renderCategory(){
+  const d=A().draft;
+  $('#content').innerHTML=`
+  <div class="crumb"><button onclick="go('assess')">Assessment Component</button>
+    <span class="sep">/</span><span class="cur">${d.id?'Edit':'Add'} Category</span></div>
+  <div class="card as-form">
+    <label class="field"><span class="flab">Category Name<span class="req">*</span></span>
+      <input class="inp" id="catName" value="${esc(d.name)}" placeholder="Input Text..."></label>
+    <div class="gridtable as-crit">
+      <table>
+        <colgroup><col><col style="width:110px"></colgroup>
+        <thead><tr><th style="text-align:left">Criteria</th><th>Action</th></tr></thead>
+        <tbody>${d.criteria.map((t,i)=>`<tr>
+          <td><input class="cellinp" data-i="${i}" value="${esc(t)}" placeholder="Input Text..." aria-label="Criteria ${i+1}"></td>
+          <td><button class="rowdel" onclick="delCriteria(${i})">Delete</button></td></tr>`).join('')}</tbody>
+      </table>
+      <button class="as-addrow" onclick="addCriteria()">${I.add}Add New Row</button>
+    </div>
+    <div class="coll-foot">
+      <button class="btn btn-outline" onclick="go('assess')">Cancel</button>
+      <button class="btn btn-primary" id="catSave" onclick="saveCategory()">${d.id?'Update':'Save'}</button>
+    </div>
+  </div>`;
+  const name=$('#catName'), sync=()=>{ $('#catSave').disabled=!d.name.trim(); };
+  name.addEventListener('input',()=>{ d.name=name.value; sync(); });
+  document.querySelectorAll('.as-crit .cellinp').forEach(el=>
+    el.addEventListener('input',()=>{ d.criteria[+el.dataset.i]=el.value; }));
+  sync();
+}
+function addCriteria(){ A().draft.criteria.push(''); renderCategory();
+  const all=document.querySelectorAll('.as-crit .cellinp'); all[all.length-1]?.focus(); }
+function delCriteria(i){ A().draft.criteria.splice(i,1); renderCategory(); }
+function saveCategory(){
+  const a=A(), d=a.draft; if(!d || !d.name.trim()) return;
+  const criteria=d.criteria.map(t=>t.trim()).filter(Boolean);   /* empty rows are not criteria */
+  if(d.id){
+    const c=a.cats.find(x=>x.id===d.id); c.name=d.name.trim(); c.criteria=criteria;
+  } else {
+    const id=a.nextId++;
+    a.cats.push({id, name:d.name.trim(), criteria});
+    /* a new category takes a row in both terms, with no weight yet */
+    a.weight.first[id]=[null,null]; a.weight.second[id]=[null,null];
+  }
+  a.draft=null; a.tab=0; go('assess');
+  banner(d.id?'Category updated':'Category added');
+}
+function openDeleteCategory(id){
+  const c=A().cats.find(x=>x.id===id); if(!c) return;
+  layer(`<div class="scrim" onclick="if(event.target===this)closeLayer()">
+    <div class="dialog" style="width:467px;max-width:100%" role="dialog" aria-modal="true" aria-label="Delete Category">
+      <div class="dlg-head"><h2>Delete Category</h2>
+        <button class="x" aria-label="Close" onclick="closeLayer()">${I.dismissBig}</button></div>
+      <div class="dlg-body"><p style="margin:0">Are you sure you want to delete ${esc(c.name)}?</p></div>
+      <div class="dlg-foot">
+        <button class="btn btn-outline" onclick="closeLayer()">Cancel</button>
+        <button class="btn btn-primary" onclick="deleteCategory(${id})">Delete</button>
+      </div>
+    </div></div>`);
+}
+function deleteCategory(id){
+  const a=A(); closeLayer();
+  a.cats=a.cats.filter(c=>c.id!==id);
+  delete a.weight.first[id]; delete a.weight.second[id];
+  render(); banner('Category deleted');
+}
+
+/* ---------- 2. weightage, and 4. the First Assessment switch ---------- */
+const TERMS=[['first','1st Assessment'],['second','2nd Assessment']];
+function switchHtml(on, editable){
+  return `<label class="as-switch ${editable?'':'ro'}">
+    <input type="checkbox" id="${editable?'firstToggle':'firstToggleRo'}" ${on?'checked':''} ${editable?'':'disabled'}
+      aria-label="1st Assessment enabled"><span class="knob" aria-hidden="true"></span><span>Enable</span></label>`;
+}
+function weightCard(){
+  const a=A();
+  return `<div class="card">
+    <div class="as-bar"><button class="as-linkbtn" onclick="openWeightEdit()">${I.pencil}View/Update</button></div>
+    <div class="as-wt">
+      <table>
+        <colgroup><col style="width:150px"><col><col style="width:22%"><col style="width:22%"></colgroup>
+        <thead><tr><th>Term</th><th>Category</th><th>Individual Project</th><th>Group Project</th></tr></thead>
+        ${TERMS.map(([k,label])=>{
+          const off = k==='first' && !a.firstEnabled;
+          return `<tbody class="${off?'as-off':''}">${a.cats.map((c,i)=>`<tr>
+            ${i===0?`<td rowspan="${a.cats.length}" class="as-term"><b>${label}</b>
+              ${k==='first'?switchHtml(a.firstEnabled,false):''}</td>`:''}
+            <td>${esc(c.name)}</td><td>${pct(a.weight[k][c.id]?.[0])}</td><td>${pct(a.weight[k][c.id]?.[1])}</td></tr>`).join('')}</tbody>`;
+        }).join('')}
+      </table>
+    </div>
+  </div>`;
+}
+function openWeightEdit(){
+  const a=A();
+  a.wdraft={ firstEnabled:a.firstEnabled,
+             weight:JSON.parse(JSON.stringify(a.weight)), totals:null };
+  a.wdraft.totals=weightTotals(a.wdraft);
+  go('assessWeight');
+}
+/* the overall marks are only the sums of what is typed; a switched-off term does not count */
+function weightTotals(w){
+  const t=[0,0];
+  TERMS.forEach(([k])=>{ if(k==='first' && !w.firstEnabled) return;
+    A().cats.forEach(c=>{ const v=w.weight[k][c.id]||[]; t[0]+=Number(v[0])||0; t[1]+=Number(v[1])||0; }); });
+  return {ind:t[0], grp:t[1]};
+}
+function renderWeightEdit(){
+  const a=A(), w=a.wdraft;
+  $('#content').innerHTML=`
+  <div class="crumb"><button onclick="go('assess')">Assessment Component</button>
+    <span class="sep">/</span><span class="cur">Edit Assesment Weightage</span></div>
+  <div class="card as-form">
+    <div class="as-totals">Group Project Overall Marks: <b>${w.totals.grp}%</b>
+      <span>Individual Project Overall Marks: <b>${w.totals.ind}%</b></span></div>
+    <div class="as-wt as-wt-edit">
+      <table>
+        <colgroup><col style="width:150px"><col><col style="width:26%"><col style="width:26%"></colgroup>
+        <thead><tr><th>Term</th><th>Category</th><th>Individual Project</th><th>Group Project</th></tr></thead>
+        ${TERMS.map(([k,label])=>{
+          const off = k==='first' && !w.firstEnabled;
+          return `<tbody class="${off?'as-off':''}">${a.cats.map((c,i)=>{ const v=w.weight[k][c.id]||[null,null];
+            return `<tr>
+            ${i===0?`<td rowspan="${a.cats.length}" class="as-term"><b>${label}</b>
+              ${k==='first'?switchHtml(w.firstEnabled,true):''}</td>`:''}
+            <td>${esc(c.name)}</td>
+            ${[0,1].map(j=>`<td><input class="cellinp as-num" type="number" min="0" inputmode="numeric"
+              data-k="${k}" data-c="${c.id}" data-j="${j}" value="${v[j]??''}" placeholder="Input number"
+              ${off?'disabled':''} aria-label="${label} ${esc(c.name)} ${j?'Group':'Individual'} Project"></td>`).join('')}
+            </tr>`; }).join('')}</tbody>`;
+        }).join('')}
+      </table>
+    </div>
+    <div class="coll-foot">
+      <button class="btn btn-outline" onclick="go('assess')">Cancel</button>
+      <button class="btn btn-outline" onclick="computeWeight()">Compute</button>
+      <button class="btn btn-primary" onclick="saveWeight()">Save</button>
+    </div>
+  </div>`;
+  document.querySelectorAll('.as-num').forEach(el=>el.addEventListener('input',()=>{
+    const row=w.weight[el.dataset.k][el.dataset.c] || (w.weight[el.dataset.k][el.dataset.c]=[null,null]);
+    row[+el.dataset.j] = el.value==='' ? null : Number(el.value);
+  }));
+  const t=$('#firstToggle');
+  t.addEventListener('change',()=>{
+    if(t.checked){ w.firstEnabled=true; renderWeightEdit(); return; }
+    t.checked=true;                 /* stays on until the user confirms */
+    openDisableFirst();
+  });
+}
+function openDisableFirst(){
+  layer(`<div class="scrim" onclick="if(event.target===this)closeLayer()">
+    <div class="dialog" style="width:467px;max-width:100%" role="dialog" aria-modal="true" aria-label="Disable First Assessment">
+      <div class="dlg-head"><h2>Disable First Assessment?</h2>
+        <button class="x" aria-label="Close" onclick="closeLayer()">${I.dismissBig}</button></div>
+      <div class="dlg-body"><p style="margin:0">The semester will run on the Second Assessment only</p></div>
+      <div class="dlg-foot">
+        <button class="btn btn-outline" onclick="closeLayer()">Cancel</button>
+        <button class="btn btn-primary" onclick="confirmDisableFirst()">Confirm</button>
+      </div>
+    </div></div>`);
+}
+function confirmDisableFirst(){ closeLayer(); A().wdraft.firstEnabled=false; renderWeightEdit(); }
+function computeWeight(){ const w=A().wdraft; w.totals=weightTotals(w); renderWeightEdit(); }
+function saveWeight(){
+  const a=A(), w=a.wdraft; if(!w) return;
+  /* the switched-off term keeps its values: switching off is availability, not deletion */
+  a.weight=w.weight; a.firstEnabled=w.firstEnabled; a.wdraft=null; a.tab=1;
+  go('assess'); banner('Assessment weightage saved');
+}
+
+/* ---------- 3. rubric upload ---------- */
+function renderRubric(){
+  const r=A().rubric;
+  $('#content').innerHTML=`
+  <div class="crumb"><button onclick="go('assess')">Rubric assessment</button>
+    <span class="sep">/</span><span class="cur">Upload Rubric</span></div>
+  <div class="card">
+    <h2 class="cardtitle">Current Rubric Assessment</h2>
+    <div class="as-cur"><button class="as-file" onclick="outOfScope('Opening the rubric file')">${esc(r.current)}</button>
+      <button class="as-file" onclick="go('rubricLog')">View Upload Log</button></div>
+  </div>
+  <div class="card">
+    <div class="loghead"><h2>Upload New Rubric Assessment</h2>
+      <button class="btn btn-outline" onclick="$('#rubricFile').click()">${I.upload}Choose a file</button>
+      <input type="file" id="rubricFile" hidden></div>
+    ${r.chosen?`<div class="as-chosen">
+      <button class="as-rm" aria-label="Remove ${esc(r.chosen)}" onclick="clearRubric()">${I.xcircle}</button>
+      <span class="as-file sm">${esc(r.chosen)}</span><span class="as-ok">${I.check}</span></div>`:''}
+    <div class="coll-foot">
+      <button class="btn btn-outline" onclick="cancelRubric()">Cancel</button>
+      <button class="btn btn-primary" ${r.chosen?'':'disabled'} onclick="openRubricRemarks()">Save</button>
+    </div>
+  </div>`;
+  $('#rubricFile').addEventListener('change',e=>{
+    const f=e.target.files[0]; if(!f) return;
+    r.chosen=f.name; renderRubric();
+  });
+}
+function clearRubric(){ A().rubric.chosen=''; renderRubric(); }
+function cancelRubric(){ A().rubric.chosen=''; go('assess'); }
+/* remarks follow the same dialog as the other remarks in this prototype */
+function openRubricRemarks(){
+  if(!A().rubric.chosen) return;
+  layer(`<div class="scrim" onclick="if(event.target===this)closeLayer()">
+    <div class="dialog lg" role="dialog" aria-modal="true" aria-label="Upload Rubrics Remarks">
+      <div class="dlg-head"><h2>Upload Rubrics Remarks</h2>
+        <button class="x" aria-label="Close" onclick="closeLayer()">${I.dismissBig}</button></div>
+      <div class="dlg-body"><textarea class="ta" id="rubricRemarks" rows="3" placeholder="Input text"></textarea></div>
+      <div class="dlg-foot">
+        <button class="btn btn-outline" onclick="closeLayer()">Cancel</button>
+        <button class="btn btn-primary" id="rubricSubmit" disabled onclick="submitRubric()">Submit</button>
+      </div>
+    </div></div>`);
+  const ta=$('#rubricRemarks'), b=$('#rubricSubmit'); ta.focus();
+  ta.addEventListener('input',()=>{ b.disabled=!ta.value.trim(); });
+}
+function submitRubric(){
+  const r=A().rubric, remarks=$('#rubricRemarks').value.trim(); if(!remarks || !r.chosen) return;
+  r.log.push({date:today(), status:'In Progress', message:'-', remarks, file:r.chosen,
+              readyAt:Date.now()+3000, fails:r.failNext});
+  r.chosen='';
+  renderRubric();
+  layer(`<div class="scrim" onclick="if(event.target===this)closeLayer()">
+    <div class="dialog" style="width:467px;max-width:100%" role="dialog" aria-modal="true" aria-label="Upload in Progress">
+      <div class="dlg-head"><h2>Upload in Progress</h2>
+        <button class="x" aria-label="Close" onclick="closeLayer()">${I.dismissBig}</button></div>
+      <div class="dlg-body"><p style="margin:0 0 8px">The file is being processed in the background.  This may take a couple of minutes.</p>
+        <p style="margin:0">Please wait for the process to complete before the data becomes available on the platform.</p></div>
+      <div class="dlg-foot"><button class="btn btn-primary" style="min-width:100px" onclick="closeLayer()">OK</button></div>
+    </div></div>`);
+}
+function renderRubricLog(){
+  $('#content').innerHTML=`
+  <div class="crumb"><button onclick="go('assess')">Rubric assessment</button><span class="sep">/</span>
+    <button onclick="go('rubric')">Upload Rubric</button><span class="sep">/</span><span class="cur">Upload Log</span></div>
+  <div class="card">
+    <div class="loghead"><h2>Rubric Upload Log</h2>
+      <button class="btn btn-outline" onclick="refreshRubricLog()">Refresh</button></div>
+    <table>
+      <colgroup><col style="width:20%"><col style="width:20%"><col style="width:20%"><col></colgroup>
+      <thead><tr><th>Upload Date</th><th>Status</th><th>Message</th><th>Remarks</th></tr></thead>
+      <tbody>${A().rubric.log.map(l=>`<tr><td>${esc(l.date)}</td><td>${esc(l.status)}</td>
+        <td>${esc(l.message)}</td><td>${esc(l.remarks)}</td></tr>`).join('')}</tbody>
+    </table>
+  </div>`;
+}
+/* Refresh picks up uploads that have finished processing; a failure never reads as Completed */
+function refreshRubricLog(){
+  const r=A().rubric; let done=0;
+  r.log.forEach(l=>{
+    /* seeded rows carry no readyAt: they are records, not uploads running in this session */
+    if(l.status!=='In Progress' || l.readyAt===undefined || Date.now()<l.readyAt) return;
+    done++;
+    if(l.fails){ l.status='Failed'; l.message='file is empty'; }
+    else { l.status='Completed'; r.current=l.file; }
+  });
+  renderRubricLog();
+  banner(done?'Rubric upload log updated':'Rubric upload log refreshed','','info');
+}
+function toggleRubricFail(){
+  const r=A().rubric; r.failNext=!r.failNext; renderFooter();
+  banner(`The next rubric upload will ${r.failNext?'fail':'succeed'}`,'','info');
+}
+
+/* ============================================================
    ROUTING
    ============================================================ */
 function switchRole(role){
@@ -3172,6 +3576,11 @@ function render(){
   else if(S.view==='log') renderLog();
   else if(S.view==='notify') renderNotify();
   else if(S.view==='notifyLog') renderNotifyLog();
+  else if(S.view==='assess') renderAssess();
+  else if(S.view==='assessCat') renderCategory();
+  else if(S.view==='assessWeight') renderWeightEdit();
+  else if(S.view==='rubric') renderRubric();
+  else if(S.view==='rubricLog') renderRubricLog();
   else if(S.view==='collation') renderCollation();
   else if(S.view==='genlog') renderGenLog();
   else renderDetail();
@@ -3184,7 +3593,10 @@ function renderFooter(){
     <button class="pb-btn" onclick="toggleNotifyFail('failGen')" title="Make the next PDF generation fail or succeed">
       PDF generation: <b class="${S.notify.failGen?'closed':''}">${S.notify.failGen?'FAILS':'SUCCEEDS'}</b></button>
     <button class="pb-btn" onclick="toggleNotifyFail('failSend')" title="Make the next send fail or succeed">
-      Delivery: <b class="${S.notify.failSend?'closed':''}">${S.notify.failSend?'FAILS':'SUCCEEDS'}</b></button>` : '';
+      Delivery: <b class="${S.notify.failSend?'closed':''}">${S.notify.failSend?'FAILS':'SUCCEEDS'}</b></button>`
+    : (S.role==='FYPC' && (S.view==='rubric'||S.view==='rubricLog')) ? `
+    <button class="pb-btn" onclick="toggleRubricFail()" title="Make the next rubric upload fail or succeed">
+      Rubric upload: <b class="${A().rubric.failNext?'closed':''}">${A().rubric.failNext?'FAILS':'SUCCEEDS'}</b></button>` : '';
   const b=$('#winToggle'); if(!b) return;
   b.innerHTML = `Submission window: <b class="${S.windowClosed?'closed':''}">${S.windowClosed?'CLOSED':'OPEN'}</b>`;
   b.title = S.fund.lock ? 'Closed by the final fund approval'
@@ -3236,6 +3648,7 @@ document.addEventListener('keydown',e=>{
 function start(saved){
   if(saved && saved.proposals && saved.cm && saved.role) S = saved;
   if(!S.notify) S.notify = notifySeed();
+  if(!S.assess) S.assess = assessSeed();
   S.notify.sending = false;
   render();
 }
