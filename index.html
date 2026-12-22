@@ -448,7 +448,11 @@ button.chip:hover{background:#f2f6fc}
 .gr-period b{font-weight:600}
 .gr-row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .gr-row3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.gr-date[disabled],.gr-form .sel[disabled]{background:#f2f2f5;color:var(--grey2);cursor:not-allowed}
+.gr-dwrap{position:relative}
+.gr-dwrap svg{position:absolute;right:14px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--grey)}
+.gr-date{padding-right:44px}
+.gr-date::-webkit-calendar-picker-indicator{opacity:0;position:absolute;right:8px;width:28px;height:28px;cursor:pointer}
+.gr-date[disabled],.gr-form .inp[disabled],.gr-form .sel[disabled]{background:#f2f2f5;color:var(--grey2);cursor:not-allowed}
 .tab[disabled]{cursor:not-allowed;opacity:.45}
 .gr-tswrap{border:1px solid var(--neutral);border-radius:var(--r);overflow:auto;max-height:calc(100vh - 330px)}
 .gr-ts{min-width:1100px}
@@ -3579,7 +3583,6 @@ function toggleRubricFail(){
    ============================================================ */
 const ASSESSORS = ['Tan Wei Ling','Lim Jia Hui','Lee Kai Wen','Ng Jun Hao','Ong Hui Min','Goh En Xi',
   'Chua Zi Yang','Lim Wei Jie','Rachel Ong','Daniel Wong'];
-const LOCATIONS = ['Lab 122782','Lab 122783','Lab T1234','Seminar Room 2'];
 const GR_PERIOD = {first:'17 Sep 2026', second:'1 Dec 2026'};
 const GR_DIP = 'DEEE';
 const GR_PATHS = ['B1','B2','B3'];
@@ -3617,7 +3620,7 @@ function grSeed(){
     const t={}; let m=9*60;
     students[path].forEach(s=>{ t[s.adm]={s:hm(m), e:hm(m+20), as:'', ae:''}; m+=20; });
     return { p:{date:'2026-12-01', loc:'Lab 122782', a:['Lee Kai Wen','Ong Hui Min','Daniel Wong'],
-                altDate:'2026-12-03', altA:['Tan Wei Ling','Goh En Xi','Rachel Ong']}, t };
+                altDate:'2026-12-03', altLoc:'Lab 122783', altA:['Tan Wei Ling','Goh En Xi','Rachel Ong']}, t };
   };
   const paths={};
   ['B1','B2','B3'].forEach(k=>{ const s2=second(k);
@@ -3714,19 +3717,24 @@ function renderPresent(){
 function openPresentSetup(){
   const g=G(), p=GP();
   g.ptab = firstOn() ? 0 : 1;
-  const blank={date:'', loc:'', a:['','',''], altDate:'', altA:['','','']};
+  const blank={date:'', loc:'', a:['','',''], altDate:'', altLoc:'', altA:['','','']};
   g.pdraft = JSON.parse(JSON.stringify(p.p1 || blank));
   go('presentSetup');
 }
 function setPtab(i){ if(i===0 && !firstOn()) return; G().ptab=i; renderPresentSetup(); renderFooter(); }
-const pdraftComplete = d => !!(d.date && d.loc && d.altDate && d.a.every(Boolean) && d.altA.every(Boolean));
+const pdraftComplete = d => !!(d.date && d.loc.trim() && d.altDate && (d.altLoc||'').trim() && d.a.every(Boolean) && d.altA.every(Boolean));
 function grSelect(id,val,opts,ro){
   return `<div class="selectwrap"><select class="sel" id="${id}" ${ro?'disabled':''}>
     <option value="">Select</option>${opts.map(o=>`<option ${o===val?'selected':''}>${esc(o)}</option>`).join('')}
     </select>${I.chev}</div>`;
 }
 function grDate(id,val,ro){
-  return `<input class="inp gr-date" type="date" id="${id}" value="${esc(val||'')}" ${ro?'disabled':''} aria-label="Presentation Date">`;
+  return `<div class="gr-dwrap"><input class="inp gr-date" type="${val?'date':'text'}" id="${id}" value="${esc(val||'')}"
+    placeholder="Select date" ${ro?'disabled':''} aria-label="Presentation Date"
+    onfocus="this.type='date';try{this.showPicker()}catch(e){}" onblur="if(!this.value)this.type='text'">${I.cal}</div>`;
+}
+function grLoc(id,val,ro){
+  return `<input class="inp" id="${id}" type="text" placeholder="Input location" value="${esc(val||'')}" ${ro?'disabled':''}>`;
 }
 function renderPresentSetup(){
   const g=G(), first=g.ptab===0;
@@ -3746,29 +3754,31 @@ function renderPresentSetup(){
     <div class="gr-box">
       <h3 class="gr-sec">Presentation</h3>
       ${first?`<div class="gr-period"><b>1st Assessment</b> ${GR_PERIOD.first}<span class="vsep"></span><b>2nd Assessment</b> ${GR_PERIOD.second}</div>`:''}
-      ${first?`<div class="gr-row2">
+      <div class="gr-row2">
         <label class="field"><span class="flab">Presentation Date<span class="req">*</span></span>${grDate('pDate',d.date,ro)}</label>
-        <label class="field"><span class="flab">Location<span class="req">*</span></span>${grSelect('pLoc',d.loc,LOCATIONS,ro)}</label></div>`
-      :`<label class="field"><span class="flab">Presentation Date<span class="req">*</span></span>${grDate('pDate',d.date,ro)}</label>`}
+        <label class="field"><span class="flab">Location<span class="req">*</span></span>${grLoc('pLoc',d.loc,ro)}</label></div>
       ${row3('pA',d.a)}
       <h3 class="gr-sec">Alternative Presentation</h3>
-      <label class="field"><span class="flab">Presentation Date<span class="req">*</span></span>${grDate('pAlt',d.altDate,ro)}</label>
+      <div class="gr-row2">
+        <label class="field"><span class="flab">Presentation Date<span class="req">*</span></span>${grDate('pAlt',d.altDate,ro)}</label>
+        <label class="field"><span class="flab">Location<span class="req">*</span></span>${grLoc('pAltLoc',d.altLoc,ro)}</label></div>
       ${row3('pB',d.altA)}
     </div>
-    ${first?`<div class="coll-foot">
+    <div class="coll-foot">
       <button class="btn btn-outline" onclick="leavePresentSetup()">Cancel</button>
-      <button class="btn btn-primary" id="pSave" onclick="savePresentSetup()">Save</button></div>`:''}
+      <button class="btn btn-primary" id="pSave" onclick="savePresentSetup()">Save</button></div>
   </div>`;
+  syncPresentSave();
   if(!first) return;
   const bind=(id,fn)=>{ const el=$('#'+id); el.addEventListener('input',()=>{ fn(el.value); syncPresentSave(); }); el.addEventListener('change',()=>{ fn(el.value); syncPresentSave(); }); };
-  bind('pDate',v=>d.date=v); bind('pLoc',v=>d.loc=v); bind('pAlt',v=>d.altDate=v);
+  bind('pDate',v=>d.date=v); bind('pLoc',v=>d.loc=v); bind('pAlt',v=>d.altDate=v); bind('pAltLoc',v=>d.altLoc=v);
   [0,1,2].forEach(i=>{ bind('pA'+i,v=>d.a[i]=v); bind('pB'+i,v=>d.altA[i]=v); });
   syncPresentSave();
 }
 function syncPresentSave(){ const b=$('#pSave'); if(b) b.disabled=!pdraftComplete(G().pdraft); }
 function presentDirty(){
-  const g=G(); if(g.ptab!==0 || !g.pdraft) return false;
-  const saved=GP().p1 || {date:'', loc:'', a:['','',''], altDate:'', altA:['','','']};
+  const g=G(); if(!g.pdraft) return false;
+  const saved=GP().p1 || {date:'', loc:'', a:['','',''], altDate:'', altLoc:'', altA:['','','']};
   return JSON.stringify(saved)!==JSON.stringify(g.pdraft);
 }
 function leavePresentSetup(){
@@ -3778,6 +3788,7 @@ function leavePresentSetup(){
 }
 function savePresentSetup(){
   const g=G(), d=g.pdraft; if(!d || !pdraftComplete(d)) return;
+  d.loc=d.loc.trim(); d.altLoc=d.altLoc.trim();
   GP().p1 = JSON.parse(JSON.stringify(d));   /* main and alternative kept apart, each with its own three */
   g.pdraft=null; go('present');
   banner('Presentation set up saved',`Path ${g.path} · 1st Assessment`);
