@@ -725,40 +725,38 @@ const NAV_HOME = {             /* which menu entry each page belongs to */
 };
 const navPage = () => NAV_HOME[S.view] || S.view;
 const M = (label,o={},kids=[]) => ({label, ...o, kids});
+/* menu contents per role, as in the Figma navigation reference (Nav, 172:52305) */
 function navMenus(){
+  const project = kids => M('Project',{icon:I.folder,chev:1},kids);
   if(isApprover()) return [
     M('Home',{icon:I.home}),
-    M('Project',{icon:I.folder,chev:1},[M('Browse All Submission'),M('Fund Approval',{page:'fundReq'}),M('FYP Project')]),
+    project([M('Browse All Submission'),M('Fund Approval',{page:'fundReq'}),M('FYP Project')]),
     M('Student Assessment',{icon:I.doc}),
     M('Archived Data',{icon:I.folderBack}),
     M('Useful Link',{icon:I.star})];
   if(isFund()) return [
     M('Home',{icon:I.home}),
-    M('Project',{icon:I.folder,chev:1},[M('Browse All Submission'),M('Fund Approval',{page:'fund'}),M('FYP Project')]),
+    project([M('Browse All Submission'),M('Fund Approval',{page:'fund'}),M('FYP Project')]),
     M('Student Assessment',{icon:I.doc}),
-    M('Notification',{icon:I.bell,chev:1,page:'log'}),
-    M('Setting',{icon:I.gear,chev:1},[M('Assessment Components',{page:'assess'})]),
+    M('Notification',{icon:I.bell,chev:1},[M('Notification Template'),M('Notification Log',{page:'log'})]),
+    M('Setting',{icon:I.gear,chev:1},[M('Project Setting'),M('Assessment Components',{page:'assess'}),
+      M('Diploma Management',{page:'diploma'}),M('Group Management'),M('Useful Link')]),
     M('Archived Data',{icon:I.folderBack})];
   if(isDD()) return [
     M('Home',{icon:I.home}),
-    M('Project',{icon:I.folder,chev:1},[M('Browse All Submission'),M('Submission',{page:'list'}),M('Project Proposal'),M('FYP Project')]),
+    project([M('Browse All Submission'),M('Submission',{page:'list'}),M('Project Proposal'),M('FYP Project')]),
     M('Student',{icon:I.person}),
     M('Student Assessment',{icon:I.doc}),
     M('Archived Data',{icon:I.folderBack}),
     M('Useful Link',{icon:I.star})];
   if(S.role==='CM') return [
     M('Home',{icon:I.home}),
-    M('Project',{icon:I.folder,chev:1},[M('Browse All Submission'),M('Submission',{page:'list'}),M('Project Proposal'),M('Project Allocation'),M('FYP Project')]),
-    M('Assessment',{icon:I.doc,chev:1},[M('Presentation Setup')]),
-    M('Setting',{icon:I.gear,chev:1}),
-    M('Archived Data',{icon:I.folderBack})];
+    project([M('Browse All Submission'),M('Submission',{page:'list'}),M('Project Proposal'),M('Project Allocation'),M('FYP Project')]),
+    M('Assessment',{icon:I.doc,chev:1},[M('Presentation Setup'),M('Student Assessment'),M('Student Score')])];
   return [
-    M('Project',{icon:I.folder,chev:1},[M('Browse All Submission'),M('Submission',{page:'list'}),M('Project Proposal'),M('Project Allocation'),M('FYP Project')]),
-    M('Assessment',{icon:I.doc,chev:1}),
-    M('Notification Log',{icon:I.bell,page:'log'}),
-    M('Setting',{icon:I.gear,chev:1},[M('Diploma Management',{page:'diploma'}),M('Group Management'),M('Student Management'),M('Location Management')]),
-    M('Archived Data',{icon:I.folderBack}),
-    M('Useful Link',{icon:I.star})];
+    project([M('Browse All Submission'),M('Submission',{page:'list'}),M('Project Proposal'),M('Project Allocation'),M('FYP Project')]),
+    M('Assessment',{icon:I.doc,chev:1},[M('Presentation Setup'),M('Student Assessment'),M('Assessment Score')]),
+    M('Notification Log',{icon:I.bell,page:'log'})];
 }
 /* open the menu that holds the current page, once per page change */
 function syncNavOpen(menus){
