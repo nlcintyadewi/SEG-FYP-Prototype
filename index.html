@@ -3723,6 +3723,13 @@ function openPresentSetup(){
 }
 function setPtab(i){ if(i===0 && !firstOn()) return; G().ptab=i; renderPresentSetup(); renderFooter(); }
 const pdraftComplete = d => !!(d.date && d.loc.trim() && d.altDate && (d.altLoc||'').trim() && d.a.every(Boolean) && d.altA.every(Boolean));
+/* one person sits once on a panel: a name picked in one Assessor slot leaves the other two lists of that date */
+const assessorOpts = (arr,i) => ASSESSORS.filter(o => o===arr[i] || !arr.some((v,j)=>j!==i && v===o));
+function refreshAssessors(pref,arr){
+  [0,1,2].forEach(i=>{ const el=$('#'+pref+i); if(!el) return;
+    el.innerHTML=`<option value="">Select</option>`+assessorOpts(arr,i)
+      .map(o=>`<option ${o===arr[i]?'selected':''}>${esc(o)}</option>`).join(''); });
+}
 function grSelect(id,val,opts,ro){
   return `<div class="selectwrap"><select class="sel" id="${id}" ${ro?'disabled':''}>
     <option value="">Select</option>${opts.map(o=>`<option ${o===val?'selected':''}>${esc(o)}</option>`).join('')}
@@ -3742,7 +3749,7 @@ function renderPresentSetup(){
   const ro = !first;                       /* 2nd Assessment belongs to the Unit Leader */
   const row3=(pref,arr)=>`<div class="gr-row3">${[0,1,2].map(i=>`
       <label class="field"><span class="flab">Assesor ${i+1}<span class="req">*</span></span>
-        ${grSelect(`${pref}${i}`,arr[i],ASSESSORS,ro)}</label>`).join('')}</div>`;
+        ${grSelect(`${pref}${i}`,arr[i],assessorOpts(arr,i),ro)}</label>`).join('')}</div>`;
   $('#content').innerHTML=`
   <div class="crumb"><button onclick="leavePresentSetup()">Presentation Set Up</button>
     <span class="sep">/</span><span class="cur">Assessor assignment</span></div>
@@ -3772,7 +3779,8 @@ function renderPresentSetup(){
   if(!first) return;
   const bind=(id,fn)=>{ const el=$('#'+id); el.addEventListener('input',()=>{ fn(el.value); syncPresentSave(); }); el.addEventListener('change',()=>{ fn(el.value); syncPresentSave(); }); };
   bind('pDate',v=>d.date=v); bind('pLoc',v=>d.loc=v); bind('pAlt',v=>d.altDate=v); bind('pAltLoc',v=>d.altLoc=v);
-  [0,1,2].forEach(i=>{ bind('pA'+i,v=>d.a[i]=v); bind('pB'+i,v=>d.altA[i]=v); });
+  [0,1,2].forEach(i=>{ bind('pA'+i,v=>{ d.a[i]=v; refreshAssessors('pA',d.a); });
+                       bind('pB'+i,v=>{ d.altA[i]=v; refreshAssessors('pB',d.altA); }); });
   syncPresentSave();
 }
 function syncPresentSave(){ const b=$('#pSave'); if(b) b.disabled=!pdraftComplete(G().pdraft); }
