@@ -3960,10 +3960,23 @@ function exportSchedule(){
       first?slotTxt(a):'-',first?altTxt(a):'-',slotTxt(b),altTxt(b),...(first?panel(A1):panel(null)),...panel(A2)]; });
   const cell = v => { const t=String(v??''); return /[",\n]/.test(t) ? `"${t.replace(/"/g,'""')}"` : t; };
   const csv='\ufeff'+[head,...rows].map(r=>r.map(cell).join(',')).join('\r\n');
-  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
-  const link=document.createElement('a'); link.href=url; link.download=`Presentation Schedule - Path ${g.path}.csv`;
+  saveFile(`Presentation Schedule - Path ${g.path}.csv`, csv);
+}
+/* inside the Claude artifact the viewer saves through the downloads capability; a plain page uses a link */
+async function saveFile(name, text){
+  const host = window.claude && typeof window.claude.use==='function' ? window.claude : null;
+  if(host){
+    const downloads = await host.use('downloads').catch(()=>null);
+    if(!downloads){ banner('Export is not available here','Open the prototype in claude.ai on a computer to download the schedule.','bad'); return; }
+    try{ await downloads.save({filename:name, data:text}); banner('Schedule exported',name); }
+    catch(e){ if(e && e.code==='declined') banner('Export cancelled','The file was not saved.','info');
+      else banner('Export failed',(e && e.message) || 'The file could not be saved.','bad'); }
+    return;
+  }
+  const url=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));
+  const link=document.createElement('a'); link.href=url; link.download=name;
   document.body.appendChild(link); link.click(); link.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000);
-  banner('Schedule exported',`Presentation Schedule - Path ${g.path}.csv`);
+  banner('Schedule exported',name);
 }
 
 /* ---------- D2.4 Notify Student - Presentation Slot ---------- */
