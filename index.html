@@ -370,27 +370,6 @@ button.chip:hover{background:#f2f6fc}
 .nstate svg{flex:0 0 auto}
 .nstate.lock{background:var(--th);color:var(--anthracite);border-color:var(--neutral)}
 .sl-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-size:15px}
-.pdfview{width:1000px}
-.pdfview .dlg-head h2{display:flex;align-items:center;gap:6px}
-.pdfbg{background:#e9e9ef;padding:24px}
-.pdfpage{background:#fff;max-width:860px;margin:0 auto;padding:40px 44px 28px;box-shadow:0 2px 10px rgba(0,0,0,.12);
-  font-size:13px;color:#1b1b22}
-.pdfhead{border-bottom:2px solid var(--brand);padding-bottom:14px}
-.pdfbrand{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--anthracite)}
-.pdfhead h1{margin:14px 0 4px;font-size:22px;color:var(--brand)}
-.pdfhead p{margin:0;font-size:14px;color:var(--anthracite)}
-.pdfmeta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
-.pdfmeta div{background:var(--th);border-radius:6px;padding:8px 10px}
-.pdfmeta dt{font-size:11px;color:var(--grey)}
-.pdfmeta dd{margin:2px 0 0;font-weight:600;font-size:14px}
-.pdftable{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed}
-.pdftable td,.pdftable th{white-space:normal;overflow-wrap:anywhere}
-.pdftable th{background:var(--brand);color:#fff;text-align:left;padding:7px 8px;font-weight:600}
-.pdftable td{border-bottom:1px solid var(--neutral);padding:8px;vertical-align:top}
-.pdfsub{color:var(--grey);font-size:11.5px;margin-top:2px}
-.pdffoot{display:flex;justify-content:space-between;margin-top:24px;padding-top:10px;
-  border-top:1px solid var(--neutral);font-size:11px;color:var(--grey)}
-@media (max-width:700px){.pdfmeta{grid-template-columns:repeat(2,minmax(0,1fr))}.pdfpage{padding:20px}}
 .banner.bad{background:#fde7e9;border-color:#f1aeb5}
 @media (max-width:1180px){.ns-grid{grid-template-columns:1fr}.ns-varbox{min-height:0}}
 
@@ -2514,17 +2493,24 @@ const UL_DIP = 'DADE';   /* the diploma this Unit Leader looks after */
 const TEMPLATE_VARS = ['Designation','Student_Name','StudentAdminNo','FypCycle','Path','AY',
   'ProjectTitle','GroupCode','SpecialisationName','PanelAssessors','PresentationDate','PresentationTime'];
 
-/* the diploma's enrolled cohort: recipients come from enrolment and are never typed in */
-const STUDENTS = (()=>{
-  const first=['Aaron','Bryan','Chloe','Darren','Elaine','Farhan','Grace','Hui Min','Isaac','Jasmine',
-    'Kai Wen','Li Ting','Marcus','Nur Aisyah','Owen','Priya','Qi Hui','Rachel','Syafiq','Tiffany',
-    'Umar','Vanessa','Wei Jie'];
-  const last=['Tan','Lim','Ng','Lee','Wong','Goh','Chua','Ong','Koh','Teo','Rahman','Kumar','Yeo','Ismail','Chen'];
-  return Array.from({length:45},(_,i)=>{
-    return { sn:i+1, adm:`${241023+i*37}${'ABCDEFGHJK'[i%10]}`,
-             name:`${first[(i*7)%first.length]} ${last[(i*5+3)%last.length]}` };
+/* the recipients are the students allocated to this diploma's projects (A1/A2/A3 places) */
+const FIRSTN=['Aisyah','Brandon','Chloe','Daniel','Elena','Farhan','Grace','Hakim','Irene','Javier',
+  'Kelvin','Lydia','Marcus','Nadia','Owen','Priya','Qistina','Ryan','Sofia','Tristan'];
+const LASTN=['Tan','Lim','Lee','Ng','Wong','Chua','Goh','Koh','Ong','Teo'];
+function roster(){
+  const out=[]; let n=0;
+  S.proposals.forEach(p=>{
+    const st=p.students[0]||{};
+    [['A1',st.a1||0],['A2',st.a2||0],['A3',st.a3||0]].forEach(([path,count])=>{
+      for(let i=0;i<count;i++){
+        out.push({ sn:n+1, adm:'S10'+String(2431+n*17).slice(-4)+'K',
+                   name:FIRSTN[n%FIRSTN.length]+' '+LASTN[(n*3)%LASTN.length], path, project:p.title });
+        n++;
+      }
+    });
   });
-})();
+  return out;
+}
 
 function notifySeed(){
   /* runs inside seed(), before UL_DIP exists, so the diploma is spelled out */
@@ -2554,7 +2540,7 @@ const approvedProjects = () => S.proposals.filter(p=>p.status!=='Rejected')
              seats:p.students.reduce((t,r)=>t+(r.a1||0)+(r.a2||0)+(r.a3||0),0) }));
 const notifyText = () => (S.notify.message||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').trim();
 const canSubmitNotify = () => { const n=S.notify;
-  return !n.sending && n.attach.state==='ready' && !!n.subject.trim() && !!notifyText() && STUDENTS.length>0; };
+  return !n.sending && n.attach.state==='ready' && !!n.subject.trim() && !!notifyText() && roster().length>0; };
 
 function notifyBlockedWhy(){
   const n=S.notify;
@@ -2588,7 +2574,7 @@ function renderNotify(){
     <div class="card ns-editor">
       <div class="ns-to">
         <div class="ns-to-l"><b>To:</b><span class="muted">Diploma</span><span>${esc(c.dip)}</span>
-          <span class="vsep"></span><span class="n">${STUDENTS.length} Students</span></div>
+          <span class="vsep"></span><span class="n">${roster().length} Students</span></div>
         <button class="linkbtn" onclick="openStudentList()">View List</button>
       </div>
       <label class="ns-subj"><b>Subject:</b>
@@ -2655,7 +2641,7 @@ function renderNotifyAttach(){
   const a=S.notify.attach, busy=S.notify.sending;
   el.innerHTML=`
     ${a.state==='ready'
-      ? `<button class="chip ready" onclick="openNotifyAttachment()" title="Open the generated project list">${esc(a.file)}</button>`
+      ? `<span class="chip ready">${esc(a.file)}</span>`
       : `<span class="chip" aria-disabled="true">${esc(a.file)}</span>`}
     ${a.state==='none'?`<button class="btn btn-primary" onclick="generateNotifyAttachment()" ${busy?'disabled':''}>${I.download}Generate Attachment</button>`:''}
     ${a.state==='generating'?`<button class="btn btn-outline" onclick="refreshNotifyAttachment()">${I.refresh}Refresh</button>`:''}
@@ -2667,7 +2653,7 @@ function syncNotifySubmit(){
   const ok=canSubmitNotify(), why=notifyBlockedWhy();
   b.disabled=!ok;
   b.textContent = S.notify.sending ? 'Sending…' : 'Submit';
-  b.title = ok ? `Send to all ${STUDENTS.length} students` : why;
+  b.title = ok ? `Send to all ${roster().length} students` : why;
   const ph=$('#nsPh'); if(ph) ph.style.display = notifyText().length ? 'none' : '';
 }
 
@@ -2697,48 +2683,6 @@ function refreshNotifyAttachment(){
   }
   renderNotifyAttach(); syncNotifySubmit();
 }
-function projectListDialog(file, snap){
-  const ps=snap.projects, seats=ps.reduce((t,p)=>t+(p.seats||0),0);
-  layer(`<div class="scrim" onclick="if(event.target===this)closeLayer()">
-    <div class="dialog xl pdfview" role="dialog" aria-modal="true" aria-label="${esc(file)}">
-      <div class="dlg-head"><h2>${esc(file)}</h2>
-        <button class="x" aria-label="Close" onclick="closeLayer()">${I.dismissBig}</button></div>
-      <div class="dlg-body pdfbg">
-        <article class="pdfpage">
-          <header class="pdfhead">
-            <div class="pdfbrand"><span class="logomark"><span class="n">N</span><span class="y">Y</span><span class="p">P</span></span>
-              <span>School of Engineering · Final Year Project</span></div>
-            <h1>Approved FYP Project List</h1>
-            <p>Diploma ${esc(snap.dip)} · AY ${esc(snap.ay)} · ${esc(snap.sem)}</p>
-          </header>
-          <dl class="pdfmeta">
-            <div><dt>Approved projects</dt><dd>${ps.length}</dd></div>
-            <div><dt>Student places</dt><dd>${seats}</dd></div>
-            <div><dt>Fund status</dt><dd>Approved by Director</dd></div>
-            <div><dt>Expression of interest</dt><dd>Reply to your Unit Leader</dd></div>
-          </dl>
-          <table class="pdftable">
-            <colgroup><col style="width:44px"><col><col style="width:24%"><col style="width:48px"><col style="width:18%"><col style="width:60px"></colgroup>
-            <thead><tr><th>No.</th><th>Project title</th><th>Supervisor</th><th>CAT</th><th>Research area</th><th>Places</th></tr></thead>
-            <tbody>${ps.map((p,i)=>`<tr><td>${i+1}</td>
-              <td><b>${esc(p.title)}</b>${p.seg?`<div class="pdfsub">${esc(p.seg)}${p.sdg?' · '+esc(p.sdg):''}</div>`:''}</td>
-              <td>${esc(p.supervisor)}${p.email?`<div class="pdfsub">${esc(p.email)}</div>`:''}</td>
-              <td>${esc(p.cat)}</td><td>${esc(p.research||'—')}</td><td>${p.seats??'—'}</td></tr>`).join('')}</tbody>
-          </table>
-          <footer class="pdffoot">
-            <span>Generated ${esc(snap.generated||'')}${snap.by?' by '+esc(snap.by)+', Unit Leader':''}</span>
-            <span>Page 1 of 1</span>
-          </footer>
-        </article>
-      </div>
-      <div class="dlg-foot"><button class="btn btn-outline" onclick="closeLayer()">Close</button></div>
-    </div></div>`);
-}
-function openNotifyAttachment(){
-  const a=S.notify.attach; if(a.state!=='ready') return;
-  projectListDialog(a.file, a.snapshot);
-}
-
 /* ---------- View List: who will receive it, read-only ---------- */
 function openStudentList(){
   const c=notifyCtx();
@@ -2747,12 +2691,12 @@ function openStudentList(){
       <div class="dlg-head"><h2>Student List</h2>
         <button class="x" aria-label="Close" onclick="closeLayer()">${I.dismissBig}</button></div>
       <div class="sl-to"><div class="ns-to-l"><b>To:</b><span class="muted">Diploma</span><span>${esc(c.dip)}</span>
-        <span class="vsep"></span><span class="n">${STUDENTS.length} Students</span></div></div>
+        <span class="vsep"></span><span class="n">${roster().length} Students</span></div></div>
       <div class="dlg-body">
         <table>
           <colgroup><col style="width:52px"><col><col></colgroup>
           <thead><tr><th>S/N</th><th>Adm No</th><th>Student Name</th></tr></thead>
-          <tbody>${STUDENTS.map(s=>`<tr><td>${s.sn}</td><td>${esc(s.adm)}</td><td>${esc(s.name)}</td></tr>`).join('')}</tbody>
+          <tbody>${roster().map(s=>`<tr><td>${s.sn}</td><td>${esc(s.adm)}</td><td>${esc(s.name)}</td></tr>`).join('')}</tbody>
         </table>
       </div>
     </div></div>`);
@@ -2856,7 +2800,7 @@ function submitNotify(){
   const rec={ date:today(), when:stamp(), dip:snap.dip, ay:snap.ay, sem:snap.sem,
               generated:snap.generated, by:snap.by, size:snap.size,
               subject:n.subject.trim(), message:n.message, file:n.attach.file,
-              projects:snap.projects, recipients:STUDENTS.length };
+              projects:snap.projects, recipients:roster().length };
   renderNotify();
   setTimeout(()=>{
     if(S.notify!==n) return;            /* demo data was reset while sending */
@@ -2864,8 +2808,9 @@ function submitNotify(){
     if(n.failSend){
       rec.status='Failed'; rec.reason='The mail server rejected the message. No student received it.';
       n.log.push(rec);
-      if(S.view==='notify') renderNotify(); else render();
-      banner('Notification failed to send','Nothing was delivered. Your message is kept, so you can try again.','bad');
+      clearNotifyDraft();
+      go('list');
+      banner('Notification failed to send','No student received it.','bad');
       return;
     }
     rec.status='Sent';
