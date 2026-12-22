@@ -452,6 +452,8 @@ button.chip:hover{background:#f2f6fc}
 .sa-tbl .sa-sel{height:44px}
 .sa-foot{display:flex;justify-content:space-between;gap:12px;margin-top:24px}
 .sa-foot-r{display:flex;gap:12px}
+.sup-top{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;margin-bottom:24px;flex-wrap:wrap}
+.sup-tot{display:flex;gap:24px;font-size:16px;padding-top:24px}
 .gr-sort{display:inline-flex;align-items:center;gap:8px;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}
 .gr-form{display:flex;flex-direction:column;gap:16px}
 .gr-box{border:1px solid var(--neutral);border-radius:var(--r);padding:12px 12px 16px;display:flex;flex-direction:column;gap:14px;
@@ -584,7 +586,8 @@ const AM   = {name:'Jessica Wang', email:'jessica.wang@nyp.edu.sg', role:'Admin 
 const DIC  = {name:'Dominic Halvorson', email:'dominic@nyp.edu.sg', role:'Directorate in Charge'};
 const DIR  = {name:'Ananta Noer',       email:'ananta@nyp.edu.sg',  role:'Director'};
 const GR   = {name:'Edwin Goodwin',     email:'edwin@nyp.edu.sg',   role:'Group Representative'};
-const PEOPLE = {UL:UL, CM:CM, DD:DD, FYPC:FYPC, AM:AM, DIC:DIC, DIR:DIR, GR:GR};
+const SUP  = {name:'Chloe Tan Shi Min', email:'chloe.tan@nyp.edu.sg', role:'Supervisor'};
+const PEOPLE = {UL:UL, CM:CM, DD:DD, FYPC:FYPC, AM:AM, DIC:DIC, DIR:DIR, GR:GR, SUP:SUP};
 const actor = () => PEOPLE[S.role] || UL;
 /* both director roles do the same job; only the name on the record differs */
 const isDD  = () => S.role==='DD';
@@ -795,7 +798,7 @@ const NAV_HOME = {             /* which menu entry each page belongs to */
   fundReq:'fundReq', fundReqDetail:'fundReq',
   assess:'assess', assessCat:'assess', assessWeight:'assess', rubric:'assess', rubricLog:'assess',
   log:'log', diploma:'diploma',
-  saList:'saList', saForm:'saList',
+  saList:'saList', saForm:'saList', supList:'supList', supForm:'supList',
   present:'present', presentSetup:'present', timeslot:'present', grNotify:'present', grNotifyLog:'present'
 };
 const navPage = () => NAV_HOME[S.view] || S.view;
@@ -823,6 +826,11 @@ function navMenus(){
     M('Student',{icon:I.person}),
     M('Student Assessment',{icon:I.doc}),
     M('Archived Data',{icon:I.folderBack}),
+    M('Useful Link',{icon:I.star})];
+  if(S.role==='SUP') return [
+    project([M('Browse All Submission'),M('My Submission'),M('Project Allocation'),M('FYP Project')]),
+    M('Student',{icon:I.person}),
+    M('Student Assessment',{icon:I.doc,page:'supList'}),
     M('Useful Link',{icon:I.star})];
   if(S.role==='GR') return [
     project([M('Browse All Submission'),M('Project Allocation'),M('FYP Project')]),
@@ -888,18 +896,19 @@ function renderNav(){
           <option value="DIC" ${S.role==='DIC'?'selected':''}>Directorate in Charge</option>
           <option value="DIR" ${S.role==='DIR'?'selected':''}>Director</option>
           <option value="GR" ${S.role==='GR'?'selected':''}>Group Representative</option>
+          <option value="SUP" ${S.role==='SUP'?'selected':''}>Supervisor</option>
         </select>${I.chev}
       </div>
     </div>
-    ${S.role==='GR'?`<div class="lucode"><span>Group Code</span><span>OTGC</span></div>`
+    ${S.role==='GR'||S.role==='SUP'?`<div class="lucode"><span>Group Code</span><span>OTGC</span></div>`
       :(isDD()||isFund())?'':`<div class="lucode"><span>LU Code</span><span>EGL300</span></div>`}
     <div class="navlist">${navMenu(menus)}
     </div>
   </div>
   <div class="navfoot">
     <div class="semcard">
-      <div class="semrow">${I.cal}<b>${S.role==='CM'?'AY2026 S1':S.role==='GR'?'AY2026 S1 - B2 &amp; B3':'AY2026 S1 - B1 &amp; B2'}</b>${I.info}</div>
-      ${(isDD()||isFund()||S.role==='GR')?'':`<div><div class="semlbl">Project Proposal</div>
+      <div class="semrow">${I.cal}<b>${S.role==='CM'?'AY2026 S1':(S.role==='GR'||S.role==='SUP')?'AY2026 S1 - B2 &amp; B3':'AY2026 S1 - B1 &amp; B2'}</b>${I.info}</div>
+      ${(isDD()||isFund()||S.role==='GR'||S.role==='SUP')?'':`<div><div class="semlbl">Project Proposal</div>
         <div class="semnum">10/30</div><div class="semsub">Submitted/target</div></div>`}
     </div>
     <div class="usercard">
@@ -1121,6 +1130,18 @@ function renderTop(){
         <button class="btn btn-outline" onclick="outOfScope('Collate All')">Collate All</button>
         <button class="btn btn-outline" onclick="outOfScope('Export')">${I.export}Export</button>
       </div>`;
+  } else if(S.view==='supList'){
+    t.innerHTML=`
+      <div class="tb-left"><div><div class="tb-title">2024 S1 P6 Path B1 - Assessment</div>
+        <div class="tb-sub">Showing ${supList().length} Student &middot; AY 2026/2027 &middot; ${esc(SP().applied.st)} &middot; ${esc(SP().applied.gr)}</div></div></div>
+      <div class="tb-actions"><button class="btn btn-outline" onclick="outOfScope('Export')">${I.export}Export</button></div>`;
+  } else if(S.view==='supForm'){
+    t.innerHTML=`
+      <div class="tb-left">
+        <button class="backbtn" aria-label="Back" onclick="go('supList')">${I.back}</button>
+        <div><div class="tb-title">Project Assessment for ${esc(supStudent().name)}</div></div>
+      </div>
+      <div class="tb-actions"><button class="btn btn-outline" onclick="outOfScope('View Rubrics')">View Rubrics</button></div>`;
   } else if(S.view==='saForm'){
     t.innerHTML=`
       <div class="tb-left">
@@ -4287,7 +4308,7 @@ function renderSaList(){
   <div class="card" style="padding:16px">
     <table>
       <colgroup><col style="width:48px"><col style="width:9%"><col style="width:13%"><col style="width:13%">
-        <col style="width:11%"><col style="width:7%"><col style="width:11%"><col><col style="width:96px"></colgroup>
+        <col style="width:11%"><col style="width:7%"><col style="width:11%"><col><col style="width:112px"></colgroup>
       <thead><tr><th>S/N</th><th>Adm No</th>
         <th><button class="gr-sort" onclick="saSort('name')" aria-label="Sort by student name">Student Name ${arrow('name')}</button></th>
         <th>Supervisor</th><th>Time Slot</th>
@@ -4297,7 +4318,7 @@ function renderSaList(){
         <td>${i+1}</td><td>${esc(x.adm)}</td><td>${esc(x.name)}</td><td>${esc(x.sup)}</td><td>${esc(x.slot)}</td>
         <td>${saScore(x)}</td><td class="${saClass(st)}">${st}</td>
         <td><span class="gr-ell" title="${esc(x.title)}">${esc(x.title)}</span></td>
-        <td><button class="tlink" onclick="openSaForm('${x.adm}')">View Details</button></td></tr>`; }).join('')
+        <td style="white-space:nowrap"><button class="tlink" style="width:auto;overflow:visible" onclick="openSaForm('${x.adm}')">View Details</button></td></tr>`; }).join('')
         : `<tr><td colspan="9"><div class="empty"><span class="eico">${I.docBig}</span>
             <b>${off?'No students to assess':'No matching student'}</b>
             ${off?'':'<p>Try a different search term or clear the filters.</p>'}</div></td></tr>`}</tbody>
@@ -4468,12 +4489,279 @@ function openSaRubric(){
 }
 /* leaving the form with unsaved scores asks first */
 function saGuard(then){
-  if(S.view!=='saForm' || !saDirty()) return false;
-  confirmDiscard('Leave without saving?','If you leave now, all filled information will not be saved.',"SA().draft=null;"+then);
+  const sup=S.view==='supForm' && supDirty(), pa=S.view==='saForm' && saDirty();
+  if(!sup && !pa) return false;
+  confirmDiscard('Leave without saving?','If you leave now, all filled information will not be saved.',(sup?'SP()':'SA()')+".draft=null;"+then);
   return true;
 }
 function toggleSaAvail(){
   SA().avail=!SA().avail; render();
+}
+
+/* ============================================================
+   D5 — Supervisor: Assessment Score
+   A Supervisor scores only the students on their own projects. This is a separate
+   record from the D4 panel assessment; Presentation shows the panel's consolidated
+   marks and is read-only here.
+   ============================================================ */
+const SUP_CATS = [
+  {name:'Attribute', crit:['initiative','Professionalism and work ethics'], first:true},
+  {name:'Technical', crit:['Level of Technical Understanding','Aesthetic, Design and/or Methodology',
+    'Problem Identification & Approach','Implementation Specification and Practicality, Critical Thinking and Future Enhancements',
+    'Scope Fulfilment'], first:true},
+  {name:'Presentation', crit:['Presentation Delivery','Presentation Preparedness','Content Organization','Content Visual Aids'], pres:true},
+  {name:'Documentation', crit:['Writing Mechanics','Spelling, Grammar and Punctuation','Technical Writing','Plagiarism',
+    'Neatness and Formatting','Timeliness']},
+  {name:'Teamwork', crit:['Conflict Management','Interdisciplinary Collaboration','Team Communication','Team Cooperation'], group:true}
+];
+const SUP_GRADES = ['All Grade','A','B','C','D','F'];
+const SUP_REJECT_REMARK = 'Score is not suitable please upgrade.';
+const SUP_STUDENTS = [
+  {adm:'123456A', name:'Alya Khan',     title:'Edge-AI visual inspection for PCB assembly lines', st:'Submitted', type:'Group'},
+  {adm:'789012B', name:'Alex Andreas',  title:'Development of fault detection for factory conveyors', st:'Not Started'},
+  {adm:'345678C', name:'Sophia Lee',    title:'Design and Development of a smart parking guide', st:'Rejected', type:'Individual'},
+  {adm:'901234D', name:'Liam Smith',    title:'Enhancement to Cyber security monitoring for SMEs', st:'Submitted', type:'Individual'},
+  {adm:'901235E', name:'Emma Johnson',  title:'Development of AI-driven tutoring chatbot', st:'Submitted', type:'Group'},
+  {adm:'901236F', name:'Noah Williams', title:'Sustainable Urban Farming sensor network', st:'Submitted', type:'Group'},
+  {adm:'901237G', name:'Olivia Brown',  title:'Mobile App for Real-Time bus arrival alerts', st:'Submitted', type:'Individual'},
+  {adm:'901238H', name:'James Miller',  title:'Research on Renewable energy storage for HDB blocks', st:'Submitted', type:'Group'},
+  {adm:'901239I', name:'Sophia Davis',  title:'Virtual Reality Therapy for stroke rehabilitation', st:'Submitted', type:'Individual'}
+];
+/* every row of the form, in order, with what the Supervisor may fill in */
+function supRows(type){
+  const rows=[];
+  SUP_CATS.forEach(c=>{ if(c.group && type!=='Group') return;
+    c.crit.forEach((cr,i)=>rows.push({cat:c.name, crit:cr, first:i===0, span:c.crit.length, pres:!!c.pres,
+      e1:!!c.first && firstOn(), e2:!c.pres})); });
+  return rows;
+}
+const supKey = r => r.cat+'|'+r.crit;
+/* Presentation is the panel's consolidated marks: the 1st Assessment is in, the 2nd is not yet */
+function supPres(adm,r,n){
+  if(n===2 || !firstOn()) return '';
+  return saFake('panel',adm,1,'cons',r.crit);
+}
+function supFill(adm,type){
+  const s={};
+  supRows(type).forEach(r=>{ const k=supKey(r);
+    s[k]=[r.e1?saFake('sup',adm,1,type,k):'', r.e2?saFake('sup',adm,2,type,k):'']; });
+  return s;
+}
+/* Project(75%): everything except Presentation, as a share of its maximum.
+   Presentation(25%): the consolidated Presentation marks, as a share of theirs. */
+function supCompute(adm,type,scores){
+  let p=0,pm=0,q=0,qm=0;
+  supRows(type).forEach(r=>{ const k=supKey(r);
+    [1,2].forEach(n=>{
+      if(r.pres){ const v=supPres(adm,r,n); if(v!==''){ q+=+v; qm+=5; } }
+      else if(n===1?r.e1:r.e2){ p+=+(scores[k]?.[n-1]||0); pm+=5; }
+    }); });
+  const r1=x=>Math.round(x*10)/10;
+  return {proj: pm? r1(p/pm*75):0, pres: qm? r1(q/qm*25):0};
+}
+const supGrade = c => { const t=c.proj+c.pres; return t>=80?'A':t>=70?'B':t>=60?'C':t>=50?'D':'F'; };
+function supSeed(){
+  const recs={};
+  SUP_STUDENTS.forEach(x=>{ if(x.st==='Not Started') return;
+    const scores={[x.type]:supFill(x.adm,x.type)};
+    const r={status:x.st, type:x.type, scores, comp:supCompute(x.adm,x.type,scores[x.type]), history:[]};
+    if(x.st==='Rejected') r.history=[h('ok','Submitted',SUP.name,'25 Aug 2026 · 09:10'),
+      h('no','Rejected by '+UL.role,UL.name,'27 Aug 2026 · 14:20',SUP_REJECT_REMARK)];
+    recs[x.adm]=r; });
+  return {q:'', st:'All Status', gr:'All Grade', applied:{q:'', st:'All Status', gr:'All Grade'},
+          sort:{k:'name', asc:true}, recs, draft:null, saving:false};
+}
+const SP = () => S.sup || (S.sup = supSeed());
+const supStatus = x => SP().recs[x.adm]?.status || 'Not Started';
+const supComp = x => SP().recs[x.adm]?.comp;
+function supList(){
+  const s=SP(), a=s.applied, q=a.q.trim().toLowerCase(), so=s.sort;
+  let rows=SUP_STUDENTS.filter(x=>(!q || x.name.toLowerCase().includes(q) || x.adm.toLowerCase().includes(q))
+    && (a.st==='All Status' || supStatus(x)===a.st)
+    && (a.gr==='All Grade' || (supComp(x) && supGrade(supComp(x))===a.gr)));
+  const g=x=>supComp(x)?supGrade(supComp(x)):'Z';
+  return rows.slice().sort((x,y)=> so.k==='name' ? (so.asc?1:-1)*x.name.localeCompare(y.name)
+                                                 : (so.asc?1:-1)*g(x).localeCompare(g(y)));
+}
+function supSort(k){ const so=SP().sort; if(so.k===k) so.asc=!so.asc; else { so.k=k; so.asc=true; } renderSupList(); }
+function supApply(){ const s=SP(); s.applied={q:s.q, st:s.st, gr:s.gr}; render(); }
+function renderSupList(){
+  const s=SP(), rows=supList(), so=s.sort;
+  const arrow=k=> so.k===k ? (so.asc?'↑':'↓') : '↓';
+  $('#content').innerHTML=`
+  <div class="card">
+    <div class="filters">
+      <div class="fgrow">
+        <label class="flabel" for="supQ">Search</label>
+        <input id="supQ" class="inp" placeholder="Search by student name and adm no" value="${esc(s.q)}">
+      </div>
+      <div class="fgrow sm">
+        <label class="flabel" for="supSt">Status</label>
+        <div class="selectwrap"><select id="supSt" class="sel">
+          ${SA_STATUS.map(v=>`<option ${s.st===v?'selected':''}>${v}</option>`).join('')}
+        </select>${I.chev}</div>
+      </div>
+      <div class="fgrow sm">
+        <label class="flabel" for="supGr">Grade</label>
+        <div class="selectwrap"><select id="supGr" class="sel">
+          ${SUP_GRADES.map(v=>`<option ${s.gr===v?'selected':''}>${v}</option>`).join('')}
+        </select>${I.chev}</div>
+      </div>
+      <button class="btn btn-primary" onclick="supApply()">Search</button>
+    </div>
+  </div>
+  <div class="card" style="padding:16px">
+    <table>
+      <colgroup><col style="width:10%"><col style="width:15%"><col style="width:11%"><col style="width:13%">
+        <col style="width:8%"><col style="width:12%"><col><col style="width:112px"></colgroup>
+      <thead><tr><th>Adm No</th>
+        <th><button class="gr-sort" onclick="supSort('name')" aria-label="Sort by student name">Student Name ${so.k==='name'?(so.asc?'↑':'↓'):'↑'}</button></th>
+        <th>Project Score</th><th>Presentation Score</th>
+        <th><button class="gr-sort" onclick="supSort('grade')" aria-label="Sort by grade">Grade ${arrow('grade')}</button></th>
+        <th>Status</th><th>Project Title</th><th>Action</th></tr></thead>
+      <tbody>${rows.length?rows.map(x=>{ const st=supStatus(x), c=supComp(x); return `<tr>
+        <td>${esc(x.adm)}</td><td>${esc(x.name)}</td>
+        <td>${c?c.proj:'-'}</td><td>${c?c.pres:'-'}</td><td>${c?supGrade(c):'-'}</td>
+        <td class="${saClass(st)}">${st}</td>
+        <td><span class="gr-ell" title="${esc(x.title)}">${esc(x.title)}</span></td>
+        <td style="white-space:nowrap"><button class="tlink" style="width:auto;overflow:visible" onclick="openSupForm('${x.adm}')">View Details</button></td></tr>`; }).join('')
+        : `<tr><td colspan="8"><div class="empty"><span class="eico">${I.docBig}</span>
+            <b>No matching student</b><p>Try a different search term or clear the filters.</p></div></td></tr>`}</tbody>
+    </table>
+  </div>`;
+  const q=$('#supQ');
+  q.addEventListener('input',e=>{ SP().q=e.target.value; });
+  q.addEventListener('keydown',e=>{ if(e.key==='Enter') supApply(); });
+  $('#supSt').addEventListener('change',e=>{ SP().st=e.target.value; });
+  $('#supGr').addEventListener('change',e=>{ SP().gr=e.target.value; });
+}
+
+/* ---------- the Supervisor's project assessment form ---------- */
+function openSupForm(adm){
+  const r=SP().recs[adm];
+  const byType={Individual:{},Group:{}};
+  if(r) Object.keys(r.scores).forEach(t=>byType[t]=JSON.parse(JSON.stringify(r.scores[t])));
+  SP().draft={adm, type:'', byType, init:JSON.stringify(byType), comp:null};
+  SP().saving=false;
+  go('supForm');
+}
+const supDirty = () => { const d=SP()?.draft; return !!d && JSON.stringify(d.byType)!==d.init; };
+const supStudent = () => SUP_STUDENTS.find(x=>x.adm===SP().draft.adm);
+const supCell = (k,n) => SP().draft.byType[SP().draft.type][k]?.[n-1] || '';
+/* every score the Supervisor is allowed to give is filled in */
+const supFull = () => { const d=SP().draft; return !!d.type && supRows(d.type).every(r=>
+  (!r.e1 || supCell(supKey(r),1)!=='') && (!r.e2 || supCell(supKey(r),2)!=='')); };
+const supAny = () => { const d=SP().draft; return !!d.type && Object.values(d.byType[d.type]).some(v=>v.some(x=>x!=='')); };
+function supSetType(v){ const d=SP().draft; d.type=v; d.comp=null; renderSupForm(); }
+function supSetScore(i,n,v){
+  const d=SP().draft, r=supRows(d.type)[i], k=supKey(r), t=d.byType[d.type];
+  t[k]=t[k]||['','']; t[k][n-1]=v; d.comp=null;    /* a changed score needs computing again */
+  renderSupForm();
+}
+function supComputeNow(){ const d=SP().draft; if(!supFull()) return;
+  d.comp=supCompute(d.adm,d.type,d.byType[d.type]); renderSupForm(); }
+function supSel(i,n,val,ro,label){
+  return `<div class="selectwrap"><select class="sel sa-sel" ${ro?'disabled':''} aria-label="${esc(label)}"
+    ${ro?'':`onchange="supSetScore(${i},${n},this.value)"`}>
+    <option value="">Select</option>${SA_SCORES.map(o=>`<option ${o===val?'selected':''}>${o}</option>`).join('')}
+    </select>${I.chev}</div>`;
+}
+function renderSupForm(){
+  const d=SP().draft, x=supStudent(), on=!!d.type, rec=SP().recs[d.adm];
+  const hist=rec?.history||[], last=hist[hist.length-1], rej=[...hist].reverse().find(e=>e.kind==='no');
+  const rows=supRows(d.type||'Group'), c=d.comp;
+  $('#content').innerHTML=`
+  <div class="crumb"><button onclick="go('supList')">Student Assesment</button><span class="sep">/</span>
+    <button onclick="go('supList')">Assesment</button><span class="sep">/</span>
+    <span class="cur">Project Assessment for ${esc(x.name)}</span></div>
+  ${rej?`<div class="card statcard">
+    <div class="statrow">
+      <div class="statline"><span class="badge">${last.kind==='ok'?I.okBig:I.noBig}</span>
+        <div><div class="stat-t">${esc(last.title)}</div><div class="stat-s">${esc(last.who)} - ${esc(last.when)}</div></div></div>
+      <button class="btn btn-outline" onclick="openSupHistory()">See Approval History</button>
+    </div>
+    <div><span class="fieldlbl">Rejection Remarks</span>
+      <div class="ro one" title="${esc(rej.remark)}">${esc(rej.remark)}</div></div>
+  </div>`:''}
+  <div class="card">
+    <div class="sup-top">
+      <div class="fgroup" style="width:320px;max-width:100%"><label class="flab" for="supType">Type of Project <span class="req">*</span></label>
+        <div class="selectwrap"><select class="sel" id="supType" onchange="supSetType(this.value)">
+          <option value="">Select</option>${SA_TYPES.map(t=>`<option ${d.type===t?'selected':''}>${t}</option>`).join('')}
+        </select>${I.chev}</div></div>
+      <div class="sup-tot"><span>Project(75%): <b>${c?c.proj:0}</b></span><span>Presentation(25%): <b>${c?c.pres.toFixed(1):0}</b></span></div>
+    </div>
+    <div class="sa-wrap"><table class="sa-tbl">
+      <colgroup><col style="width:14%"><col><col style="width:18%"><col style="width:18%"></colgroup>
+      <thead><tr><th>Category</th><th>Criteria</th><th>1st Assessment</th><th>2nd Assessment</th></tr></thead>
+      <tbody>${rows.map((r,i)=>{ const k=supKey(r);
+        const v1=r.pres?supPres(d.adm,r,1):(on?supCell(k,1):''), v2=r.pres?supPres(d.adm,r,2):(on?supCell(k,2):'');
+        return `<tr>
+        ${r.first?`<td rowspan="${r.span}" class="sa-cat">${esc(r.cat)}</td>`:''}
+        <td>${esc(r.crit)}</td>
+        <td>${supSel(i,1,v1,!on||!r.e1,r.crit+' 1st Assessment')}</td>
+        <td>${supSel(i,2,v2,!on||!r.e2,r.crit+' 2nd Assessment')}</td></tr>`; }).join('')}</tbody>
+    </table></div>
+    <div class="sa-foot">
+      <button class="btn btn-danger" ${supAny()?'':'disabled'} onclick="openSupReset()">Reset</button>
+      <div class="sa-foot-r">
+        <button class="btn btn-outline" onclick="supCancel()">Cancel</button>
+        <button class="btn btn-outline" ${supFull()?'':'disabled'} onclick="supComputeNow()">Compute</button>
+        <button class="btn btn-primary" ${supFull() && c && !SP().saving?'':'disabled'}
+          title="${supFull()&&!c?'Compute the scores first':''}" onclick="supSave()">${SP().saving?'Saving…':'Save'}</button>
+      </div>
+    </div>
+  </div>`;
+}
+function openSupHistory(){
+  const r=SP().recs[SP().draft.adm]; if(!r) return;
+  layer(`<div class="scrim" onclick="if(event.target===this)closeLayer()">
+    <div class="dialog" id="historyDlg" role="dialog" aria-modal="true" aria-label="Approval History">
+      <div class="dlg-head"><h2>Approval History</h2>
+        <button class="x" aria-label="Close" onclick="closeLayer()">${I.dismissBig}</button></div>
+      <div class="dlg-body"><div class="hist">
+        ${r.history.map(e=>`
+          <div class="hitem">${e.kind==='ok'?I.ok:I.no}
+            <div class="hbody">
+              <div class="stat-t">${esc(e.title)}</div>
+              <div class="stat-s">${esc(e.who)} - ${esc(e.when)}</div>
+              ${e.remark?`<div class="hrem"><span class="fieldlbl">Remarks</span>
+                <div class="ro">${esc(e.remark)}</div></div>`:''}
+            </div>
+          </div>`).join('')}
+      </div></div>
+    </div></div>`);
+}
+function openSupReset(){
+  layer(`<div class="scrim" onclick="if(event.target===this)closeLayer()">
+    <div class="dialog" style="width:467px;max-width:100%" role="dialog" aria-modal="true" aria-label="Reset Form?">
+      <div class="dlg-head"><h2>Reset Form?</h2>
+        <button class="x" aria-label="Close" onclick="closeLayer()">${I.dismissBig}</button></div>
+      <div class="dlg-body"><p style="margin:0">All filled information will be cleared and can't be recovered.</p></div>
+      <div class="dlg-foot">
+        <button class="btn btn-outline" onclick="closeLayer()">Cancel</button>
+        <button class="btn btn-danger-fill" onclick="closeLayer();supReset()">Reset</button>
+      </div>
+    </div></div>`);
+}
+function supReset(){ const d=SP().draft; if(d.type){ d.byType[d.type]={}; d.comp=null; } renderSupForm(); }
+function supCancel(){
+  if(!supDirty()) return go('supList');
+  confirmDiscard('Cancel Assessment?','Are you sure? All filled information will not be saved',"SP().draft=null;go('supList')");
+}
+function supSave(){
+  const s=SP(), d=s.draft; if(s.saving || !supFull() || !d.comp) return;
+  s.saving=true; renderSupForm();
+  setTimeout(()=>{
+    const old=s.recs[d.adm], back=old?.status==='Rejected';
+    const r=old || {status:'Not Started', scores:{}, history:[]};
+    r.type=d.type; r.scores={[d.type]:JSON.parse(JSON.stringify(d.byType[d.type]))}; r.comp=d.comp;
+    r.status = back || r.status==='Return Submitted' ? 'Return Submitted' : 'Submitted';
+    r.history=(r.history||[]).concat([h('ok', back?'Return Submitted':'Submitted', SUP.name, stamp())]);
+    s.recs[d.adm]=r; s.saving=false; s.draft=null;
+    go('supList');
+    banner('Student Assessment Submitted','','good');
+  },600);
 }
 
 /* ============================================================
@@ -4484,7 +4772,7 @@ function switchRole(role){
   if(saGuard(`switchRole('${role}')`)){ $('#roleSel').value=S.role; return; }
   S.role = role;
   /* each role lands on the page it actually works from */
-  S.view = isApprover() ? 'fundReq' : S.role==='FYPC' ? 'fund' : S.role==='GR' ? 'present' : 'list';
+  S.view = isApprover() ? 'fundReq' : S.role==='FYPC' ? 'fund' : S.role==='GR' ? 'present' : S.role==='SUP' ? 'supList' : 'list';
   S.openId=null; S.tab=0;
   S.ddFilters.q='';
   S.filters={q:'', cat:'All CAT', status:'All project status.'};
@@ -4519,6 +4807,8 @@ function render(){
   else if(S.view==='assessWeight') renderWeightEdit();
   else if(S.view==='rubric') renderRubric();
   else if(S.view==='rubricLog') renderRubricLog();
+  else if(S.view==='supList') renderSupList();
+  else if(S.view==='supForm') renderSupForm();
   else if(S.view==='saList') renderSaList();
   else if(S.view==='saForm') renderSaForm();
   else if(S.view==='present') renderPresent();
