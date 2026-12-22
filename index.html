@@ -4351,6 +4351,13 @@ function saOther(who,i){
   if(who===SA_LATE && !SA().revealed[d.adm+'|'+d.term+'|'+d.type]) return '';
   return saFake(who,d.adm,d.term,d.type,i);
 }
+/* Consolidated marks: the average of the three assessors, a decimal under .5 rounded down
+   (3.5, 3.5 and 3 average 3.333, so 3). Shown once all three have a score. */
+function saCons(v){
+  if(v.some(x=>x==='')) return '-';
+  const avg=v.reduce((a,b)=>a+ +b,0)/v.length;
+  return String(Math.floor(avg*2+1e-9)/2);
+}
 function saRefresh(){ const d=SA().draft; if(d.term && d.type) SA().revealed[d.adm+'|'+d.term+'|'+d.type]=true; renderSaForm(); }
 function saScoreSel(i,val,ro,who){
   return `<div class="selectwrap"><select class="sel sa-sel" ${ro?'disabled':''} aria-label="${esc(who)} score for ${esc(SA_CRITERIA[i])}"
@@ -4397,7 +4404,7 @@ function renderSaForm(){
         <td>${saScoreSel(i,mine[i],!on,me)}</td>
         <td>${saScoreSel(i,saOther(SA_EARLY,i),true,SA_EARLY)}</td>
         <td>${saScoreSel(i,saOther(SA_LATE,i),true,SA_LATE)}</td>
-        <td class="sa-cons">-</td></tr>`).join('')}</tbody>
+        <td class="sa-cons">${saCons([mine[i],saOther(SA_EARLY,i),saOther(SA_LATE,i)])}</td></tr>`).join('')}</tbody>
     </table></div>
     <div class="sa-foot">
       <button class="btn btn-danger" onclick="openSaReset()">Reset</button>
