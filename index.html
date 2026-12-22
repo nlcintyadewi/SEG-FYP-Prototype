@@ -3651,12 +3651,14 @@ const slotTxt = r => r && r.s && r.e ? `${r.s.replace(':','')}-${r.e.replace(':'
 const altTxt  = r => r && r.as && r.ae ? `${r.as.replace(':','')}-${r.ae.replace(':','')}` : '-';
 const isGrView = v => ['present','presentSetup','timeslot','grNotify','grNotifyLog'].includes(v);
 /* a path is ready once its 1st Assessment dates and assessors are saved */
-const pathReady = k => !!S.gr.paths[k].p1;
+/* a path is done once its presentation set up and every student's time slot are saved */
+const pathDone = p => !!p.p1 && !!p.t1 && p.students.every(s=>p.t1[s.adm]?.s && p.t1[s.adm]?.e);
+const pathReady = k => pathDone(S.gr.paths[k]);
 /* the schedule students receive: only what is saved, and only once every student has a slot */
 function grScheduleSaved(){
   const p=GP();
   if(!firstOn()) return true;
-  return !!p.p1 && !!p.t1 && p.students.every(s=>p.t1[s.adm]?.s && p.t1[s.adm]?.e);
+  return pathDone(p);
 }
 
 /* ---------- Presentation Set Up (main) ---------- */
