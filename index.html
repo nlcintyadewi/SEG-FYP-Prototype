@@ -192,17 +192,6 @@ th+th,td+td{padding-left:12px}
 /* prototype-only stand-ins, marked so they are not read as part of the application */
 .protorow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;
   border-top:1px dashed var(--neutral);padding-top:var(--s-lg)}
-/* the Director's final approval, and what it closed off */
-.finalbox{background:var(--okbg);border:1px solid var(--okbd);border-radius:var(--r);
-  padding:var(--s-lg) var(--s-xl);display:flex;flex-direction:column;gap:var(--s-lg)}
-.final-t{display:flex;align-items:center;gap:10px;font-size:var(--t-h4);font-weight:700;color:var(--oktx)}
-.final-t svg{flex:0 0 auto}
-.final-l{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px var(--s-xl)}
-.final-l div{min-width:0}
-.final-l dt{font-size:var(--t-tiny);color:var(--anthracite)}
-.final-l dd{margin:2px 0 0;font-size:var(--t-body);font-weight:600;color:var(--black)}
-.finalbox .btn{align-self:flex-start;background:#fff}
-
 .protonote{font-size:var(--t-tiny);color:var(--grey2)}
 .crumb{display:flex;gap:16px;align-items:center;font-size:16px}
 .crumb button{background:none;border:0;padding:0;cursor:pointer;font-family:var(--f);
@@ -616,6 +605,10 @@ const OPT = {
 
 const FYPC_REMARK = 'The proposed budget of $4,200 exceeds the per-project cap for this diploma. '
   + 'Please revise the budget breakdown and clarify why the additional fund is required.';
+const DIP_RS_REMARK = 'Budget breakdown revised to stay within the per-project cap and the additional fund request justified. Please review again.';
+const REQ_RS_REMARK = 'Covering memo corrected and both attachments generated again after rejection.';
+/* a diploma reaches the FYP Coordinator collated by its Course Manager */
+function dipCollated(){ return h('ok','Collated by Course Manager','Tan Wai','26 Aug 2026 \u00b7 10:05'); }
 const AM_REMARK = 'The cost centre quoted in the covering memo does not match the one approved for AY2026. '
   + 'Please correct the memo and resubmit.';
 
@@ -633,15 +626,17 @@ function seed(){
     diplomas:[
       { sn:1,  code:'DADE', live:true },
       { sn:2,  code:'DADM', projects:15, budget:4500, status:'Rejected', remark:FYPC_REMARK,
-        history:[h('no','Rejected by FYP Coordinator',FYPC.name,'27 Aug 2026 \u00b7 14:20',FYPC_REMARK)] },
-      { sn:3,  code:'DASM', projects:30, budget:6000, status:'Return submitted', history:null },
-      { sn:4,  code:'DBME', projects:25, budget:5200, status:'Submitted', history:null },
-      { sn:5,  code:'DEB',  projects:18, budget:4800, status:'Submitted', history:null },
-      { sn:6,  code:'DECE', projects:22, budget:5300, status:'Submitted', history:null },
-      { sn:7,  code:'DIME', projects:27, budget:5700, status:'Submitted', history:null },
-      { sn:8,  code:'DNMS', projects:12, budget:4400, status:'Submitted', history:null },
-      { sn:9,  code:'DAAT', projects:19, budget:4900, status:'Submitted', history:null },
-      { sn:10, code:'DRM',  projects:16, budget:4600, status:'Submitted', history:null }
+        history:[dipCollated(), h('no','Rejected by FYP Coordinator',FYPC.name,'27 Aug 2026 \u00b7 14:20',FYPC_REMARK)] },
+      { sn:3,  code:'DASM', projects:30, budget:6000, status:'Return submitted',
+        history:[dipCollated(), h('no','Rejected by FYP Coordinator',FYPC.name,'27 Aug 2026 \u00b7 14:20',FYPC_REMARK),
+                 h('ok','Return Submitted by Course Manager','Tan Wai','28 Aug 2026 \u00b7 09:30',DIP_RS_REMARK)] },
+      { sn:4,  code:'DBME', projects:25, budget:5200, status:'Submitted', history:[dipCollated()] },
+      { sn:5,  code:'DEB',  projects:18, budget:4800, status:'Submitted', history:[dipCollated()] },
+      { sn:6,  code:'DECE', projects:22, budget:5300, status:'Submitted', history:[dipCollated()] },
+      { sn:7,  code:'DIME', projects:27, budget:5700, status:'Submitted', history:[dipCollated()] },
+      { sn:8,  code:'DNMS', projects:12, budget:4400, status:'Submitted', history:[dipCollated()] },
+      { sn:9,  code:'DAAT', projects:19, budget:4900, status:'Submitted', history:[dipCollated()] },
+      { sn:10, code:'DRM',  projects:16, budget:4600, status:'Submitted', history:[dipCollated()] }
     ],
     fund:{ amendOpen:true, openDip:null, collated:false,
            filters:{ q:'', ay:'2026/2027', sem:'Semester 1' },
@@ -933,11 +928,10 @@ function renderTop(){
   const t=$('#topbar');
   if(S.view==='fund'){
     const tt=dipTotals(), why=collateBlocker();
-    /* once a request has been raised the button keeps its collated label, but it
-       stays live: rejecting a diploma afterwards means collating the corrected
-       figures again before the request can go back up the chain */
-    const done = !!S.fund.request;
-    const ok = collatable();
+    /* once a request has been submitted the button is locked as collated; it opens
+       again only when an approver rejects the request, so it can be return submitted */
+    const done = fundSubmitted();
+    const ok = collatable() && !done;
     t.innerHTML=`
       <div class="tb-left"><div>
         <div class="tb-title">Fund Approval</div>
@@ -945,9 +939,9 @@ function renderTop(){
           &middot; AY ${esc(S.fund.filters.ay)} &middot; ${esc(S.fund.filters.sem)}</div>
       </div></div>
       <div class="tb-actions">
-        <button class="btn ${!ok?'':done?'btn-outline':'btn-primary'}" ${ok?'':'disabled'} id="collateAllBtn"
-          title="${ok?(done?'Collate the corrected figures again'
-                           :'Approve every diploma and open the school-wide collation'):esc(why)}"
+        <button class="btn ${ok?'btn-primary':''}" ${ok?'':'disabled'} id="collateAllBtn"
+          title="${ok?'Approve every diploma and open the school-wide collation'
+                     :done?'Already collated and submitted':esc(why)}"
           onclick="approveAllAndCollate()">${I.ok}${done?'Approved and Collated':'Approved and Collate All'}</button>
         <button class="btn btn-outline" onclick="outOfScope('Export')">${I.export}Export</button>
       </div>`;
@@ -965,6 +959,8 @@ function renderTop(){
         </div>
       </div>
       <div class="tb-actions">
+        ${S.role==='FYPC' && d.status==='Return submitted'
+          ?`<button class="btn btn-primary" onclick="doDipApprove()">Approve</button>`:''}
         <button class="btn btn-danger" ${canReject?'':'disabled'}
           title="${canReject?'Reject this diploma\'s fund request':'Already rejected'}"
           onclick="openDipReject()">Reject</button>
@@ -1054,7 +1050,7 @@ function renderTop(){
         ${cm?`<button class="btn btn-outline" onclick="outOfScope('Project Target')">Project Target</button>`:''}
         <button class="btn ${canCollate?'btn-outline':''}" ${canCollate?'':'disabled'}
           id="collateBtn" title="${canCollate?(cm?'Collate all proposals to the Diploma Director':'Collate all proposals to the Course Manager'):why}"
-          onclick="collateAll()">Collate all</button>
+          onclick="collateAll()">${!cm && S.collated?'Collated':'Collate all'}</button>
         ${cm?'':(()=>{ const ready=notifyUnlocked();
           return `<button class="btn ${ready?'btn-outline':''}" ${ready?'':'disabled'} id="notifyBtn"
             title="${ready?'Send the approved project list to your students'
@@ -1092,11 +1088,10 @@ function renderTop(){
   } else if(S.view==='rubric' || S.view==='rubricLog'){
     t.innerHTML=`<div class="tb-left"><div class="tb-title">Rubric Assessment</div></div><div class="tb-actions"></div>`;
   } else if(S.view==='present'){
-    /* GR notifies students of the 1st Assessment; only the Unit Leader exports the schedule */
+    /* GR notifies students of the 1st Assessment, the Unit Leader of the 2nd; only the Unit Leader exports */
     t.innerHTML=`<div class="tb-left"><div class="tb-title">Presentation Set Up</div></div>
-      <div class="tb-actions">${S.role==='UL'
-        ? `<button class="btn btn-outline" onclick="exportSchedule()">${I.export}Export</button>`
-        : `<button class="btn btn-outline" ${grScheduleSaved()?'':'disabled'} onclick="openGrNotify()">${I.bell}Notify Student</button>`}</div>`;
+      <div class="tb-actions"><button class="btn btn-outline" ${grScheduleSaved()?'':'disabled'} onclick="openGrNotify()">${I.bell}Notify Student</button>
+        ${S.role==='UL'?`<button class="btn btn-outline" onclick="exportSchedule()">${I.export}Export</button>`:''}</div>`;
   } else if(S.view==='presentSetup'){
     t.innerHTML=`<div class="tb-left">
         <button class="backbtn" aria-label="Back" onclick="leavePresentSetup()">${I.back}</button>
@@ -2003,6 +1998,10 @@ function openDDApprove(){
 function doDDApprove(){
   const me=actor(), r=S.cm.request;
   r.status='Approved';
+  /* DADE now reaches the FYP Coordinator: first time as collated, after a rejection as return submitted */
+  const dade=dip('DADE'), back=dade.status==='Rejected'||dade.wasRejected;
+  dade.history=(dade.history||[]).concat([h('ok', back?'Return Submitted by Course Manager':'Collated by Course Manager',
+    CM.name, r.history[0].when, back?DIP_RS_REMARK:undefined)]);
   r.history.push(h('ok','Approved by '+me.role, me.name, stamp()));
   S.proposals.forEach(p=>{
     p.history.push(h('ok','Approved by '+me.role, me.name, stamp()));
@@ -2212,6 +2211,7 @@ function renderFundDetail(){
   const all=dipProjects(d.code);
   const rows=all.filter(p=>(!q||p.title.toLowerCase().includes(q)) && (f.cat==='All CAT'||p.cat===f.cat));
   const rejected = d.status==='Rejected';
+  const reviewed = hist.some(e=>e.kind==='no');      /* rejected at least once: its history stays in view */
 
   $('#content').innerHTML=`
   <div class="crumb">
@@ -2219,11 +2219,11 @@ function renderFundDetail(){
     <span class="sep">/</span><span class="cur">${esc(d.code)} Fund Approval Details</span>
   </div>
 
-  ${rejected&&last?`
+  ${reviewed?`
   <div class="card statcard">
     <div class="statrow">
       <div class="statline">
-        <span class="badge">${I.noBig}</span>
+        <span class="badge">${last.kind==='ok'?I.okBig:I.noBig}</span>
         <div>
           <div class="stat-t">${esc(last.title)}</div>
           <div class="stat-s">${esc(last.who)} - ${esc(last.when)}</div>
@@ -2235,7 +2235,7 @@ function renderFundDetail(){
       <span class="fieldlbl">Remarks</span>
       <div class="ro one" title="${esc(last.remark)}">${esc(last.remark)}</div>
     </div>`:''}
-    <div class="protorow">
+    ${rejected?`<div class="protorow">
       <button class="btn btn-primary"
         title="Clear the rejection and put ${esc(d.code)} back in the queue as accepted"
         onclick="simulateDipApprove('${d.code}')">Approve</button>
@@ -2247,7 +2247,7 @@ function renderFundDetail(){
       <span class="protonote">prototype only &mdash; ${d.code==='DADE'
         ? 'skips the Unit Leader, Course Manager and Deputy Director round trip'
         : esc(d.code)+' has no Unit Leader queue here'}</span>
-    </div>
+    </div>`:''}
   </div>`:''}
 
   <div class="card">
@@ -2370,14 +2370,25 @@ function doDipReject(){
                     : 'The Unit Leader and Course Manager have been notified.','bad');
 }
 
+/* accept the amended figures of a diploma that came back as Return submitted */
+function doDipApprove(){
+  const code=S.fund.openDip, d=dip(code);
+  if(S.role!=='FYPC' || !d || dipOf(code).status!=='Return submitted') return;
+  d.status = d.live ? null : 'Submitted';
+  d.remark=''; d.wasRejected=false;
+  d.history=(d.history||[]).concat([h('ok','Approved by FYP Coordinator',actor().name,stamp())]);
+  go('fund');
+  banner(`${code} approved`,'','good');
+}
+
 /* prototype shortcut: clear a rejection without walking the amendment round trip.
    For DADE the upstream records are put back too, so the chain stays consistent. */
 function simulateDipApprove(code){
   const d=dip(code); if(!d) return;
   /* DADE derives its status from the live chain, so clearing it is enough;
      the others store theirs outright and need a value. */
-  d.status = d.live ? null : 'Return submitted';
-  d.remark=''; d.wasRejected=true;
+  d.status = d.live ? null : 'Submitted';
+  d.remark=''; d.wasRejected=false;
   d.history=(d.history||[]).concat([h('ok','Approved by FYP Coordinator',FYPC.name,stamp())]);
   if(code==='DADE'){
     S.proposals.forEach(p=>{
@@ -2403,14 +2414,16 @@ function simulateAmend(code){
   const d=dip(code);
   if(!d || !S.fund.amendOpen) return;
   d.status='Return submitted'; d.remark='';
-  d.history=(d.history||[]).concat([h('ok','Resubmitted by Course Manager','Tan Wai',stamp())]);
+  d.history=(d.history||[]).concat([h('ok','Return Submitted by Course Manager','Tan Wai',stamp(),DIP_RS_REMARK)]);
   go('fund');
   banner(`${code} resubmitted`,'The amended figures are back in your review queue.','good');
 }
 
 /* ---------- approve every diploma and collate ---------- */
+/* a request is out for approval, or already approved */
+const fundSubmitted = () => !!S.fund.request && S.fund.request.status!=='Rejected';
 function approveAllAndCollate(){
-  if(!collatable()) return;
+  if(!collatable() || fundSubmitted()) return;
   const again = !!S.fund.request;
   S.diplomas.forEach(d=>{
     d.history=(d.history||[]).concat([h('ok','Approved by FYP Coordinator',actor().name,stamp())]);
@@ -2608,7 +2621,7 @@ function submitFundRequest(){
   const t=dipTotals(), prev=S.fund.request, returning=!!prev;
   const hist=(prev?prev.history:[]).concat(
     [h('ok', returning?'Return Submitted by FYP Coordinator':'Collated by FYP Coordinator',
-        actor().name, stamp())]);
+        actor().name, stamp(), returning?REQ_RS_REMARK:undefined)]);
   S.fund.request={
     id: prev?prev.id:'FR-AY2627-S1-001',
     sender: FYPC.name.split(' ')[0],
@@ -2856,7 +2869,7 @@ function toggleRteMenu(id){
   document.querySelectorAll('.rte-menu').forEach(m=>{ if(m.id!==id) m.hidden=true; });
   const m=$('#'+id); if(m) m.hidden=!m.hidden;
 }
-const curN = () => S.view==='grNotify' ? S.gr.notify : S.notify;
+const curN = () => S.view==='grNotify' ? GN() : S.notify;
 const curSync = () => S.view==='grNotify' ? grSyncSubmit() : syncNotifySubmit();
 function nsSave(){ const box=$('#nsBox'); if(!box) return;
   curN().message=box.innerHTML; curSync(); }
@@ -3033,7 +3046,7 @@ function fundMail(subject, detail, recipients){
 function requestStatusLabel(r){
   if(!r) return '';
   if(r.status==='Approved') return 'Approved by Director';
-  if(r.status==='Rejected') return 'Rejected';
+  if(r.status==='Rejected' || r.status==='Return Submitted') return r.status;
   const done = r.history.filter(e=>e.kind==='ok' && e.title.startsWith('Approved by'));
   return done.length ? done[done.length-1].title : r.status;
 }
@@ -3136,20 +3149,6 @@ function renderFundReqDetail(){
     ${last.remark?`<div>
       <span class="fieldlbl">Remarks</span>
       <div class="ro one" title="${esc(last.remark)}">${esc(last.remark)}</div>
-    </div>`:''}
-    ${r.status==='Approved'?`
-    <div class="finalbox">
-      <div class="final-t">${I.okBig}<span>Fund Request Fully Approved</span></div>
-      <dl class="final-l">
-        <div><dt>Approved by</dt><dd>${esc(DIR.role)} &middot; ${esc(DIR.name)}</dd></div>
-        <div><dt>Approved at</dt><dd>${esc(r.approvedAt||r.modified)}</dd></div>
-        <div><dt>Academic Year</dt><dd>${esc(r.ay)} &middot; ${esc(r.sem)}</dd></div>
-        <div><dt>Total approved fund</dt><dd>${money(r.budget)}</dd></div>
-        <div><dt>Fund status</dt><dd class="st-Approved">${esc(S.fund.readiness||'Ready for Finance')}</dd></div>
-        <div><dt>Project submission</dt><dd class="st-Rejected">Closed</dd></div>
-        <div><dt>Unit Leader notifications</dt><dd class="st-Approved">Sent to ${S.diplomas.length} diplomas</dd></div>
-      </dl>
-      <button class="btn btn-outline" onclick="go('${fundHome()}')">Back to Fund Approval</button>
     </div>`:''}
     ${(S.role==='FYPC' && r.status==='Rejected')?`<div class="protorow">
       <button class="btn btn-outline" onclick="correctFundRequest()">Correct and resubmit</button>
@@ -3716,9 +3715,10 @@ const pathReady = k => pathDone(S.gr.paths[k], tabKey(ownTab()));
 /* the Unit Leader's 2nd Assessment period */
 const UL_PERIOD = {start:'2026-09-17', end:'2026-12-01'};
 /* the schedule students receive: only what is saved, and only once every student has a slot */
+const notifyFirst = () => S.role!=='UL' && firstOn();   /* the Unit Leader sends the 2nd Assessment */
 function grScheduleSaved(){
   const p=GP();
-  return firstOn() ? pathDone(p,1) : pathDone(p,2);
+  return notifyFirst() ? pathDone(p,1) : pathDone(p,2);
 }
 
 /* ---------- Presentation Set Up (main) ---------- */
@@ -3889,8 +3889,9 @@ function openTimeslot(){
   const t={}; p.students.forEach(s=>{ t[s.adm]={...(p['t'+n]?.[s.adm]||{s:'',e:'',as:'',ae:''})}; });
   g.tdraft={ t, order:p['t'+n+'order'] ? p['t'+n+'order'].slice() : p.students.map(s=>s.adm) };
   go('timeslot');
-  /* the interval is set up first; the table follows once slots are generated */
-  if(canEditTab(g.ttab)) openGenerate(true);
+  /* the interval is set up first; once slots are saved the table opens directly for editing */
+  const hasSlots=p.students.some(s=>p['t'+n]?.[s.adm]?.s);
+  if(canEditTab(g.ttab) && !hasSlots) openGenerate(true);
 }
 function setTtab(i){ if(i===0 && !firstOn()) return; G().ttab=i; render(); }
 function timeInp(adm,k,val,ro){
@@ -4033,7 +4034,8 @@ async function saveFile(name, text){
 }
 
 /* ---------- D2.4 Notify Student - Presentation Slot ---------- */
-const GN = () => S.gr.notify;
+/* the Unit Leader and the GR each keep their own draft and log */
+const GN = () => S.role==='UL' ? (S.gr.notifyUL || (S.gr.notifyUL = grNotifySeed())) : S.gr.notify;
 const grRecipients = () => GP().students;
 const grNotifyText = () => (GN().message||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').trim();
 function openGrNotify(){ if(!grScheduleSaved()) return; go('grNotify'); }
@@ -4101,7 +4103,7 @@ function grSyncSubmit(){
 }
 /* the schedule each student receives, taken from what is saved */
 function grScheduleSnapshot(){
-  const p=GP(), useFirst=firstOn();
+  const p=GP(), useFirst=notifyFirst();
   const pr = useFirst ? p.p1 : p.p2, ts = useFirst ? p.t1 : p.t2;
   return { path:S.gr.path, assessment: useFirst?'1st Assessment':'2nd Assessment',
     date:pr.date, altDate:pr.altDate, venue:pr.loc, assessors:pr.a.slice(), altAssessors:pr.altA.slice(),
@@ -4140,7 +4142,7 @@ function openGrStudentList(){
 }
 function grDraftEmpty(){ const n=GN();
   return n.subject===grNotifySeed().subject && !grNotifyText() && n.attach.state==='none'; }
-function clearGrDraft(){ const n=GN(), f=grNotifySeed(); n.subject=f.subject; n.message=''; n.attach=f.attach; }
+function clearGrDraft(n=GN()){ const f=grNotifySeed(); n.subject=f.subject; n.message=''; n.attach=f.attach; }
 function cancelGrNotify(){
   if(grDraftEmpty()){ go('present'); return; }
   layer(`<div class="scrim" onclick="if(event.target===this)closeLayer()">
@@ -4163,10 +4165,10 @@ function submitGrNotify(){
               schedule:snap, recipients:grRecipients().length };
   renderGrNotify();
   setTimeout(()=>{
-    if(S.gr.notify!==n) return;
+    if(S.gr.notify!==n && S.gr.notifyUL!==n) return;
     n.sending=false;
     if(n.failSend){
-      rec.status='Failed'; n.log.push(rec); clearGrDraft(); go('present');
+      rec.status='Failed'; n.log.push(rec); clearGrDraft(n); go('present');
       banner('Notification failed to send','No student received it.','bad');
       return;
     }
@@ -4176,7 +4178,7 @@ function submitGrNotify(){
       email:`${r.adm.toLowerCase()}@mymail.nyp.edu.sg`, role:`Student · Path ${snap.path}`,
       project:`${snap.assessment} · ${shortDate(snap.date)} ${r.start}–${r.end} · ${snap.venue} · Panel: ${snap.assessors.join(', ')}`,
       subject:rec.subject }));
-    clearGrDraft(); go('present');
+    clearGrDraft(n); go('present');
     banner('Students notified',`${rec.recipients} students received their presentation slot.`,'good');
   },900);
 }
@@ -4541,7 +4543,7 @@ function supCompute(adm,type,scores){
   supRows(type).forEach(r=>{ const k=supKey(r);
     [1,2].forEach(n=>{
       if(r.pres){ const v=supPres(adm,r,n); if(v!==''){ q+=+v; qm+=5; } }
-      else if(n===1?r.e1:r.e2){ p+=+(scores[k]?.[n-1]||0); pm+=5; }
+      else if((n===1?r.e1:r.e2) && scores[k]?.[n-1]){ p+=+scores[k][n-1]; pm+=5; }   /* an assessment not entered yet is left out */
     }); });
   const r1=x=>Math.round(x*10)/10;
   return {proj: pm? r1(p/pm*75):0, pres: qm? r1(q/qm*25):0};
@@ -4636,9 +4638,12 @@ function openSupForm(adm){
 const supDirty = () => { const d=SP()?.draft; return !!d && JSON.stringify(d.byType)!==d.init; };
 const supStudent = () => SUP_STUDENTS.find(x=>x.adm===SP().draft.adm);
 const supCell = (k,n) => SP().draft.byType[SP().draft.type][k]?.[n-1] || '';
-/* every score the Supervisor is allowed to give is filled in */
-const supFull = () => { const d=SP().draft; return !!d.type && supRows(d.type).every(r=>
-  (!r.e1 || supCell(supKey(r),1)!=='') && (!r.e2 || supCell(supKey(r),2)!=='')); };
+/* the 1st Assessment is complete, and the 2nd is either complete or not started;
+   with the 1st Assessment switched off, the 2nd has to be complete */
+const supFull = () => { const d=SP().draft; if(!d.type) return false;
+  const rows=supRows(d.type), a=rows.filter(r=>r.e1), b=rows.filter(r=>r.e2);
+  const n2=b.filter(r=>supCell(supKey(r),2)!=='').length;
+  return a.every(r=>supCell(supKey(r),1)!=='') && (n2===b.length || (a.length>0 && n2===0)); };
 const supAny = () => { const d=SP().draft; return !!d.type && Object.values(d.byType[d.type]).some(v=>v.some(x=>x!=='')); };
 function supSetType(v){ const d=SP().draft; d.type=v; d.comp=null; renderSupForm(); }
 function supSetScore(i,n,v){
@@ -4817,11 +4822,11 @@ function renderFooter(){
       PDF generation: <b class="${S.notify.failGen?'closed':''}">${S.notify.failGen?'FAILS':'SUCCEEDS'}</b></button>
     <button class="pb-btn" onclick="toggleNotifyFail('failSend')" title="Make the next send fail or succeed">
       Delivery: <b class="${S.notify.failSend?'closed':''}">${S.notify.failSend?'FAILS':'SUCCEEDS'}</b></button>`
-    : (S.role==='GR' && (S.view==='grNotify'||S.view==='grNotifyLog')) ? `
+    : ((S.role==='GR'||S.role==='UL') && (S.view==='grNotify'||S.view==='grNotifyLog')) ? `
     <button class="pb-btn" onclick="toggleGrFail('failGen')" title="Make the next PDF generation fail or succeed">
-      PDF generation: <b class="${S.gr.notify.failGen?'closed':''}">${S.gr.notify.failGen?'FAILS':'SUCCEEDS'}</b></button>
+      PDF generation: <b class="${GN().failGen?'closed':''}">${GN().failGen?'FAILS':'SUCCEEDS'}</b></button>
     <button class="pb-btn" onclick="toggleGrFail('failSend')" title="Make the next send fail or succeed">
-      Delivery: <b class="${S.gr.notify.failSend?'closed':''}">${S.gr.notify.failSend?'FAILS':'SUCCEEDS'}</b></button>`
+      Delivery: <b class="${GN().failSend?'closed':''}">${GN().failSend?'FAILS':'SUCCEEDS'}</b></button>`
     : (S.view==='saList' && SA_ROLES.includes(S.role)) ? `
     <button class="pb-btn" onclick="toggleSaAvail()" title="Show the list with or without students to assess">
       Student Availability: <b class="${SA().avail?'':'closed'}">${SA().avail?'Students Available':'No Students Available'}</b></button>`
