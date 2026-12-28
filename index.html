@@ -82,7 +82,7 @@ button{font-family:inherit}
   padding:8px 16px 8px 28px;font-size:14px;font-weight:600;color:var(--grey);cursor:pointer;font-family:var(--f)}
 .ni.sub{padding-left:52px}
 .ni:hover{background:#f6f7fb}
-.ni.active{color:var(--brand);border-left:3px solid var(--link);padding-left:49px}
+.ni.active{color:var(--brand);border-left:3px solid var(--link);padding-left:25px}
 .ni.parent{color:var(--brand)}
 .nsub[hidden]{display:none}
 .ni.active.sub{padding-left:49px}
@@ -448,6 +448,68 @@ button.chip:hover{background:#f2f6fc}
   padding:12px;margin-bottom:12px;font-size:14px}
 .sc-sum span{color:var(--anthracite);font-weight:600}
 .sc-sum em{font-style:normal;font-weight:400;margin-left:8px}
+.sm-tbl{min-width:1300px}
+.sm-tbl tbody tr{cursor:pointer}
+.sm-tbl tbody tr:focus-visible{outline:2px solid var(--primary);outline-offset:-2px}
+.sm-tbl tbody tr.on{background:#efeff4}
+.sm-acts{display:flex;gap:12px;margin-bottom:16px}
+.sm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.sm-wide{grid-column:1/-1}
+.sm-foot{margin-top:16px}
+/* E2 Import Student */
+.si-row{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:20px}
+.si-row p{margin:0 0 6px;font-size:14px;color:var(--grey)}
+.si-err{margin-bottom:16px}
+/* F2 Notification Management */
+#roleSel{text-overflow:ellipsis}
+.nt-tbl{min-width:900px}
+.nt-act{width:auto;overflow:visible;font-weight:600}
+.nt-col{display:flex;flex-direction:column;gap:20px;min-width:0}
+.nt-pad{padding:20px}
+.nt-info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:20px;border:1px solid var(--primary);
+  border-radius:6px;background:#fafdff;font-size:14px;color:#333}
+.nt-info>div{display:flex;flex-direction:column;gap:20px}
+.nt-info span{display:block;color:#757575;font-weight:600}
+.nt-info b{font-weight:600}
+.nt-info p{margin:0}
+.nt-form{display:flex;flex-direction:column}
+.nt-form label{font-size:16px;font-weight:600;padding:0 4px 8px;color:var(--black)}
+.nt-form .ta{margin-bottom:16px;resize:vertical;font-size:16px;line-height:1.35}
+.nt-vars{position:sticky;top:0}
+.nt-vars .ns-varbox{height:calc(100vh - 290px);min-height:320px;overflow-y:auto}
+.nt-sel{flex:0 0 280px}
+.nt-Sent{color:var(--green)}
+.nt-Failed{color:var(--red)}
+.nt-sender{font-size:14px!important}
+.nt-subj{font-size:16px}
+.nt-detail .nt-msg{border:1px solid var(--neutral);border-radius:var(--r);overflow-wrap:anywhere}
+.nt-msg p{margin:0 0 16px}
+@media (max-width:1180px){.nt-vars{position:static}.nt-vars .ns-varbox{height:auto}.nt-sel{flex:1 1 200px}}
+/* F1 Home */
+.hm-now{font-size:18px;font-weight:600;color:#000}
+.hm-top{display:grid;grid-template-columns:minmax(0,720fr) minmax(0,352fr);gap:20px}
+.hm-top .card{height:168px}
+.hm-figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.hm-figs div{border:1px solid var(--neutral);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:8px}
+.hm-figs span{font-size:14px;font-weight:600;color:var(--grey)}
+.hm-figs b{font-size:24px;font-weight:600;line-height:32px;color:#000}
+.hm-cats{overflow:hidden}
+.hm-head{display:flex;justify-content:space-between;align-items:flex-start}
+.hm-head .cardtitle{margin-bottom:8px}
+.hm-head button{background:none;border:0;padding:2px;cursor:pointer;color:var(--black);display:flex}
+.hm-cat{height:40px;margin-bottom:8px;font-size:14px;color:var(--black)}
+.hm-cat>div:first-child{display:flex;justify-content:space-between;padding:4px 12px 8px 0}
+.hm-bar{height:5px;background:#efeff4}
+.hm-bar i{display:block;height:100%;background:var(--brand)}
+/* as tall as its table; on a shorter screen it stops 24px from the bottom (20px page padding + 4px) and the rows scroll inside */
+.hm-hug{flex:0 1 auto;min-height:290px;display:flex;flex-direction:column;margin-bottom:4px}
+.hm-scroll{flex:0 1 auto;min-height:0;overflow:auto}
+.hm-scroll thead th{position:sticky;top:0}
+.hm-wide{min-width:1040px}
+.hm-wide th+th,.hm-wide td+td{padding-left:8px}
+@media (max-width:980px){.hm-top{grid-template-columns:minmax(0,1fr)}.hm-top .card:first-child{height:auto}.hm-figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#stRemarks[disabled]{background:#f2f2f5;color:var(--grey2);cursor:not-allowed}
+.si-why{margin-top:4px;color:var(--error)}
 .sc-tbl{min-width:1000px}
 .sc-filters{flex-wrap:wrap}
 .sc-filters .fgrow:first-child{min-width:240px}
@@ -591,7 +653,8 @@ const DIC  = {name:'Dominic Halvorson', email:'dominic@nyp.edu.sg', role:'Direct
 const DIR  = {name:'Ananta Noer',       email:'ananta@nyp.edu.sg',  role:'Director'};
 const GR   = {name:'Edwin Goodwin',     email:'edwin@nyp.edu.sg',   role:'Group Representative'};
 const SUP  = {name:'Chloe Tan Shi Min', email:'chloe.tan@nyp.edu.sg', role:'Supervisor'};
-const PEOPLE = {UL:UL, CM:CM, DD:DD, FYPC:FYPC, AM:AM, DIC:DIC, DIR:DIR, GR:GR, SUP:SUP};
+const ADM  = {name:'Muhammad Rifqi bin Azman', email:'muhammad@nyp.edu.sg', role:'System Administrator'};
+const PEOPLE = {ADM:ADM, UL:UL, CM:CM, DD:DD, FYPC:FYPC, AM:AM, DIC:DIC, DIR:DIR, GR:GR, SUP:SUP};
 const actor = () => PEOPLE[S.role] || UL;
 /* both director roles do the same job; only the name on the record differs */
 const isDD  = () => S.role==='DD';
@@ -639,19 +702,19 @@ function seed(){
        diplomas arrive from Course Managers this prototype does not model, so they
        are seeded in the states the Figma frame draws. */
     diplomas:[
-      { sn:1,  code:'DADE', live:true },
-      { sn:2,  code:'DADM', projects:15, budget:4500, status:'Rejected', remark:FYPC_REMARK,
+      { sn:1,  code:'DADE', target:30, live:true },
+      { sn:2,  code:'DADM', target:28, projects:15, budget:4500, status:'Rejected', remark:FYPC_REMARK,
         history:[dipCollated(), h('no','Rejected by FYP Coordinator',FYPC.name,'27 Aug 2026 \u00b7 14:20',FYPC_REMARK)] },
-      { sn:3,  code:'DASM', projects:30, budget:6000, status:'Return submitted',
+      { sn:3,  code:'DASM', target:35, projects:30, budget:6000, status:'Return submitted',
         history:[dipCollated(), h('no','Rejected by FYP Coordinator',FYPC.name,'27 Aug 2026 \u00b7 14:20',FYPC_REMARK),
                  h('ok','Return Submitted by Course Manager','Tan Wai','28 Aug 2026 \u00b7 09:30',DIP_RS_REMARK)] },
-      { sn:4,  code:'DBME', projects:25, budget:5200, status:'Submitted', history:[dipCollated()] },
-      { sn:5,  code:'DEB',  projects:18, budget:4800, status:'Submitted', history:[dipCollated()] },
-      { sn:6,  code:'DECE', projects:22, budget:5300, status:'Submitted', history:[dipCollated()] },
-      { sn:7,  code:'DIME', projects:27, budget:5700, status:'Submitted', history:[dipCollated()] },
-      { sn:8,  code:'DNMS', projects:12, budget:4400, status:'Submitted', history:[dipCollated()] },
-      { sn:9,  code:'DAAT', projects:19, budget:4900, status:'Submitted', history:[dipCollated()] },
-      { sn:10, code:'DRM',  projects:16, budget:4600, status:'Submitted', history:[dipCollated()] }
+      { sn:4,  code:'DBME', target:25, projects:25, budget:5200, status:'Submitted', history:[dipCollated()] },
+      { sn:5,  code:'DEB',  target:32, projects:18, budget:4800, status:'Submitted', history:[dipCollated()] },
+      { sn:6,  code:'DECE', target:27, projects:22, budget:5300, status:'Submitted', history:[dipCollated()] },
+      { sn:7,  code:'DIME', target:30, projects:27, budget:5700, status:'Submitted', history:[dipCollated()] },
+      { sn:8,  code:'DNMS', target:22, projects:12, budget:4400, status:'Submitted', history:[dipCollated()] },
+      { sn:9,  code:'DAAT', target:25, projects:19, budget:4900, status:'Submitted', history:[dipCollated()] },
+      { sn:10, code:'DRM',  target:20, projects:16, budget:4600, status:'Submitted', history:[dipCollated()] }
     ],
     fund:{ amendOpen:true, openDip:null, collated:false,
            filters:{ q:'', ay:'2026/2027', sem:'Semester 1' },
@@ -664,7 +727,7 @@ function seed(){
          summary:'', submittedToDD:false, request:null,
          log:[ {date:'26/05/2026', status:'Failed',   reason:'Failed to generate attachment'},
                {date:'25/05/2026', status:'Complete', reason:'-'} ] },
-    notifications:[],
+    notifications:ntLogSeed(), // F2: everything sent, by the system or by hand
     notify:notifySeed(),       // B5: the Unit Leader's notification to students
     assess:assessSeed(),       // D1: the FYP Coordinator's assessment set-up
     gr:grSeed(),               // D2: the Group Representative's presentation set-up
@@ -789,10 +852,10 @@ function banner(text, sub, kind){
 function clearBanner(){ clearTimeout(bannerTimer); $('#bannerSlot').innerHTML=''; }
 
 /* ---------- simulated e-mail ---------- */
-function sendMail(p, subject, recipients){
-  recipients.forEach(r=>S.notifications.unshift({
-    when:stamp(), to:r.name, email:r.email, role:r.role, project:p.title, subject
-  }));
+function sendMail(p, subject, recipients, tpl, reason){
+  const {ay,sem}=homeNow();
+  ntLogSystem({ tpl, dip:UL_DIP, to:recipients, subject, detail:p.title,
+    vals:{...ntCommon({dip:UL_DIP,ay,sem}), Supervisor_Name:p.supervisor, ProjectTitle:p.title, ProposalTitle:p.title, RejectionReason:reason} });
 }
 
 /* ============================================================
@@ -807,8 +870,10 @@ const NAV_HOME = {             /* which menu entry each page belongs to */
   fund:'fund', fundDetail:'fund', fundCollation:'fund', fundGenlog:'fund',
   fundReq:'fundReq', fundReqDetail:'fundReq',
   assess:'assess', assessCat:'assess', assessWeight:'assess', rubric:'assess', rubricLog:'assess',
-  log:'log', diploma:'diploma',
-  saList:'saList', saForm:'saList', supList:'supList', supForm:'supList', scList:'scList', scDetail:'scList',
+  log:'log', logDetail:'log', ntList:'ntList', ntEdit:'ntList', diploma:'diploma',
+  saList:'saList', saForm:'saList', supList:'supList', supForm:'supList', scList:'scList', scDetail:'scList', smList:'smList', smForm:'smList', smImport:'smList', smLog:'smList',
+  home:'home',
+  stList:'stList', stForm:'stList', stNotify:'stList',
   present:'present', presentSetup:'present', timeslot:'present', grNotify:'present', grNotifyLog:'present'
 };
 const navPage = () => NAV_HOME[S.view] || S.view;
@@ -817,46 +882,55 @@ const M = (label,o={},kids=[]) => ({label, ...o, kids});
 function navMenus(){
   const project = kids => M('Project',{icon:I.folder,chev:1},kids);
   if(isApprover()) return [
-    M('Home',{icon:I.home}),
+    M('Home',{icon:I.home,page:'home'}),
     project([M('Browse All Submission'),M('Fund Approval',{page:'fundReq'}),M('FYP Project')]),
     M('Student Assessment',{icon:I.doc}),
     M('Archived Data',{icon:I.folderBack}),
     M('Useful Link',{icon:I.star})];
   if(isFund()) return [
-    M('Home',{icon:I.home}),
+    M('Home',{icon:I.home,page:'home'}),
     project([M('Browse All Submission'),M('Fund Approval',{page:'fund'}),M('FYP Project')]),
     M('Student Assessment',{icon:I.doc,page:'saList'}),
-    M('Notification',{icon:I.bell,chev:1},[M('Notification Template'),M('Notification Log',{page:'log'})]),
+    M('Notification',{icon:I.bell,chev:1},[M('Notification Template',{page:'ntList'}),M('Notification Log',{page:'log'})]),
     M('Setting',{icon:I.gear,chev:1},[M('Project Setting'),M('Assessment Components',{page:'assess'}),
       M('Diploma Management',{page:'diploma'}),M('Group Management'),M('Useful Link')]),
     M('Archived Data',{icon:I.folderBack})];
   if(isDD()) return [
-    M('Home',{icon:I.home}),
+    M('Home',{icon:I.home,page:'home'}),
     project([M('Browse All Submission'),M('Submission',{page:'list'}),M('Project Proposal'),M('FYP Project')]),
     M('Student',{icon:I.person}),
     M('Student Assessment',{icon:I.doc}),
     M('Archived Data',{icon:I.folderBack}),
     M('Useful Link',{icon:I.star})];
+  if(S.role==='ADM') return [
+    M('Notification',{icon:I.bell,chev:1},[M('Notification Template',{page:'ntList'}),M('Notification Log',{page:'log'})]),
+    M('Setting',{icon:I.gear,chev:1},[M('Project Setting'),M('Assessment Components'),M('User Management'),M('Diploma Management'),
+      M('Group Management'),M('Location Management'),M('Useful Link')])];
   if(S.role==='SUP') return [
     project([M('Browse All Submission'),M('My Submission'),M('Project Allocation'),M('FYP Project')]),
-    M('Student',{icon:I.person}),
+    M('Student',{icon:I.person,page:'stList'}),
     M('Student Assessment',{icon:I.doc,page:'supList'}),
+    M('Notification Log',{icon:I.bell,page:'log'}),
     M('Useful Link',{icon:I.star})];
   if(S.role==='GR') return [
     project([M('Browse All Submission'),M('Project Allocation'),M('FYP Project')]),
-    M('Student',{icon:I.person}),
+    M('Student',{icon:I.person,page:'stList'}),
     M('Assessment',{icon:I.doc,chev:1},[M('Presentation Setup',{page:'present'}),M('Student Assessment')]),
+    M('Notification Log',{icon:I.bell,page:'log'}),
     M('Archived Data',{icon:I.folderBack}),
     M('Useful Link',{icon:I.star})];
   if(S.role==='CM') return [
-    M('Home',{icon:I.home}),
+    M('Home',{icon:I.home,page:'home'}),
     project([M('Browse All Submission'),M('Submission',{page:'list'}),M('Project Proposal'),M('Project Allocation'),M('FYP Project')]),
-    M('Assessment',{icon:I.doc,chev:1},[M('Presentation Setup'),M('Student Assessment',{page:'saList'}),M('Student Score',{page:'scList'})])];
+    M('Assessment',{icon:I.doc,chev:1},[M('Presentation Setup'),M('Student Assessment',{page:'saList'}),M('Student Score',{page:'scList'})]),
+    M('Setting',{icon:I.gear,chev:1},[M('Diploma Management'),M('Group Management'),M('Student Management',{page:'smList'}),M('Location Management')]),
+    M('Archived Data',{icon:I.folderBack}),
+    M('Useful Link',{icon:I.star})];
   return [
     project([M('Browse All Submission'),M('Submission',{page:'list'}),M('Project Proposal'),M('Project Allocation'),M('FYP Project')]),
     M('Assessment',{icon:I.doc,chev:1},[M('Presentation Set Up',{page:'present'}),M('Student Assessment',{page:'saList'}),M('Student Score',{page:'scList'})]),
     M('Notification Log',{icon:I.bell,page:'log'}),
-    M('Setting',{icon:I.gear,chev:1},[M('Diploma Management'),M('Group Management'),M('Student Management'),M('Location Management')]),
+    M('Setting',{icon:I.gear,chev:1},[M('Diploma Management'),M('Group Management'),M('Student Management',{page:'smList'}),M('Location Management')]),
     M('Archived Data',{icon:I.folderBack}),
     M('Useful Link',{icon:I.star})];
 }
@@ -907,19 +981,20 @@ function renderNav(){
           <option value="DIR" ${S.role==='DIR'?'selected':''}>Director</option>
           <option value="GR" ${S.role==='GR'?'selected':''}>Group Representative</option>
           <option value="SUP" ${S.role==='SUP'?'selected':''}>Supervisor</option>
+          <option value="ADM" ${S.role==='ADM'?'selected':''}>System Administrator</option>
         </select>${I.chev}
       </div>
     </div>
     ${S.role==='GR'||S.role==='SUP'?`<div class="lucode"><span>Group Code</span><span>OTGC</span></div>`
-      :(isDD()||isFund())?'':`<div class="lucode"><span>LU Code</span><span>EGL300</span></div>`}
+      :(isDD()||isFund()||S.role==='ADM')?'':`<div class="lucode"><span>LU Code</span><span>EGL300</span></div>`}
     <div class="navlist">${navMenu(menus)}
     </div>
   </div>
   <div class="navfoot">
     <div class="semcard">
       <div class="semrow">${I.cal}<b>${S.role==='CM'?'AY2026 S1':(S.role==='GR'||S.role==='SUP')?'AY2026 S1 - B2 &amp; B3':'AY2026 S1 - B1 &amp; B2'}</b>${I.info}</div>
-      ${(isDD()||isFund()||S.role==='GR'||S.role==='SUP')?'':`<div><div class="semlbl">Project Proposal</div>
-        <div class="semnum">10/30</div><div class="semsub">Submitted/target</div></div>`}
+      ${(isDD()||isFund()||S.role==='GR'||S.role==='SUP'||S.role==='ADM')?'':`<div><div class="semlbl">Project Proposal</div>
+        <div class="semnum">${dipOf('DADE').projects}/${dipOf('DADE').target}</div><div class="semsub">Submitted/target</div></div>`}
     </div>
     <div class="usercard">
       <span class="avatar">${I.person}</span>
@@ -941,7 +1016,9 @@ function submittedAt(p){
 
 function renderTop(){
   const t=$('#topbar');
-  if(S.view==='fund'){
+  if(S.view==='home'){
+    t.innerHTML=homeTopbar();
+  } else if(S.view==='fund'){
     const tt=dipTotals(), why=collateBlocker();
     /* once a request has been submitted the button is locked as collated; it opens
        again only when an approver rejects the request, so it can be return submitted */
@@ -1146,6 +1223,12 @@ function renderTop(){
       <div class="tb-actions"><button class="btn btn-outline" onclick="outOfScope('Export')">${I.export}Export</button></div>`;
   } else if(S.view==='scList' || S.view==='scDetail'){
     t.innerHTML=scTopbar();
+  } else if(S.view==='smList' || S.view==='smForm'){
+    t.innerHTML=smTopbar();
+  } else if(S.view==='smImport' || S.view==='smLog'){
+    t.innerHTML=smImpTopbar();
+  } else if(S.view==='stList' || S.view==='stForm' || S.view==='stNotify'){
+    t.innerHTML=astTopbar();
   } else if(S.view==='supForm'){
     t.innerHTML=`
       <div class="tb-left">
@@ -1160,6 +1243,8 @@ function renderTop(){
         <div><div class="tb-title">Presentation Assessment for ${esc(saStudent().name)}</div></div>
       </div>
       <div class="tb-actions"><button class="btn btn-outline" onclick="outOfScope('View Rubrics')">View Rubrics</button></div>`;
+  } else if(['ntList','ntEdit','logDetail'].includes(S.view) || (S.view==='log' && (ntAll() || NT_SENDERS.includes(S.role)))){
+    t.innerHTML=ntTopbar();
   } else if(S.view==='log'){
     t.innerHTML=`
       <div class="tb-left">
@@ -1290,24 +1375,7 @@ function applyFilters(){ refreshTableOnly(); $('#q').blur(); }
    NOTIFICATION LOG
    ============================================================ */
 function renderLog(){
-  /* the Unit Leader's Notification Log is the notify-student log alone */
-  if(S.role==='UL'){ $('#content').innerHTML=notifyLogCard(); return; }
-  $('#content').innerHTML=`
-  <div class="card" style="padding:16px">
-    <table>
-      <colgroup><col style="width:17%"><col style="width:20%"><col style="width:13%"><col><col style="width:24%"></colgroup>
-      <thead><tr><th>Date / Time</th><th>Recipient</th><th>Role</th><th>Project</th><th>Notification</th></tr></thead>
-      <tbody>${S.notifications.length?S.notifications.map(n=>`
-        <tr><td>${esc(n.when)}</td>
-            <td>${esc(n.to)}<div style="color:var(--grey2);font-size:13px">${esc(n.email)}</div></td>
-            <td>${esc(n.role)}</td><td>${esc(n.project)}</td><td>${esc(n.subject)}</td></tr>`).join(''):`
-        <tr><td colspan="5"><div class="empty"><span class="eico">${I.docBig}</span>
-          <b>No notifications yet</b>
-          <p>Emails triggered by approval, rejection and collation will be listed here.</p>
-        </div></td></tr>`}
-      </tbody>
-    </table>
-  </div>`;
+  if(ntAll() || NT_SENDERS.includes(S.role)) renderNtLog(); else { S.view='list'; render(); }
 }
 
 /* ============================================================
@@ -1913,7 +1981,7 @@ function doReject(){
   const me=actor();
   p.status='Rejected';
   p.history.push(h('no','Rejected by '+me.role,me.name,stamp(),remark));
-  sendMail(p,'Project proposal rejected',recipients(p));
+  sendMail(p,'Project proposal rejected',recipients(p),'rejected',remark);
   closeLayer();
   go('list');
   banner('Project Proposal Rejected',
@@ -2061,7 +2129,7 @@ function doDDReject(){
     sendMail(p,'Proposal request rejected',[
       {name:CM.name,email:CM.email,role:'Course Manager'},
       {name:UL.name,email:UL.email,role:'Unit Leader'},
-      {name:p.supervisor,email:p.email,role:'Supervisor'}]);
+      {name:p.supervisor,email:p.email,role:'Supervisor'}],'rejected',remark);
   });
   closeLayer(); go('list');
   banner('Fund Request Rejected');
@@ -2139,12 +2207,16 @@ function dipProjects(code){
   const d=dip(code);
   if(!d || !d.projects) return [];
   const seed=code.split('').reduce((n,c)=>n+c.charCodeAt(0),0);
-  return Array.from({length:d.projects},(_,i)=>{
+  const rows=Array.from({length:d.projects},(_,i)=>{
     const k=(seed+i*37)%97;
     return { n:i+1, title:FILLER[(seed+i)%FILLER.length], ooe:200+(k%19)*100, it:(k%7)*50,
              dipc:code, a1:1+(k%2), a2:1+(k%3), a3:k%2,
              cat:'ABCD'[k%4], sup:SUPS[(seed+i)%SUPS.length], co:'None' };
   });
+  /* share the diploma's budget out over its projects in $10 steps, so the rows add up to it exactly */
+  const all=rows.reduce((n,p)=>n+p.ooe+p.it,0), upTo=n=>Math.round(d.budget/10*n/all)*10; let run=0;
+  rows.forEach(p=>['ooe','it'].forEach(k=>{ const from=upTo(run); run+=p[k]; p[k]=upTo(run)-from; }));
+  return rows;
 }
 
 /* ---------- Fund Approval: the diploma queue ---------- */
@@ -2379,7 +2451,7 @@ function doDipReject(){
   }
   fundMail(`${d.code} fund request rejected`, remark,
     [{name:UL.name,email:UL.email,role:'Unit Leader'},
-     {name:CM.name,email:CM.email,role:'Course Manager'}]);
+     {name:CM.name,email:CM.email,role:'Course Manager'}],d.code);
   go('fund');
   banner(`${d.code} rejected`,
     d.code==='DADE' ? 'The Unit Leader can amend the proposals and send them back up the chain.'
@@ -2728,6 +2800,10 @@ function notifyBlockedWhy(){
 }
 
 /* ---------- Submission page: the lock and its state ---------- */
+/* F2: what the project-list template can fill in, for everyone and for each student */
+const notifyVals = () => { const c=notifyCtx(); return ntCommon({dip:c.dip, ay:c.ay, sem:c.sem, sender:UL}); };
+const notifyRecs = () => { const v=notifyVals(); return roster().map(x=>({adm:x.adm, name:x.name,
+  vals:{...v, Student_Name:x.name, StudentID:x.adm, StudentAdminNo:x.adm, Path:x.path, ProjectTitle:x.project}})); };
 function openNotify(){
   if(!notifyUnlocked()){
     banner('Notify Student is locked','Available once the Director has given final approval.','info');
@@ -2777,6 +2853,7 @@ function rteHtml(n){
 }
 function renderNotify(){
   const n=S.notify, c=notifyCtx();
+  ntPrefill(n,'list',notifyVals());
   $('#content').innerHTML=`
   <div class="crumb">
     <button onclick="go('list')">Project Submission</button>
@@ -2885,8 +2962,8 @@ function toggleRteMenu(id){
   document.querySelectorAll('.rte-menu').forEach(m=>{ if(m.id!==id) m.hidden=true; });
   const m=$('#'+id); if(m) m.hidden=!m.hidden;
 }
-const curN = () => S.view==='grNotify' ? GN() : S.notify;
-const curSync = () => S.view==='grNotify' ? grSyncSubmit() : syncNotifySubmit();
+const curN = () => S.view==='grNotify' ? GN() : S.view==='stNotify' ? AST().notify : S.notify;
+const curSync = () => S.view==='grNotify' ? grSyncSubmit() : S.view==='stNotify' ? astSync() : syncNotifySubmit();
 function nsSave(){ const box=$('#nsBox'); if(!box) return;
   curN().message=box.innerHTML; curSync(); }
 function nrte(cmd,arg){
@@ -2951,7 +3028,7 @@ function copyVar(btn,name){
 /* ---------- Cancel ---------- */
 function cancelNotify(){
   const n=S.notify;
-  if(!n.subject.trim() && !notifyText() && n.attach.state==='none'){ go('list'); return; }
+  if(!ntTouched(n) && n.attach.state==='none'){ go('list'); return; }
   layer(`<div class="scrim" onclick="if(event.target===this)closeLayer()">
     <div class="dialog" style="width:467px;max-width:100%" role="dialog" aria-modal="true" aria-label="Cancel Project Proposal">
       <div class="dlg-head"><h2>Cancel Project Proposal</h2>
@@ -2964,7 +3041,7 @@ function cancelNotify(){
     </div></div>`);
 }
 function clearNotifyDraft(){ const n=S.notify, fresh=notifySeed();
-  n.subject=''; n.message=''; n.attach=fresh.attach; }
+  n.subject=''; n.message=''; n.base=null; n.attach=fresh.attach; }
 function discardNotify(){
   closeLayer(); clearNotifyDraft(); go('list');
   banner('Notification discarded','','info');
@@ -2974,6 +3051,7 @@ function discardNotify(){
 function submitNotify(){
   const n=S.notify;
   if(n.sending || !canSubmitNotify()){ syncNotifySubmit(); return; }
+  const recs=notifyRecs(); if(ntBlocked(n.subject,n.message,recs)) return;
   /* one request at a time: further clicks are ignored until this one settles */
   n.sending=true;
   const snap=n.attach.snapshot;
@@ -2981,13 +3059,14 @@ function submitNotify(){
               generated:snap.generated, by:snap.by, size:snap.size,
               subject:n.subject.trim(), message:n.message, file:n.attach.file,
               projects:snap.projects, recipients:roster().length };
+  const log=()=>ntLogManual({tpl:'list', dip:rec.dip, sender:UL, subject:rec.subject, message:rec.message, recs, file:rec.file, status:rec.status, reason:rec.reason});
   renderNotify();
   setTimeout(()=>{
     if(S.notify!==n) return;            /* demo data was reset while sending */
     n.sending=false;
     if(n.failSend){
       rec.status='Failed'; rec.reason='The mail server rejected the message. No student received it.';
-      n.log.push(rec);
+      n.log.push(rec); log();
       clearNotifyDraft();
       go('list');
       banner('Notification failed to send','No student received it.','bad');
@@ -2995,9 +3074,7 @@ function submitNotify(){
     }
     rec.status='Sent';
     n.log.push(rec);
-    S.notifications.unshift({ when:rec.when, to:`${rec.recipients} students`,
-      email:`${rec.dip.toLowerCase()}.students@mymail.nyp.edu.sg`, role:`Student · ${rec.dip}`,
-      project:`${rec.file} · ${rec.projects.length} approved projects`, subject:rec.subject });
+    log();
     clearNotifyDraft();
     go('list');
     banner('Students notified',`${rec.recipients} students received the project list.`,'good');
@@ -3041,20 +3118,16 @@ function toggleNotifyFail(key){
 }
 
 function notifyAllUnitLeaders(r){
-  const subject='Fund Request Approved \u2014 Action Required';
-  const detail=`AY ${r.ay} ${r.sem} \u2014 send the approved project list to your students`;
   S.diplomas.forEach(d=>{
     const name = d.code==='DADE' ? UL.name : `${d.code} Unit Leader`;
     const mail = d.code==='DADE' ? UL.email : `${d.code.toLowerCase()}.ul@nyp.edu.sg`;
-    S.notifications.unshift({when:stamp(), to:name, email:mail,
-      role:`Unit Leader \u00b7 ${d.code}`, project:detail, subject});
+    ntLogSystem({ tpl:'prompt', dip:d.code, to:[{name,email:mail,role:`Unit Leader \u00b7 ${d.code}`}],
+      vals:{...ntCommon({dip:d.code,ay:r.ay,sem:r.sem}), UL_Name:name} });
   });
 }
 
-function fundMail(subject, detail, recipients){
-  recipients.forEach(r=>S.notifications.unshift({
-    when:stamp(), to:r.name, email:r.email, role:r.role,
-    project:detail||'School-wide fund request', subject }));
+function fundMail(subject, detail, recipients, dip){
+  ntLogSystem({ dip, to:recipients, subject, detail:detail||'School-wide fund request' });
 }
 
 /* the list status names the stage the request has reached, as the DIC and
@@ -3669,8 +3742,8 @@ function grSeed(){
     B1:[
       st('122829A','Jessica Tan','S222','Design and Development of Bridging Network Solution that enables connectivity between Physical/Simulated network','Tan Wei Ling','Aarav Aiko','S.321','DEEE','SIMG'),
       st('187282B','Chuck Bass','S2628','Development of fault reporting application using low code platform','Lim Jia Hui','Chua Zi Yang','S.239','DME','PCG'),
-      st('345678C','Michael Lee','S443B','Development of an Oversea Travel Database System with UI Dashboard (Phase 2)','Lee Kai Wen','Ji-woo Kaito','S.198','DADM','GDCAG'),
-      st('901234D','Sarah Tan','S333','Development of field work attendance application using low-code software','Ng Jun Hao','Lee Kai Wen','S. 545','DEB','GDCAG'),
+      st('345679C','Michael Lee','S443B','Development of an Oversea Travel Database System with UI Dashboard (Phase 2)','Lee Kai Wen','Ji-woo Kaito','S.198','DADM','GDCAG'),
+      st('901241K','Sarah Tan','S333','Development of field work attendance application using low-code software','Ng Jun Hao','Lee Kai Wen','S. 545','DEB','GDCAG'),
       st('567890E','David Wong','S441','Enhancement to Cyber Awareness Game for Youths (Phase 1)','Ong Hui Min','Mei Min-jun','S. 500','DECE','PCG'),
       st('234567F','Emily Chen','S333','Analysis of Chiller Plant Anomaly and the Correlations between Features using Machine Learning and Data Visualization Approach (Phase 3)','Goh En Xi','Mira','S.400','DIME','PCG'),
       st('678901G','Kevin Lim','S441','Development of an immersive experience showcase','Chua Zi Yang','Muhammad Farhan','S.453','DRM','SIMG'),
@@ -4033,20 +4106,20 @@ function exportSchedule(){
   saveFile(`Presentation Schedule - Path ${g.path}.csv`, csv);
 }
 /* inside the Claude artifact the viewer saves through the downloads capability; a plain page uses a link */
-async function saveFile(name, text){
+async function saveFile(name, text, what='Schedule'){
   const host = window.claude && typeof window.claude.use==='function' ? window.claude : null;
   if(host){
     const downloads = await host.use('downloads').catch(()=>null);
-    if(!downloads){ banner('Export is not available here','Open the prototype in claude.ai on a computer to download the schedule.','bad'); return; }
-    try{ await downloads.save({filename:name, data:text}); banner('Schedule exported',name); }
+    if(!downloads){ banner('Export is not available here','Open the prototype in claude.ai on a computer to download the file.','bad'); return; }
+    try{ await downloads.save({filename:name, data:text}); banner(what+' exported',name); }
     catch(e){ if(e && e.code==='declined') banner('Export cancelled','The file was not saved.','info');
       else banner('Export failed',(e && e.message) || 'The file could not be saved.','bad'); }
     return;
   }
-  const url=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));
+  const url=URL.createObjectURL(text instanceof Blob ? text : new Blob([text],{type:'text/csv;charset=utf-8'}));
   const link=document.createElement('a'); link.href=url; link.download=name;
   document.body.appendChild(link); link.click(); link.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000);
-  banner('Schedule exported',name);
+  banner(what+' exported',name);
 }
 
 /* ---------- D2.4 Notify Student - Presentation Slot ---------- */
@@ -4054,6 +4127,13 @@ async function saveFile(name, text){
 const GN = () => S.role==='UL' ? (S.gr.notifyUL || (S.gr.notifyUL = grNotifySeed())) : S.gr.notify;
 const grRecipients = () => GP().students;
 const grNotifyText = () => (GN().message||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').trim();
+/* F2: what the presentation-slot template can fill in, from the saved schedule */
+const grVals = () => { const {ay,sem}=homeNow(), x=grScheduleSnapshot();
+  return {...ntCommon({dip:GR_DIP,ay,sem,sender:actor()}), Path:x.path, AssessmentType:x.assessment, PresentationDate:x.date?shortDate(x.date):'',
+    Location:x.venue, PanelAssessors:x.assessors.filter(Boolean).join(', ')}; };
+const grRecs = () => { const v=grVals(), x=grScheduleSnapshot(); return GP().students.map((s,i)=>({adm:s.adm, name:s.name,
+  vals:{...v, Student_Name:s.name, StudentID:s.adm, StudentAdminNo:s.adm, ProjectTitle:s.title, Supervisor_Name:s.sup, GroupCode:s.group,
+    PresentationTime:x.rows[i].start&&x.rows[i].end?`${x.rows[i].start}–${x.rows[i].end}`:''}})); };
 function openGrNotify(){ if(!grScheduleSaved()) return; go('grNotify'); }
 const canGrSubmit = () => { const n=GN();
   return !n.sending && n.attach.state==='ready' && !!n.subject.trim() && !!grNotifyText() && grScheduleSaved(); };
@@ -4068,7 +4148,7 @@ function grBlockedWhy(){
   return '';
 }
 function renderGrNotify(){
-  const n=GN();
+  const n=GN(); if(!n.sending) ntPrefill(n,'slot',grVals());
   $('#content').innerHTML=`
   <div class="crumb"><button onclick="go('present')">Presentation Set Up</button>
     <span class="sep">/</span><span class="cur">Notify Student</span></div>
@@ -4139,13 +4219,12 @@ function refreshGrAttach(){
   else { a.state='ready'; a.snapshot=grScheduleSnapshot(); banner('Attachment Generated Successfully'); }
   renderGrAttach(); grSyncSubmit();
 }
-function openGrStudentList(){
-  const list=grRecipients();
+function openGrStudentList(list=grRecipients(), dip=GR_DIP){
   layer(`<div class="scrim" onclick="if(event.target===this)closeLayer()">
     <div class="dialog sl-dlg" role="dialog" aria-modal="true" aria-label="Student List">
       <div class="dlg-head"><h2>Student List</h2>
         <button class="x" aria-label="Close" onclick="closeLayer()">${I.dismissBig}</button></div>
-      <div class="sl-to"><div class="ns-to-l"><b>To:</b><span class="muted">Diploma</span><span>${GR_DIP}</span>
+      <div class="sl-to"><div class="ns-to-l"><b>To:</b><span class="muted">Diploma</span><span>${esc(dip)}</span>
         <span class="vsep"></span><span class="n">${list.length} Students</span></div></div>
       <div class="dlg-body">
         <table>
@@ -4157,8 +4236,8 @@ function openGrStudentList(){
     </div></div>`);
 }
 function grDraftEmpty(){ const n=GN();
-  return n.subject===grNotifySeed().subject && !grNotifyText() && n.attach.state==='none'; }
-function clearGrDraft(n=GN()){ const f=grNotifySeed(); n.subject=f.subject; n.message=''; n.attach=f.attach; }
+  return !ntTouched(n) && n.attach.state==='none'; }
+function clearGrDraft(n=GN()){ const f=grNotifySeed(); n.subject=f.subject; n.message=''; n.base=null; n.attach=f.attach; }
 function cancelGrNotify(){
   if(grDraftEmpty()){ go('present'); return; }
   layer(`<div class="scrim" onclick="if(event.target===this)closeLayer()">
@@ -4175,25 +4254,24 @@ function cancelGrNotify(){
 function submitGrNotify(){
   const n=GN();
   if(n.sending || !canGrSubmit()){ grSyncSubmit(); return; }
+  const recs=grRecs(), sender=actor(); if(ntBlocked(n.subject,n.message,recs)) return;
   n.sending=true;
   const snap=n.attach.snapshot;
   const rec={ date:today(), when:stamp(), subject:n.subject.trim(), message:n.message, file:n.attach.file,
               schedule:snap, recipients:grRecipients().length };
+  const log=()=>ntLogManual({tpl:'slot', dip:GR_DIP, sender, subject:rec.subject, message:rec.message, recs, file:rec.file, status:rec.status,
+    reason:rec.status==='Failed'?'The mail server rejected the message. No student received it.':''});
   renderGrNotify();
   setTimeout(()=>{
     if(S.gr.notify!==n && S.gr.notifyUL!==n) return;
     n.sending=false;
     if(n.failSend){
-      rec.status='Failed'; n.log.push(rec); clearGrDraft(n); go('present');
+      rec.status='Failed'; n.log.push(rec); log(); clearGrDraft(n); go('present');
       banner('Notification failed to send','No student received it.','bad');
       return;
     }
     rec.status='Sent'; n.log.push(rec);
-    /* each student gets their own date, time, venue and panel */
-    snap.rows.forEach(r=>S.notifications.unshift({ when:rec.when, to:r.name,
-      email:`${r.adm.toLowerCase()}@mymail.nyp.edu.sg`, role:`Student · Path ${snap.path}`,
-      project:`${snap.assessment} · ${shortDate(snap.date)} ${r.start}–${r.end} · ${snap.venue} · Panel: ${snap.assessors.join(', ')}`,
-      subject:rec.subject }));
+    log();
     clearGrDraft(n); go('present');
     banner('Students notified',`${rec.recipients} students received their presentation slot.`,'good');
   },900);
@@ -4497,8 +4575,11 @@ function saSave(){
 /* leaving the form with unsaved scores asks first */
 function saGuard(then){
   const sup=S.view==='supForm' && supDirty(), pa=S.view==='saForm' && saDirty();
-  if(!sup && !pa) return false;
-  confirmDiscard('Leave without saving?','If you leave now, all filled information will not be saved.',(sup?'SP()':'SA()')+".draft=null;"+then);
+  const sm=S.view==='smForm' && !!SM().draft;
+  if(astDirty()){ confirmDiscard('Leave without saving?','If you leave now, all filled information will not be saved.','astDrop();'+then); return true; }
+  if(ntDirty()){ confirmDiscard('Leave without saving?','If you leave now, all filled information will not be saved.','NT().draft=null;'+then); return true; }
+  if(!sup && !pa && !sm) return false;
+  confirmDiscard('Leave without saving?','If you leave now, all filled information will not be saved.',(sm?'SM()':sup?'SP()':'SA()')+".draft=null;"+then);
   return true;
 }
 function toggleSaAvail(){
@@ -4619,20 +4700,20 @@ function renderSupList(){
   </div>
   <div class="card" style="padding:16px">
     <table>
-      <colgroup><col style="width:10%"><col style="width:15%"><col style="width:11%"><col style="width:13%">
+      <colgroup><col style="width:40px"><col style="width:10%"><col style="width:15%"><col style="width:11%"><col style="width:13%">
         <col style="width:8%"><col style="width:12%"><col><col style="width:112px"></colgroup>
-      <thead><tr><th>Adm No</th>
+      <thead><tr><th>S/N</th><th>Adm No</th>
         <th><button class="gr-sort" onclick="supSort('name')" aria-label="Sort by student name">Student Name ${so.k==='name'?(so.asc?'↑':'↓'):'↑'}</button></th>
         <th>Project Score</th><th>Presentation Score</th>
         <th><button class="gr-sort" onclick="supSort('grade')" aria-label="Sort by grade">Grade ${arrow('grade')}</button></th>
         <th>Status</th><th>Project Title</th><th>Action</th></tr></thead>
-      <tbody>${rows.length?rows.map(x=>{ const st=supStatus(x), c=supComp(x); return `<tr>
-        <td>${esc(x.adm)}</td><td>${esc(x.name)}</td>
+      <tbody>${rows.length?rows.map((x,i)=>{ const st=supStatus(x), c=supComp(x); return `<tr>
+        <td>${i+1}</td><td>${esc(x.adm)}</td><td>${esc(x.name)}</td>
         <td>${c?c.proj:'-'}</td><td>${c?c.pres:'-'}</td><td>${c?supGrade(c):'-'}</td>
         <td class="${saClass(st)}">${st}</td>
         <td><span class="gr-ell" title="${esc(x.title)}">${esc(x.title)}</span></td>
         <td style="white-space:nowrap"><button class="tlink" style="width:auto;overflow:visible" onclick="openSupForm('${x.adm}')">View Details</button></td></tr>`; }).join('')
-        : `<tr><td colspan="8"><div class="empty"><span class="eico">${I.docBig}</span>
+        : `<tr><td colspan="9"><div class="empty"><span class="eico">${I.docBig}</span>
             <b>No matching student</b><p>Try a different search term or clear the filters.</p></div></td></tr>`}</tbody>
     </table>
   </div>`;
@@ -5046,7 +5127,7 @@ function doScApproveOne(){
   banner(`Score for ${x.name} approved`,'','good');
 }
 function scMail(subject,detail,to){
-  to.forEach(r=>S.notifications.unshift({when:stamp(), to:r.name, email:r.email, role:r.role, project:detail, subject}));
+  ntLogSystem({ dip:SC_DIP, to, subject, detail });
 }
 /* the Supervisor or one panel assessor has saved again: that alone returns the score to
    whoever rejected it, and the other side needs to do nothing more */
@@ -5118,14 +5199,905 @@ function scRefreshView(){
 }
 
 /* ============================================================
+   E1 — Student Management: Unit Leader and Course Manager
+   One list of students shared by both roles. The allocation records (Presentation
+   Setup, Student Assessment) are never written to from here: a student only keeps a
+   link to theirs, and that link is what stops a delete.
+   ============================================================ */
+const SM_AY = ['2026/2027','2025/2026','2024/2025'];
+const SM_SEM = ['Semester 1','Semester 2'];
+const SM_PATHS = ['B1','B2','B3'];
+const SM_SPEN = ['CIS','MEC','BIO','FIN','DES','ADM','NUR','CSE','MKT','ACC'];
+const SM_GROUPS = ['I3G','I2B','I1A','I4C','I2D','I3B','I1C','L2A','H3B','H3C','OTGC'];
+const SM_NAT = ['SG','MY','ID','CN','IN'];
+/* every diploma belongs to a learning unit; for now they all sit under EGL300 */
+const SM_LU = Object.fromEntries(['DADE','DADM','DASM','DBME','DEB','DECE','DEEE','DIME','DME','DNMS','DAAT','DRM'].map(d=>[d,'EGL300']));
+/* [draft key, label, control, placeholder or options], in the order the form shows them */
+const SM_FIELDS = [
+  ['adm','Adm No','text','Enter admission number'], ['name','Student Name','text','Enter full name'],
+  ['ay','Academic Year','select',SM_AY],            ['sem','Semester','select',SM_SEM],
+  ['dip','Diploma','select',Object.keys(SM_LU)],    ['path','Path','select',SM_PATHS],
+  ['spen','Spen Code','select',SM_SPEN],            ['lu','LU Code','auto'],
+  ['group','Group','select',SM_GROUPS],             ['nat','Nationality','select',SM_NAT],
+  ['hp','Student HP Number','text','Enter mobile number']];
+function smSeed(){
+  const rows=[]; let n=0;
+  const add=(adm,name,dip,path,link,ay='2026/2027',sem='Semester 1')=>{
+    rows.push({ id:n+1, adm, name, ay, sem, path, dip, lu:SM_LU[dip], spen:SM_SPEN[n%SM_SPEN.length], group:SM_GROUPS[n%10],
+      nat:n%7===5?'MY':'SG', hp:String(91234567+n*104729), version:1+n%3, link,
+      remarks:`CSP - 2024S1, ${['7th','4th','1st','8th','3rd'][n%5]} Sem FTSP/${SM_SPEN[n%SM_SPEN.length]}${String(1+n%12).padStart(2,'0')} (${path})` });
+    n++; };
+  /* not allocated to a project yet, so these can be deleted; the latest additions come first */
+  add('890124K','Amina Patel','DEEE','B1',null);
+  add('890125L','Jorge Ramirez','DADE','B1',null);
+  add('890129Q','Nur Aisyah','DECE','B1',null);
+  add('890130R','Wei Jie Loh','DIME','B1',null);
+  add('890126M','Sofia Nguyen','DECE','B2',null);
+  add('890131T','Rahul Menon','DEEE','B2',null);
+  add('890127N','Daniel Foo','DIME','B3',null);
+  add('890132U','Clara Sim','DADE','B3',null);
+  add('890128P','Hannah Yeo','DEEE','B1',null,'2026/2027','Semester 2');
+  add('880211A','Marcus Teo','DADE','B1',null,'2025/2026');
+  SM_PATHS.forEach(p=>S.gr.paths[p].students.forEach(x=>add(x.adm,x.name,x.dip,p,x.adm)));
+  SA_STUDENTS.forEach(x=>add(x.adm,x.name,SC_DIP,'B1',x.adm));
+  /* the Group Representative's own students: everyone in their Presentation Setup, and a few not allocated yet */
+  const own=Object.values(S.gr.paths).flatMap(p=>p.students.map(x=>x.adm)).concat('890124K','890126M','890127N');
+  rows.forEach(x=>{ if(own.includes(x.adm)) x.group='OTGC'; });
+  return { rows, nextId:n+1, sel:null, draft:null,
+    f:{q:'', ay:SM_AY[0], sem:SM_SEM[0], path:'B1'}, applied:{q:'', ay:SM_AY[0], sem:SM_SEM[0], path:'B1'} };
+}
+const SM = () => S.sm || (S.sm = smSeed());
+const smSel = () => SM().rows.find(x=>x.id===SM().sel);
+/* looked up in the allocation data itself */
+const smAllocated = x => !!x.link && (SA_STUDENTS.some(s=>s.adm===x.link)
+  || Object.values(S.gr.paths).some(p=>p.students.some(s=>s.adm===x.link)));
+/* one Adm No, one person: also the numbers the allocation records and the project roster hold */
+function smTaken(adm,id){
+  const k=adm.trim().toUpperCase();
+  return SM().rows.some(x=>x.id!==id && (x.adm.toUpperCase()===k || x.link===k)) || roster().some(r=>r.adm===k);
+}
+function smRows(){
+  const a=SM().applied, q=a.q.trim().toLowerCase();
+  return SM().rows.filter(x=>x.ay===a.ay && x.sem===a.sem && x.path===a.path
+    && (!q || x.adm.toLowerCase().includes(q) || x.name.toLowerCase().includes(q)));
+}
+function smTopbar(){
+  if(S.view==='smForm') return `<div class="tb-left">
+      <button class="backbtn" aria-label="Back" onclick="go('smList')">${I.back}</button>
+      <div><div class="tb-title">${SM().draft.id?'Edit':'Add'} Student</div></div></div><div class="tb-actions"></div>`;
+  const a=SM().applied;
+  return `<div class="tb-left"><div><div class="tb-title">Student Management</div>
+      <div class="tb-sub">Showing ${smRows().length} Student &middot; AY ${a.ay} &middot; ${a.sem} &middot; Path ${a.path}</div></div></div>
+    <div class="tb-actions">
+      <button class="btn btn-primary" onclick="openSmForm()">${I.add}New Student</button>
+      <button class="btn btn-outline" onclick="openSmImport()">${I.download}Import Student</button>
+      <button class="btn btn-outline" onclick="smExport()">${I.export}Export</button></div>`;
+}
+
+/* ---------- list ---------- */
+function smApply(){ const s=SM(); s.applied={...s.f}; s.sel=null; render(); }
+function smPick(id){ const s=SM(); s.sel = s.sel===id ? null : id; renderSmList(); $(`#sm${id}`)?.focus(); }
+/* the student table, shared with the Group Representative and the Supervisor */
+function smTable(rows,sel,pick){
+  return `<div class="sa-wrap"><table class="sm-tbl">
+      <colgroup><col style="width:52px"><col style="width:100px"><col style="width:140px"><col style="width:150px"><col style="width:90px"><col style="width:104px">
+        <col style="width:90px"><col style="width:80px"><col style="width:100px"><col><col style="width:80px"></colgroup>
+      <thead><tr><th>S/N</th><th>Adm No</th><th>Student Name</th><th>Student HP number</th><th>Diploma</th><th>Spen Code</th>
+        <th>LU Code</th><th>Group</th><th>Nationality</th><th>Remarks</th><th>Version</th></tr></thead>
+      <tbody>${rows.length?rows.map((r,i)=>`<tr id="sm${r.id}" tabindex="0" aria-selected="${sel===r.id}" class="${sel===r.id?'on':''}"
+          onclick="${pick}(${r.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();${pick}(${r.id})}">
+        <td>${i+1}</td>${[r.adm,r.name,r.hp,r.dip,r.spen,r.lu,r.group,r.nat,r.remarks||'-',r.version].map(v=>`<td>${esc(String(v))}</td>`).join('')}</tr>`).join('')
+        : `<tr><td colspan="11"><div class="empty"><span class="eico">${I.docBig}</span>
+            <b>No matching student</b><p>Try a different search term or change the filters.</p></div></td></tr>`}</tbody>
+    </table></div>`;
+}
+function renderSmList(){
+  const s=SM(), rows=smRows(), x=smSel(), locked=x && smAllocated(x);
+  const sel=(id,label,opts,v)=>`<div class="fgrow sm"><label class="flabel" for="${id}">${label}</label>
+      <div class="selectwrap"><select id="${id}" class="sel">${opts.map(o=>`<option ${v===o?'selected':''}>${o}</option>`).join('')}</select>${I.chev}</div></div>`;
+  $('#content').innerHTML=`
+  <div class="card">
+    <div class="filters sc-filters">
+      <div class="fgrow"><label class="flabel" for="smQ">Search</label>
+        <input id="smQ" class="inp" placeholder="Search by adm no or student name" value="${esc(s.f.q)}"></div>
+      ${sel('smAy','Academic Year',SM_AY,s.f.ay)}${sel('smSem','Semester',SM_SEM,s.f.sem)}${sel('smPath','Path',SM_PATHS,s.f.path)}
+      <button class="btn btn-primary" onclick="smApply()">Search</button>
+    </div>
+  </div>
+  <div class="card" style="padding:16px">
+    ${x?`<div class="sm-acts"><button class="btn btn-outline" onclick="openSmForm(${x.id})">Edit</button>
+      <button class="btn btn-danger" ${locked?'disabled title="This student is allocated to a project"':''} onclick="openSmDelete()">Delete</button></div>`:''}
+    ${smTable(rows,s.sel,'smPick')}
+  </div>`;
+  const q=$('#smQ');
+  q.addEventListener('input',e=>{ SM().f.q=e.target.value; });
+  q.addEventListener('keydown',e=>{ if(e.key==='Enter') smApply(); });
+  [['smAy','ay'],['smSem','sem'],['smPath','path']].forEach(([id,k])=>$('#'+id).addEventListener('change',e=>{ SM().f[k]=e.target.value; }));
+}
+function smExport(list=smRows(), a=SM().applied){
+  const cell=v=>{ const t=String(v??''); return /[",\n]/.test(t) ? `"${t.replace(/"/g,'""')}"` : t; };
+  const head=['S/N','Adm No','Student Name','Student HP number','Diploma','Spen Code','LU Code','Group','Nationality','Remarks','Version','Academic Year','Semester','Path'];
+  const rows=list.map((r,i)=>[i+1,r.adm,r.name,r.hp,r.dip,r.spen,r.lu,r.group,r.nat,r.remarks,r.version,r.ay,r.sem,r.path]);
+  saveFile(`Student Listing - AY ${a.ay.replace('/','-')} ${a.sem} Path ${a.path}.csv`,
+    '\ufeff'+[head,...rows].map(r=>r.map(cell).join(',')).join('\r\n'), 'Student listing');
+}
+
+/* ---------- add and edit ---------- */
+function openSmForm(id){
+  const x=SM().rows.find(r=>r.id===id);
+  SM().draft = x ? {...x} : {adm:'',name:'',ay:'',sem:'',dip:'',path:'',spen:'',lu:'',group:'',nat:'',hp:'',remarks:''};
+  go('smForm');
+}
+const smFull = () => SM_FIELDS.every(([k])=>SM().draft[k].trim());
+function renderSmForm(){
+  const d=SM().draft, edit=!!d.id;
+  const ctl=([k,label,type,o])=>`<div class="field ${k==='hp'?'sm-wide':''}"><label class="flab" for="sm_${k}">${label}<span class="req">*</span></label>
+    ${type==='text' ? `<input class="inp" id="sm_${k}" data-k="${k}" value="${esc(d[k])}" placeholder="${o}" ${k==='hp'?'inputmode="tel"':''} autocomplete="off">`
+     : type==='auto' ? `<input class="inp" id="sm_${k}" value="${esc(d[k])}" placeholder="Auto Generated" disabled>`
+     : `<div class="selectwrap"><select class="sel ${d[k]?'':'placeheld'}" id="sm_${k}" data-k="${k}"><option value="" disabled ${d[k]?'':'selected'}>Select</option>
+        ${o.map(v=>`<option ${v===d[k]?'selected':''}>${v}</option>`).join('')}</select>${I.chev}</div>`}
+    ${k==='adm'?`<div class="ferr" id="smErr" role="alert" hidden>${I.warn}<span>This Adm No already belongs to another student.</span></div>`:''}</div>`;
+  $('#content').innerHTML=`
+  <div class="crumb"><button onclick="go('smList')">Student</button><span class="sep">/</span><span class="cur">${edit?'Edit':'Add'} Student</span></div>
+  <div class="card">
+    <div class="formcard"><div class="sm-grid">${SM_FIELDS.map(ctl).join('')}
+      <div class="field sm-wide"><label class="flab" for="sm_remarks">Remarks</label>
+        <textarea class="ta" id="sm_remarks" data-k="remarks" rows="3" placeholder="Enter remarks">${esc(d.remarks)}</textarea></div></div></div>
+    <div class="coll-foot sm-foot">
+      <button class="btn btn-outline" onclick="smCancel()">Cancel</button>
+      <button class="btn btn-primary" id="smSave" ${smFull()?'':'disabled'} onclick="smSave()">${edit?'Update':'Save'}</button></div>
+  </div>`;
+  document.querySelectorAll('#content [data-k]').forEach(el=>el.addEventListener(el.tagName==='SELECT'?'change':'input',()=>{
+    const k=el.dataset.k; d[k]=el.value; el.classList.remove('placeheld');
+    if(k==='dip'){ d.lu=SM_LU[d.dip]||''; $('#sm_lu').value=d.lu; }
+    if(k==='adm'){ $('#smErr').hidden=true; el.classList.remove('err'); }
+    $('#smSave').disabled=!smFull();
+  }));
+}
+function smCancel(){
+  confirmDiscard(`Cancel ${SM().draft.id?'Edit':'Add'} Student`,'Are you sure? All filled information will not be saved',"SM().draft=null;go('smList')");
+}
+function smSave(){
+  const s=SM(), d=s.draft; if(!d || !smFull()) return;
+  if(smTaken(d.adm,d.id)){ $('#smErr').hidden=false; $('#sm_adm').classList.add('err'); $('#sm_adm').focus(); return; }
+  const v={}; SM_FIELDS.forEach(([k])=>{ v[k]=d[k].trim(); });
+  v.adm=v.adm.toUpperCase(); v.lu=SM_LU[v.dip]; v.remarks=d.remarks.trim();
+  const old=s.rows.find(x=>x.id===d.id);
+  if(old) Object.assign(old,v,{version:old.version+1});      /* the link to the allocation stays as it was */
+  else s.rows.unshift({...v, id:s.nextId++, version:1, link:null});   /* newest first; S/N only counts the rows shown */
+  /* show the list the student is in */
+  s.f={q:'', ay:v.ay, sem:v.sem, path:v.path}; s.applied={...s.f}; s.sel=null; s.draft=null;
+  go('smList');
+  banner(old?'Student Updated':'Student Added','','good');
+}
+
+/* ---------- delete: only a student without a project ---------- */
+function openSmDelete(){
+  const x=smSel(); if(!x || smAllocated(x)) return;
+  layer(`<div class="scrim" onclick="if(event.target===this)closeLayer()">
+    <div class="dialog" style="width:467px;max-width:100%" role="dialog" aria-modal="true" aria-label="Delete Student?">
+      <div class="dlg-head"><h2>Delete Student?</h2>
+        <button class="x" aria-label="Close" onclick="closeLayer()">${I.dismissBig}</button></div>
+      <div class="dlg-body"><p style="margin:0">This can't be undone. All information of this student will be permanently deleted.</p></div>
+      <div class="dlg-foot">
+        <button class="btn btn-outline" onclick="closeLayer()">Keep</button>
+        <button class="btn btn-danger-fill" onclick="doSmDelete()">Delete</button>
+      </div>
+    </div></div>`);
+}
+function doSmDelete(){
+  const s=SM(), x=smSel(); closeLayer(); if(!x || smAllocated(x)) return;
+  s.rows=s.rows.filter(r=>r!==x); s.sel=null; render();
+  banner('Student Deleted','','good');
+}
+
+/* ============================================================
+   E2 — Batch Student Import: Unit Leader and Course Manager
+   A real .xlsx is written for the template and read back on upload. The file's structure
+   is checked when it is chosen; its rows are checked one by one once it is processed, and
+   the good ones join the same student list E1 uses.
+   ============================================================ */
+/* the template: E1's fields in the form's order. LU Code comes from the Diploma, so it is not asked for */
+const SM_COLS = [...SM_FIELDS.filter(f=>f[2]!=='auto'), ['remarks','Remarks','text']];
+const SM_XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+const SM_LOG_STATUS = {run:'In Progress', ok:'Completed', bad:'Failed'};
+const SI = () => S.smImport || (S.smImport = { file:null, error:'', sent:false, pick:0, log:[
+  {date:'24/05/2026', status:SM_LOG_STATUS.run, message:'-'}, {date:'25/05/2026', status:SM_LOG_STATUS.ok, message:'-'},
+  {date:'26/05/2026', status:SM_LOG_STATUS.bad, message:'-'}, {date:'27/05/2026', status:SM_LOG_STATUS.ok, message:'-'}] });
+
+/* ---------- .xlsx: just enough of the format to write one sheet and read the first one ---------- */
+function crc32(b){ let c=~0; for(const x of b){ c^=x; for(let k=0;k<8;k++) c=c&1 ? c>>>1^0xEDB88320 : c>>>1; } return ~c>>>0; }
+function zipStore(files){
+  const enc=new TextEncoder(), parts=[], dir=[]; let at=0;
+  Object.entries(files).forEach(([name,text])=>{
+    const n=enc.encode(name), d=enc.encode(text), crc=crc32(d);
+    const head=(central)=>{ const o=central?2:0, v=new DataView(new ArrayBuffer(central?46:30));
+      v.setUint32(0,central?0x02014b50:0x04034b50,true); if(central) v.setUint16(4,20,true);
+      v.setUint16(4+o,20,true); v.setUint16(6+o,0x0800,true); v.setUint16(12+o,0x21,true);
+      v.setUint32(14+o,crc,true); v.setUint32(18+o,d.length,true); v.setUint32(22+o,d.length,true); v.setUint16(26+o,n.length,true);
+      if(central) v.setUint32(42,at,true); return v; };
+    dir.push(head(true),n); parts.push(head(false),n,d); at+=30+n.length+d.length;
+  });
+  const size=dir.reduce((s,x)=>s+x.byteLength,0), end=new DataView(new ArrayBuffer(22)), count=Object.keys(files).length;
+  end.setUint32(0,0x06054b50,true); end.setUint16(8,count,true); end.setUint16(10,count,true);
+  end.setUint32(12,size,true); end.setUint32(16,at,true);
+  return new Blob([...parts,...dir,end],{type:SM_XLSX});
+}
+async function unzip(buf){
+  const v=new DataView(buf), b=new Uint8Array(buf), dec=new TextDecoder(), out={};
+  let e=buf.byteLength-22; while(e>=0 && v.getUint32(e,true)!==0x06054b50) e--;
+  if(e<0) throw new Error('not a zip');
+  let p=v.getUint32(e+16,true);
+  for(let i=v.getUint16(e+10,true);i>0;i--){
+    const method=v.getUint16(p+10,true), size=v.getUint32(p+20,true), nl=v.getUint16(p+28,true), at=v.getUint32(p+42,true);
+    const name=dec.decode(b.subarray(p+46,p+46+nl)); p+=46+nl+v.getUint16(p+30,true)+v.getUint16(p+32,true);
+    if(!/\.(xml|rels)$/.test(name)) continue;
+    const from=at+30+v.getUint16(at+26,true)+v.getUint16(at+28,true), raw=b.subarray(from,from+size);
+    out[name]=method===0 ? dec.decode(raw)
+      : await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+  }
+  return out;
+}
+const xlsxCol = i => String.fromCharCode(65+i);
+function xlsxWrite(rows){
+  const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', M='http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+  const R='http://schemas.openxmlformats.org/officeDocument/2006/relationships', P='http://schemas.openxmlformats.org/package/2006';
+  const T='application/vnd.openxmlformats-officedocument.spreadsheetml.';
+  /* every cell is text, so Excel leaves values such as 2026/2027 alone; fields with fixed choices get a list */
+  const lists=SM_COLS.map((c,i)=>c[2]==='select' ? `<dataValidation type="list" allowBlank="1" sqref="${xlsxCol(i)}2:${xlsxCol(i)}1000"><formula1>"${c[3].join(',')}"</formula1></dataValidation>` : '').filter(Boolean);
+  return zipStore({
+    '[Content_Types].xml':`${X}<Types xmlns="${P}/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${T}sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="${T}worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="${T}styles+xml"/></Types>`,
+    '_rels/.rels':`${X}<Relationships xmlns="${P}/relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
+    'xl/workbook.xml':`${X}<workbook xmlns="${M}" xmlns:r="${R}"><sheets><sheet name="Students" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+    'xl/_rels/workbook.xml.rels':`${X}<Relationships xmlns="${P}/relationships"><Relationship Id="rId1" Type="${R}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${R}/styles" Target="styles.xml"/></Relationships>`,
+    'xl/styles.xml':`${X}<styleSheet xmlns="${M}"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="49" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="49" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/></cellXfs></styleSheet>`,
+    'xl/worksheets/sheet1.xml':`${X}<worksheet xmlns="${M}"><cols><col min="1" max="${SM_COLS.length}" width="20" style="1" customWidth="1"/></cols><sheetData>${rows.map((r,i)=>`<row r="${i+1}">${r.map((c,j)=>`<c r="${xlsxCol(j)}${i+1}" s="${i?1:2}" t="inlineStr"><is><t xml:space="preserve">${esc(c)}</t></is></c>`).join('')}</row>`).join('')}</sheetData><dataValidations count="${lists.length}">${lists.join('')}</dataValidations></worksheet>`
+  });
+}
+/* the first sheet as [{n: row number in Excel, cells: [text]}] */
+async function xlsxRead(file){
+  const z=await unzip(await file.arrayBuffer()), tags=(n,t)=>[...n.getElementsByTagNameNS('*',t)];
+  const xml=t=>{ const d=new DOMParser().parseFromString(t,'application/xml'); if(d.querySelector('parsererror')) throw new Error('bad xml'); return d; };
+  const text=n=>tags(n,'t').filter(t=>t.parentNode.localName!=='rPh').map(t=>t.textContent).join('');
+  const id=[...tags(xml(z['xl/workbook.xml']),'sheet')[0].attributes].find(a=>a.localName==='id' && a.name!=='id').value;
+  const path=tags(xml(z['xl/_rels/workbook.xml.rels']),'Relationship').find(r=>r.getAttribute('Id')===id).getAttribute('Target');
+  const shared=z['xl/sharedStrings.xml'] ? tags(xml(z['xl/sharedStrings.xml']),'si').map(text) : [];
+  return tags(xml(z[path.startsWith('/')?path.slice(1):'xl/'+path]),'row').map((r,i)=>{
+    const cells=[];
+    tags(r,'c').forEach((c,j)=>{
+      const ref=(c.getAttribute('r')||'').replace(/\d/g,''), t=c.getAttribute('t'), v=tags(c,'v')[0]?.textContent||'';
+      const at=ref ? [...ref].reduce((n,x)=>n*26+x.charCodeAt(0)-64,0)-1 : j;
+      cells[at]=(t==='s' ? shared[+v]||'' : t==='inlineStr' ? text(c) : v).trim();
+    });
+    return {n:+r.getAttribute('r')||i+1, cells:Array.from(cells,c=>c||'')};
+  });
+}
+
+/* ---------- Import Student page ---------- */
+function openSmImport(){ Object.assign(SI(),{file:null,error:'',sent:false}); go('smImport'); }
+const smImpTitle = () => SI().sent ? 'Upload Student' : 'Import Student';
+function smImpTopbar(){
+  const log=S.view==='smLog';
+  return `<div class="tb-left">${log?`<button class="backbtn" aria-label="Back" onclick="go('smImport')">${I.back}</button>`:''}
+      <div><div class="tb-title">${log?'Upload Student':smImpTitle()}</div></div></div>
+    <div class="tb-actions"><button class="as-file" onclick="go('smLog')">View Upload Log</button></div>`;
+}
+function renderSmImport(){
+  const s=SI(), f=s.file;
+  $('#content').innerHTML=`
+  <div class="crumb"><button onclick="go('smList')">Student</button><span class="sep">/</span><span class="cur">${smImpTitle()}</span></div>
+  <div class="card">
+    <h2 class="cardtitle">Upload and Import Student Information to System</h2>
+    <div class="si-row"><div><p>Upload an Excel file with student information details to add students.</p>
+        <button class="tlink" onclick="smTemplate()">Click here to download the Excel File Format.</button></div>
+      <button class="btn btn-outline" onclick="$('#smFile').click()">${I.upload}Choose a file</button>
+      <input type="file" id="smFile" accept=".xlsx" hidden></div>
+    ${f?`<div class="as-chosen">
+      <button class="as-rm" aria-label="Remove ${esc(f.name)}" onclick="smUnchoose()">${I.xcircle}</button>
+      <span class="as-file sm">${esc(f.name)}</span><span class="as-ok" role="img" aria-label="Valid file">${I.check}</span></div>`:''}
+    ${s.error?`<div class="ferr si-err" role="alert">${I.warn}<span>${esc(s.error)}</span></div>`:''}
+    <div class="coll-foot">
+      <button class="btn btn-outline" style="min-width:100px" onclick="smUnchoose();go('smList')">Cancel</button>
+      <button class="btn btn-primary" style="min-width:100px" ${f && !s.sent?'':'disabled'} onclick="smUpload()">Save</button>
+    </div>
+  </div>`;
+  $('#smFile').addEventListener('change',e=>{ if(e.target.files[0]) smChoose(e.target.files[0]); });
+}
+function smTemplate(){ saveFile('Student Import Template.xlsx', xlsxWrite([SM_COLS.map(c=>c[1])]), 'Excel template'); }
+function smUnchoose(){ const s=SI(); s.pick++; Object.assign(s,{file:null,error:'',sent:false}); if(S.view==='smImport') render(); }
+/* only a file whose first row is exactly the template's gets as far as Save */
+async function smChoose(file){
+  const s=SI(), turn=++s.pick; let error='', rows=[];
+  if(!/\.xlsx$/i.test(file.name)) error=`"${file.name}" is not an Excel file. Upload an .xlsx file based on the Excel File Format.`;
+  else try{
+    rows=await xlsxRead(file);
+    const want=SM_COLS.map(c=>c[1]), got=(rows[0]?.cells||[]).slice(); while(got.length && !got[got.length-1]) got.pop();
+    if(rows[0]?.n!==1 || got.length!==want.length || want.some((c,i)=>c!==got[i]))
+      error=`"${file.name}" does not match the required format. The columns must be, in this order: ${want.join(', ')}.`;
+  }catch(e){ error=`"${file.name}" could not be read. Upload an .xlsx file based on the Excel File Format.`; }
+  if(S.smImport!==s || turn!==s.pick) return;            /* another file was chosen, or this one was cancelled */
+  Object.assign(s,{ sent:false, error, file:error?null:{name:file.name, rows:rows.slice(1).filter(r=>r.cells.some(Boolean))} });
+  if(S.view==='smImport') render();
+}
+
+/* ---------- processing, in the background ---------- */
+function smUpload(){
+  const s=SI(), sm=SM(), f=s.file; if(!f || s.sent) return;
+  const entry={date:today(), status:SM_LOG_STATUS.run, message:'-', next:null};
+  s.log.push(entry); s.sent=true; render();
+  setTimeout(()=>{
+    if(S.sm!==sm) return;                                /* demo data was reset meanwhile */
+    entry.next=smImportRows(f.rows);
+    if(S.view==='smList') render();                      /* the new students show up straight away */
+  },6000);
+  layer(`<div class="scrim" onclick="if(event.target===this)smUploadOk()">
+    <div class="dialog" style="width:467px;max-width:100%" role="dialog" aria-modal="true" aria-label="Upload in Progress">
+      <div class="dlg-head"><h2>Upload in Progress</h2>
+        <button class="x" aria-label="Close" onclick="smUploadOk()">${I.dismissBig}</button></div>
+      <div class="dlg-body"><p style="margin:0 0 8px">The file is being processed in the background.  This may take a couple of minutes.</p>
+        <p style="margin:0">Please wait for the process to complete before the data becomes available on the platform.</p></div>
+      <div class="dlg-foot"><button class="btn btn-primary" style="min-width:100px" onclick="smUploadOk()">OK</button></div>
+    </div></div>`);
+}
+function smUploadOk(){ closeLayer(); SI().file=null; if(S.view==='smImport') render(); }
+/* each row stands on its own: a bad one is left out and explained, the rest are added */
+function smImportRows(rows){
+  const s=SM(), added=[], errors=[], used=new Set();
+  rows.forEach(({n,cells})=>{
+    const v={}, why=[];
+    SM_COLS.forEach(([k,label,type,o],i)=>{
+      const t=cells[i]||''; v[k]=t; if(k==='remarks') return;
+      if(!t){ why.push(`${label} is missing`); return; }
+      if(type==='select'){ const hit=o.find(x=>x.toLowerCase()===t.toLowerCase()); if(hit) v[k]=hit; else why.push(`${label} "${t}" is not valid`); }
+    });
+    v.adm=v.adm.toUpperCase();
+    if(v.adm && (used.has(v.adm) || smTaken(v.adm))) why.push(`Adm No ${v.adm} already belongs to a student`);
+    if(why.length){ errors.push(`Row ${n}: ${why.join('; ')}`); return; }
+    used.add(v.adm); added.push({...v, lu:SM_LU[v.dip], id:s.nextId++, version:1, link:null});
+  });
+  s.rows.unshift(...added);
+  const c=n=>`${n} row${n===1?'':'s'}`;
+  if(!rows.length) return {status:SM_LOG_STATUS.bad, message:'file is empty'};
+  if(!errors.length) return {status:SM_LOG_STATUS.ok, message:`${c(added.length)} imported`};
+  return {status:added.length?SM_LOG_STATUS.ok:SM_LOG_STATUS.bad, message:`${c(added.length)} imported, ${c(errors.length)} failed`, errors};
+}
+
+/* ---------- Upload Log ---------- */
+function renderSmLog(){
+  $('#content').innerHTML=`
+  <div class="crumb"><button onclick="go('smList')">Student</button><span class="sep">/</span>
+    <button onclick="go('smImport')">Upload Student</button><span class="sep">/</span><span class="cur">Upload Log</span></div>
+  <div class="card">
+    <div class="loghead"><h2>Student Upload Log</h2>
+      <button class="btn btn-outline" onclick="refreshSmLog()">${I.refresh}Refresh</button></div>
+    <table>
+      <thead><tr><th>Upload Date</th><th>Status</th><th>Message</th></tr></thead>
+      <tbody>${SI().log.map(l=>`<tr><td>${esc(l.date)}</td><td>${esc(l.status)}</td>
+        <td>${esc(l.message)}${(l.errors||[]).map(e=>`<div class="si-why">${esc(e)}</div>`).join('')}</td></tr>`).join('')}</tbody>
+    </table>
+  </div>`;
+}
+/* Refresh picks up the uploads that have finished processing */
+function refreshSmLog(){
+  let done=0;
+  SI().log.forEach(l=>{ if(l.next){ Object.assign(l,l.next); l.next=null; done++; } });
+  renderSmLog();
+  banner(done?'Student upload log updated':'Student upload log refreshed','','info');
+}
+
+/* prototype control: sample workbooks, chosen exactly as an uploaded file would be */
+function smSample(kind){
+  const row=(...a)=>a, ok=[
+    row('260101A','Farid Hassan','2026/2027','Semester 1','DADE','B1','CIS','OTGC','SG','91230001','CSP - 2026S1'),
+    row('260102B','Mei Ling Chua','2026/2027','Semester 1','DEEE','B1','MEC','I2B','SG','91230002',''),
+    row('260103C','Arjun Pillai','2026/2027','Semester 1','DECE','B1','CSE','I1A','IN','91230003','')];
+  const fixed=[
+    row('260104D','Grace Wee','2026/2027','Semester 1','DIME','B1','FIN','OTGC','SG','91230004',''),
+    row('260105E','Hafiz Rosli','2026/2027','Semester 1','DADE','B1','DES','I2D','MY','91230005','')];
+  const broken=fixed.map(r=>r.slice()); broken[0][9]=''; broken[1][4]='DXYZ';
+  const head=SM_COLS.map(c=>c[1]);
+  const [name,rows]= kind==='wrong' ? ['Students - Wrong Template.xlsx',[[head[1],head[0],...head.slice(2)],...ok]]
+    : kind==='fixed' ? ['Students - Corrected Rows.xlsx',[head,...fixed]] : ['Students - With Errors.xlsx',[head,ok[0],broken[0],ok[1],broken[1],ok[2]]];
+  smChoose(new File([xlsxWrite(rows)],name,{type:SM_XLSX}));
+}
+
+/* ============================================================
+   E3 / E4 — Student: Group Representative and Supervisor
+   The same student records as E1 and E2, narrowed to the ones assigned to the person
+   signed in. The Group Representative may change Remarks; the Supervisor only reads.
+   ============================================================ */
+const GR_GROUP = 'OTGC';
+const AST = () => { const all=S.ast||(S.ast={});
+  return all[S.role] || (all[S.role] = { f:{q:'',dip:'All Diploma',path:'B1'}, applied:{q:'',dip:'All Diploma',path:'B1'},
+    sel:null, draft:null, notify:{subject:'',message:'',sending:false} }); };
+/* a GR has the students in their group; a Supervisor the ones on their own projects, as in Student Assessment */
+const astMine = x => S.role==='GR' ? x.group===GR_GROUP
+  : S.role==='SUP' ? SUP_STUDENTS.some(s=>s.adm===x.link) : false;
+const astAssigned = () => SM().rows.filter(x=>x.ay===SM_AY[0] && x.sem===SM_SEM[0] && astMine(x));
+function astRows(){
+  const a=AST().applied, q=a.q.trim().toLowerCase();
+  return astAssigned().filter(x=>x.path===a.path && (a.dip==='All Diploma' || x.dip===a.dip)
+    && (!q || x.adm.toLowerCase().includes(q) || x.name.toLowerCase().includes(q)));
+}
+const astSel = () => astRows().find(x=>x.id===AST().sel);
+const astOpen = () => astAssigned().find(x=>x.id===AST().draft?.id);
+function astTopbar(){
+  if(S.view==='stNotify') return `<div class="tb-left"><div><div class="tb-title">Notify Student</div></div></div><div class="tb-actions"></div>`;
+  if(S.view==='stForm') return `<div class="tb-left">
+      <button class="backbtn" aria-label="Back" onclick="go('stList')">${I.back}</button>
+      <div><div class="tb-title">${S.role==='GR'?'Edit':'View'} Student</div></div></div><div class="tb-actions"></div>`;
+  const a=AST().applied, gr=S.role==='GR';
+  return `<div class="tb-left"><div><div class="tb-title">Student</div>
+      <div class="tb-sub">Showing ${astRows().length} Student ${gr?`&middot; ${GR_GROUP} `:''}&middot; AY ${SM_AY[0]} &middot; ${SM_SEM[0]} &middot; ${gr?'':a.dip+' &middot; '}Path ${a.path}</div></div></div>
+    <div class="tb-actions">
+      ${astSel()?`<button class="btn btn-outline" onclick="openAstForm()">${gr?'Edit':'View Details'}</button>`:''}
+      <button class="btn btn-outline" ${astAssigned().length?'':'disabled'} onclick="go('stNotify')">${I.bell}Notify Student</button>
+      <button class="btn btn-outline" onclick="astExport()">${I.export}Export</button></div>`;
+}
+
+/* ---------- list ---------- */
+function astApply(){ const s=AST(); s.applied={...s.f}; s.sel=null; render(); }
+function astPick(id){ const s=AST(); s.sel = s.sel===id ? null : id; render(); $(`#sm${id}`)?.focus(); }
+function renderAstList(){
+  const s=AST();
+  const sel=(id,label,opts,v)=>`<div class="fgrow sm"><label class="flabel" for="${id}">${label}</label>
+      <div class="selectwrap"><select id="${id}" class="sel">${opts.map(o=>`<option ${v===o?'selected':''}>${o}</option>`).join('')}</select>${I.chev}</div></div>`;
+  $('#content').innerHTML=`
+  <div class="card">
+    <div class="filters sc-filters">
+      <div class="fgrow"><label class="flabel" for="stQ">Search</label>
+        <input id="stQ" class="inp" placeholder="Search by adm no or student name" value="${esc(s.f.q)}"></div>
+      ${S.role==='SUP'?sel('stDip','Diploma',['All Diploma',...Object.keys(SM_LU)],s.f.dip):''}${sel('stPath','Path',SM_PATHS,s.f.path)}
+      <button class="btn btn-primary" onclick="astApply()">Search</button>
+    </div>
+  </div>
+  <div class="card" style="padding:16px">${smTable(astRows(),s.sel,'astPick')}</div>`;
+  const q=$('#stQ');
+  q.addEventListener('input',()=>{ s.f.q=q.value; });
+  q.addEventListener('keydown',e=>{ if(e.key==='Enter') astApply(); });
+  [['stDip','dip'],['stPath','path']].forEach(([id,k])=>$('#'+id)?.addEventListener('change',e=>{ s.f[k]=e.target.value; }));
+}
+function astExport(){ smExport(astRows(),{ay:SM_AY[0],sem:SM_SEM[0],path:AST().applied.path}); }
+
+/* ---------- details: everything is read-only, except Remarks for the Group Representative ---------- */
+function openAstForm(){
+  const x=astSel(); if(!x) return;
+  AST().draft={id:x.id, remarks:x.remarks}; go('stForm');
+}
+function renderAstForm(){
+  const x=astOpen(), d=AST().draft, gr=S.role==='GR';
+  if(!x){ AST().draft=null; S.view='stList'; render(); return; }
+  const f=Object.fromEntries(SM_FIELDS.map(c=>[c[0],c]));
+  const ctl=k=>{ const [,label,type]=f[k]; return `<div class="field ${k==='hp'?'sm-wide':''}"><label class="flab" for="st_${k}">${label}<span class="req">*</span></label>
+    ${type==='select' ? `<div class="selectwrap"><select class="sel" id="st_${k}" disabled><option>${esc(x[k])}</option></select>${I.chev}</div>`
+                      : `<input class="inp" id="st_${k}" value="${esc(x[k])}" disabled>`}</div>`; };
+  $('#content').innerHTML=`
+  <div class="crumb"><button onclick="go('stList')">Student</button><span class="sep">/</span><span class="cur">${gr?'Edit':'View'} Student</span></div>
+  <div class="card">
+    <div class="formcard"><div class="sm-grid">${['adm','name','ay','sem','path','dip','spen','lu','group','nat','hp'].map(ctl).join('')}
+      <div class="field sm-wide"><label class="flab" for="stRemarks">Remarks</label>
+        <textarea class="ta" id="stRemarks" rows="3" ${gr?'placeholder="Enter remarks"':'disabled'}>${esc(gr?d.remarks:x.remarks)}</textarea></div></div></div>
+    ${gr?`<div class="coll-foot sm-foot">
+      <button class="btn btn-outline" onclick="cancelAstForm()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveAstRemarks()">Update</button></div>`:''}
+  </div>`;
+  if(gr) $('#stRemarks').addEventListener('input',e=>{ d.remarks=e.target.value; });
+}
+function cancelAstForm(){
+  if(astDirty()) confirmDiscard('Cancel Edit Student','Are you sure? All filled information will not be saved',"astDrop();go('stList')");
+  else go('stList');
+}
+function saveAstRemarks(){
+  const x=astOpen(); if(S.role!=='GR' || !x) return;
+  x.remarks=AST().draft.remarks.trim(); x.version++;      /* the version counts every update, as in E1 */
+  AST().draft=null; AST().sel=null; go('stList');
+  banner('Student Updated','','good');
+}
+
+/* ---------- unsaved work: Remarks being edited, or a message being written ---------- */
+const astText = () => AST().notify.message.replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').trim();
+function astDirty(){
+  if(S.view==='stForm') return S.role==='GR' && !!astOpen() && AST().draft.remarks!==astOpen().remarks;
+  if(S.view==='stNotify'){ const n=AST().notify; return !n.sending && !!(n.subject.trim() || astText()); }
+  return false;
+}
+function astDrop(){ const s=AST(); if(S.view==='stForm') s.draft=null; else Object.assign(s.notify,{subject:'',message:''}); }
+
+/* ---------- Notify Student: the shared editor, sent to every assigned student ---------- */
+const astDips = () => [...new Set(astAssigned().map(x=>x.dip))].join(', ');
+function renderAstNotify(){
+  const n=AST().notify;
+  $('#content').innerHTML=`
+  <div class="crumb"><button onclick="go('stList')">Student</button>
+    <span class="sep">/</span><span class="cur">Notify Student</span></div>
+  <div class="ns-grid">
+    <div class="card ns-editor">
+      <div class="ns-to">
+        <div class="ns-to-l"><b>To:</b><span class="muted">Diploma</span><span>${esc(astDips())}</span>
+          <span class="vsep"></span><span class="n">${astAssigned().length} Students</span></div>
+        <button class="linkbtn" onclick="openGrStudentList(astAssigned(),astDips())">View List</button>
+      </div>
+      <label class="ns-subj"><b>Subject:</b>
+        <input id="nsSubject" type="text" placeholder="Type Subject here..." value="${esc(n.subject)}"
+          aria-required="true" ${n.sending?'disabled':''}></label>
+      ${rteHtml(n)}
+      <div class="ns-foot">
+        <button class="btn btn-outline" onclick="cancelAstNotify()" ${n.sending?'disabled':''}>Cancel</button>
+        <button class="btn btn-primary" id="nsSubmit" onclick="submitAstNotify()">Submit</button>
+      </div>
+    </div>
+    <aside class="card ns-vars" aria-label="Template variables">
+      <h3>Available template variables - Click to copy</h3>
+      <div class="ns-varbox">${TEMPLATE_VARS.map(v=>`
+        <button class="varchip" onclick="copyVar(this,'${v}')">${I.copy}{${v}}</button>`).join('')}</div>
+    </aside>
+  </div>`;
+  const subj=$('#nsSubject'), box=$('#nsBox');
+  subj.addEventListener('input',()=>{ n.subject=subj.value; astSync(); });
+  box.addEventListener('input',()=>{ n.message=box.innerHTML; astSync(); });
+  astSync();
+}
+const canAstSubmit = () => { const n=AST().notify; return !n.sending && !!n.subject.trim() && !!astText() && astAssigned().length>0; };
+function astSync(){
+  const b=$('#nsSubmit'); if(!b) return;
+  const n=AST().notify;
+  b.disabled=!canAstSubmit(); b.textContent=n.sending?'Sending…':'Submit';
+  b.title = n.sending ? 'Sending to students…' : !n.subject.trim() ? 'Enter a subject.' : !astText() ? 'Write the message.' : `Send to all ${astAssigned().length} students`;
+  const ph=$('#nsPh'); if(ph) ph.style.display = astText() ? 'none' : '';
+}
+function cancelAstNotify(){
+  if(astDirty()) confirmDiscard('Cancel Notify Student','Are you sure? All filled information will not be saved',"astDrop();go('stList')");
+  else go('stList');
+}
+function submitAstNotify(){
+  if(!canAstSubmit()) return;
+  const all=S.ast, role=S.role, n=AST().notify, to=astAssigned(), subject=n.subject.trim(), by=actor(), message=n.message, dip=astDips();
+  const recs=to.map(x=>({adm:x.adm, name:x.name, vals:{...ntCommon({dip:x.dip,ay:x.ay,sem:x.sem,sender:by}), Student_Name:x.name, StudentID:x.adm,
+    StudentAdminNo:x.adm, Path:x.path, GroupCode:x.group, ProjectTitle:(SUP_STUDENTS.find(s=>s.adm===x.link)||{}).title}}));
+  if(ntBlocked(subject,message,recs)) return;
+  n.sending=true; renderAstNotify();
+  setTimeout(()=>{
+    if(S.ast!==all) return;                 /* demo data was reset while sending */
+    ntLogManual({type:'Notify Student', dip, sender:by, subject, message, recs});
+    Object.assign(n,{subject:'',message:'',sending:false});
+    if(S.role===role && S.view==='stNotify'){ closeLayer(); go('stList'); }
+    banner('Students notified',`${to.length} students received the notification.`,'good');
+  },900);
+}
+
+/* ============================================================
+   F1 — Home: Course Manager and above
+   A read-only summary of the current semester, added up from the same diploma and project
+   rows as Fund Approval. The Course Manager and Deputy Director get their own diploma's
+   figures; the FYP Coordinator, AM, DIC and Director get the whole school's.
+   ============================================================ */
+const HOME_OWN = {CM:'DADE', DD:'DADE'};                   /* the diploma each of them looks after */
+const HOME_ROLES = ['CM','DD','FYPC','AM','DIC','DIR'];
+const HOME_CATS = [['A','CAT A'],['B','CAT B'],['C','CAT C'],['D','CAT D'],['LLB','LLB']];
+const homeNow = () => ({ay:SM_AY[0], sem:SM_SEM[0]});      /* the current period, the one all live records belong to */
+/* Semester 1 runs the B paths, Semester 2 the A paths */
+const homePath = () => homeNow().sem==='Semester 2' ? 'A' : 'B';
+function homeRow(d){
+  const p=dipProjects(d.code), sum=k=>p.reduce((n,x)=>n+x[k],0);
+  return { code:d.code, target:d.target, projects:d.projects, shortfall:Math.max(0,d.target-d.projects),
+    ooe:sum('ooe'), it:sum('it'), budget:d.budget, paths:[sum('a1'),sum('a2'),sum('a3')], cats:p.map(x=>x.cat) };
+}
+/* everything the page shows, already limited to what the signed-in role may see */
+function homeData(){
+  if(!HOME_ROLES.includes(S.role)) return null;
+  const all=dipRows().map(homeRow), own=HOME_OWN[S.role]||'';
+  const mine=own ? all.filter(r=>r.code===own) : all, sum=f=>mine.reduce((n,r)=>n+f(r),0);
+  const cats=mine.flatMap(r=>r.cats);
+  /* the proposal summary lists every diploma for every role; the paths by diploma are for the school-wide page only */
+  return { own, ooe:sum(r=>r.ooe), it:sum(r=>r.it), budget:sum(r=>r.budget), projects:sum(r=>r.projects),
+    paths:[0,1,2].map(i=>sum(r=>r.paths[i])),
+    cats:HOME_CATS.map(([k,label])=>{ const n=cats.filter(c=>c===k).length; return {label, n, pct:cats.length?n/cats.length*100:0}; }),
+    table:all.map(r=>own ? {...r,paths:null,cats:null} : {...r,cats:null}) };
+}
+const homeTopbar = () => { const {ay,sem}=homeNow();
+  return `<div class="tb-left"><div><div class="tb-title">Home</div></div></div>
+    <div class="tb-actions"><div class="hm-now">Current: AY${ay.replace(/20(\d\d)/g,'$1')} ${sem.replace('Semester','Sem')} &middot; Path ${homePath()}</div></div>`; };
+const homeCats = cats => cats.map(c=>`<div class="hm-cat"><div><span>${c.label}</span><span>${c.n} (${+c.pct.toFixed(1)}%)</span></div>
+    <div class="hm-bar"><i style="width:${c.pct}%"></i></div></div>`).join('');
+const hmTotal = a => a.reduce((n,x)=>n+x,0);
+function renderHome(){
+  const d=homeData(); if(!d){ S.view='list'; render(); return; }
+  const own=d.own?d.own+' ':'', P=homePath(), paths=[1,2,3].map(n=>`<th>Path ${P}${n}</th>`).join('')+'<th>Total Requested Student</th>';
+  const pathCells=p=>[...p,hmTotal(p)].map(n=>`<td>${n}</td>`).join('');
+  $('#content').innerHTML=`
+  <div class="hm-top">
+    <div class="card"><h2 class="cardtitle">${own}Budget &amp; Project Summary</h2>
+      <div class="hm-figs">${[['OOE fund',money(d.ooe)],['IT/F&amp;E Fund',money(d.it)],['Total Budget',money(d.budget)],['Total Projects',d.projects]]
+        .map(([l,v])=>`<div><span>${l}</span><b>${v}</b></div>`).join('')}</div></div>
+    <div class="card hm-cats"><div class="hm-head"><h2 class="cardtitle">${own}Project Category</h2>
+        <button aria-label="Show all project categories" title="Show all" onclick="openHomeCats()">${HOME_EXPAND}</button></div>
+      ${homeCats(d.cats)}</div>
+  </div>
+  ${d.own?`<div class="card"><h2 class="cardtitle">${own}Path Allocation Overview</h2>
+    <table><thead><tr>${paths}</tr></thead><tbody><tr>${pathCells(d.paths)}</tr></tbody></table></div>`:''}
+  <div class="card hm-hug"><h2 class="cardtitle">${d.own?'School ':''}Project Proposal Summary</h2>
+    <div class="hm-scroll" tabindex="0" role="region" aria-label="Project Proposal Summary"><table class="${d.own?'':'hm-wide'}">
+      <colgroup><col style="width:${d.own?52:48}px">${'<col>'.repeat(d.own?7:11)}</colgroup>
+      <thead><tr><th>S/N</th><th>Diploma</th><th>Target proj.</th><th>Submitted</th><th>Shortfall</th><th>OOE Fund</th><th>IT/F&amp;E Fund</th><th>Total Budget</th>${d.own?'':paths}</tr></thead>
+      <tbody>${d.table.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.code)}</td><td>${r.target}</td><td>${r.projects}</td><td>${r.shortfall}</td>
+        <td>${money(r.ooe)}</td><td>${money(r.it)}</td><td>${money(r.budget)}</td>${r.paths?pathCells(r.paths):''}</tr>`).join('')}</tbody>
+    </table></div></div>`;
+}
+const HOME_EXPAND = '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3h5v5M17 3 3 17M8 17H3v-5"/></svg>';
+function openHomeCats(){
+  const d=homeData(); if(!d) return;
+  const t=`${d.own?d.own+' ':''}Project Category`;
+  layer(`<div class="scrim" onclick="if(event.target===this)closeLayer()">
+    <div class="dialog" style="width:484px;max-width:100%" role="dialog" aria-modal="true" aria-label="${t}">
+      <div class="dlg-head"><h2>${t}</h2>
+        <button class="x" aria-label="Close" onclick="closeLayer()">${I.dismissBig}</button></div>
+      <div class="dlg-body">${homeCats(d.cats)}</div>
+    </div></div>`);
+}
+
+/* ============================================================
+   F2 — Notification Management: FYP Coordinator and System Administrator
+   One set of templates and one log for the whole application. System notifications and
+   the Notify Student pages both read their text from NT().tpl, and everything sent is
+   written once to S.notifications by ntLog(), with its text frozen at that moment.
+   ============================================================ */
+const NT_ROLES = ['FYPC','ADM'];
+const NT_SENDERS = ['UL','GR','SUP'];                      /* these see only what they sent themselves */
+const ntAll = () => NT_ROLES.includes(S.role);
+const ntSeen = () => ntAll() ? S.notifications : !NT_SENDERS.includes(S.role) ? []
+  : S.notifications.filter(r=>r.origin==='Manual' && r.sender.email===actor().email);
+/* the 42 parameters of the template editor in Figma (2747:207720), in its order */
+const NT_VARS = ['CM_Name','UL_Name','Supervisor_Name','Student_Name','FYPC_Name','DD_Name','AM_Name','DIC_Name','D_Name',
+  'UpdatedBy_Name','DeletedBy_Name','DiplomaName','Term','AY','Term_AY','StartDate','EndDate','ProjectTitle','ProjectNumber',
+  'ProposalTitle','ProposalReference','RequestReference','RejectionReason','ReportingDate','ReportingTime','PresentationDate',
+  'PresentationTime','Location','PanelAssessors','StudentID','ModuleCode','ModuleName','FundAmount','ApprovalDate',
+  'SubmissionDate','ApprovalStatus','AssessmentType','StudentScore','FypCycle','SystemUrl','Sender_Name','Designation'];
+/* type, trigger, mechanism and recipient are fixed; only the subject and body can be edited */
+function ntSeed(){
+  const sys='\n\nSincerely,\n\nFTSP System', ul='\n\nRegards,\n{UL_Name}\nUnit Leader of {DiplomaName}', by='\n\nRegards,\n{Sender_Name}\n{Designation}';
+  return [
+    {id:'target', type:'Enter Target Project Number reminder', trigger:'Project Submission date set, required CM to enter Target Project Number', mech:'System', to:'CM',
+      subject:'Reminder: Enter Target Project Number for {DiplomaName}',
+      body:'Dear {CM_Name},\n\nThis is a reminder that the Target Project Number for {DiplomaName} has not yet been entered. Please log in to the FTSP system to enter it.'+sys},
+    {id:'open', type:'Proposal submission window opening', trigger:'Project Submission date set, required CM/UL/Supervisor to submit Proposal within the opening window', mech:'System', to:'CM, UL, Supervisor',
+      subject:'FYP Proposal Submission Open for {Term_AY}',
+      body:'Dear All,\n\nThe proposal submission window for {DiplomaName} is open from {StartDate} to {EndDate}. Please submit your proposal within this period.'+sys},
+    {id:'reopen', type:'Reopening window (exception) to submit proposal', trigger:'An exception reopens the submission window for specific diploma for specific duration.', mech:'System', to:'UL, Supervisor',
+      subject:'Proposal Submission Reopened for {DiplomaName}',
+      body:'Dear All,\n\nThe submission window for {DiplomaName} has been reopened from {StartDate} to {EndDate}. Please submit your proposal within this period.'+sys},
+    {id:'prompt', type:'Prompt to send projects list to students', trigger:'System prompts UL/CM to send the finalised projects list once DIC has approved the Project Fund.', mech:'System (On DIC fund Approval)', to:'UL, CM',
+      subject:'Action Required: Distribute Approved Project List to Students',
+      body:'Dear {UL_Name},\n\nAll project proposals and funding requests for {DiplomaName} have been approved.\n\nPlease distribute the finalised project list to students for {AY} {Term} and ensure that students receive the project information in a timely manner.'+ul},
+    {id:'list', type:'Send student the project list', trigger:'UL Send student project list', mech:'Manual', to:'Student',
+      subject:'Available FYP Project List for Selection',
+      body:'Dear {Student_Name},\n\nThe list of available FYP projects for {AY} {Term} is now available for your review and selection.\n\nPlease refer to the attached/project listing and complete your project selection within the stipulated timeline.'+ul},
+    {id:'alloc', type:'Approved allocation sent to Student', trigger:'UL sends the approved allocation, inform their path, reporting time and venue, no supervisor name.', mech:'Manual', to:'Student',
+      subject:'Your FYP Project Allocation',
+      body:'Dear {Student_Name},\n\nYou have been allocated to {ProjectTitle}. Please report on {ReportingDate}, {ReportingTime} at {Location}.'+ul},
+    {id:'slot', type:'Presentation slot sent', trigger:'UL sends the presentation slot details', mech:'Manual', to:'Student, Panel Assessor, Supervisor',
+      subject:'FYP Presentation Slot Details',
+      body:'Dear {Student_Name},\n\nYour {AssessmentType} is on {PresentationDate}, {PresentationTime} at {Location}.\n\nPanel assessors: {PanelAssessors}.'+by},
+    {id:'rejected', type:'Proposal rejected', trigger:'A proposal is rejected', mech:'System (on rejection action)', to:'UL, Supervisor',
+      subject:'Project Proposal Rejected: {ProposalTitle}',
+      body:'Dear All,\n\nThe proposal {ProposalTitle} has been rejected.\n\nReason: {RejectionReason}'+sys},
+    {id:'edited', type:'Supervisor receives edited information', trigger:'Related information is edited by anyone except supervisor.', mech:'System (on edit event)', to:'Supervisor',
+      subject:'Project Information Updated: {ProjectTitle}',
+      body:'Dear {Supervisor_Name},\n\nThe information for {ProjectTitle} has been updated by {UpdatedBy_Name}. Please log in to the FTSP system to review the changes.'+sys}
+  ];
+}
+const NT = () => S.nt || (S.nt={ tpl:ntSeed(), open:null, draft:null, logOpen:null, filt:{} });
+/* each role keeps its own log filter */
+const ntFilt = () => NT().filt[S.role] || (NT().filt[S.role]={ f:ntNoFilter(), applied:ntNoFilter() });
+const ntNoFilter = () => ({q:'', type:'All Notification Type', dip:'All Diploma'});
+const ntTpl = id => NT().tpl.find(t=>t.id===id);
+
+/* ---------- parameters ---------- */
+const ntTokens = s => [...new Set((String(s).match(/\{[A-Za-z]\w*\}/g)||[]).map(t=>t.slice(1,-1)))];
+/* a parameter without a value is left as it is: nothing is made up for it */
+const ntFill = (s,vals) => String(s).replace(/\{([A-Za-z]\w*)\}/g,(m,k)=> vals[k] ? vals[k] : m);
+const ntHtml = text => text.split(/\n{2,}/).map(p=>`<p>${esc(p).replace(/\n/g,'<br>')}</p>`).join('');
+const ntPlain = html => String(html).replace(/<[^>]*>/g,' ');
+const ntEscVals = v => Object.fromEntries(Object.entries(v).map(([k,x])=>[k,x?esc(x):x]));
+/* what every notification knows: the people in charge, the diploma and the period */
+function ntCommon({dip,ay,sem,sender}={}){
+  const y = ay ? 'AY'+ay : '';
+  return { UL_Name:UL.name, CM_Name:CM.name, FYPC_Name:FYPC.name, DD_Name:DD.name, AM_Name:AM.name, DIC_Name:DIC.name, D_Name:DIR.name,
+    DiplomaName:dip||'', AY:y, Term:sem||'', Term_AY:sem&&y?`${sem} ${y}`:'', FypCycle:sem&&y?`${sem} ${y}`:'',
+    Sender_Name:sender?sender.name:'', Designation:sender?sender.role:'' };
+}
+/* the parameters still without a value for at least one of the recipients */
+const ntMissing = (text,recs) => ntTokens(text).filter(k=>!recs.length || recs.some(r=>!r.vals[k]));
+
+/* ---------- pre-filling a Notify Student page ---------- */
+const ntTouched = n => !!n.base && (n.subject!==n.base.subject || n.message!==n.base.message);
+/* a page nobody has typed in always shows the latest saved template; typed text is never replaced */
+function ntPrefill(n,id,vals){
+  if(n.sending || ntTouched(n)) return;
+  const t=ntTpl(id);
+  n.subject=ntFill(t.subject,vals); n.message=ntHtml(ntFill(t.body,vals));
+  n.base={subject:n.subject, message:n.message};
+}
+/* true (and says which) when a parameter in the message has no value, so nothing goes out half filled */
+function ntBlocked(subject,message,recs){
+  const miss=ntMissing(subject+' '+ntPlain(message),recs); if(!miss.length) return false;
+  banner(`Notification not sent. No value found for ${miss.map(k=>`{${k}}`).join(', ')}`,'','bad'); return true;
+}
+
+/* ---------- the one log ---------- */
+const NT_SYSTEM = {name:'FTSP System', email:''};
+let ntSeq=0;
+function ntLog(r){ S.notifications.unshift({ id:'n'+(++ntSeq), when:stamp(), date:today(), status:'Sent', tpl:null, file:'', reason:'', ...r }); }
+/* the Notify Student pages: each student gets the message with their own details filled in */
+function ntLogManual({tpl,type,dip,sender,subject,message,recs,file,status,reason}){
+  ntLog({ tpl:tpl||null, type:tpl?ntTpl(tpl).type:type, origin:'Manual', sender:{name:sender.name,email:sender.email}, dip, subject, message,
+    file:file||'', status:status||'Sent', reason:reason||'', students:true,
+    to:recs.map(r=>({ adm:r.adm, name:r.name, email:`${r.adm.toLowerCase()}@mymail.nyp.edu.sg`, role:'Student',
+      subject:ntFill(subject,r.vals), message:ntFill(message,ntEscVals(r.vals)) })) });
+}
+/* a workflow event: from its template when it has one, otherwise the subject and detail the event already carried */
+function ntLogSystem({tpl,dip,to,subject,detail,vals}){
+  const r={ origin:'System', sender:NT_SYSTEM, dip:dip||'-', to:to.map(x=>({name:x.name,email:x.email,role:x.role})) };
+  if(!tpl){ ntLog({...r, type:subject, subject, message:detail?ntHtml(detail):''}); return; }
+  const t=ntTpl(tpl), miss=ntMissing(t.subject+' '+t.body,[{vals}]);
+  ntLog({...r, tpl, type:t.type, subject:ntFill(t.subject,vals), message:ntHtml(ntFill(t.body,vals)),
+    status:miss.length?'Failed':'Sent', reason:miss.length?`No value found for ${miss.map(k=>`{${k}}`).join(', ')}`:'' });
+}
+/* last semester's two sends, already listed in the Unit Leader's own log */
+function ntLogSeed(){
+  return notifySeed().log.map((l,i)=>({ id:'s'+i, when:l.when, date:l.date, status:l.status, reason:l.reason||'', tpl:'list',
+    type:'Send student the project list', origin:'Manual', sender:{name:UL.name,email:UL.email}, dip:l.dip, subject:l.subject, message:l.message,
+    file:l.file, students:true, count:l.recipients, to:[] })).reverse();
+}
+
+/* ---------- Notification Template: list ---------- */
+function ntTopbar(){
+  if(S.view==='logDetail'){ const r=ntOpenLog();
+    return `<div class="tb-left"><button class="backbtn" aria-label="Back" onclick="go('log')">${I.back}</button>
+        <div><div class="tb-title">Notification Details - ${esc(r.type)}</div></div></div>
+      <div class="tb-actions"><div class="hm-now">Status: <span class="nt-${r.status}">${esc(r.status)}</span></div></div>`; }
+  return `<div class="tb-left"><div><div class="tb-title">${S.view==='log'?'Notification Log':'Notification Template'}</div></div></div><div class="tb-actions"></div>`;
+}
+function renderNtList(){
+  $('#content').innerHTML=`
+  <div class="card hm-hug"><div class="hm-scroll" tabindex="0" role="region" aria-label="Notification templates">
+    <table class="nt-tbl">
+      <colgroup><col style="width:40px"><col style="width:23.5%"><col style="width:23.5%"><col style="width:16%"><col><col style="width:110px"></colgroup>
+      <thead><tr><th>S/N</th><th>Notification Type</th><th>Trigger</th><th>Mechanism</th><th>Recipient</th><th>Action</th></tr></thead>
+      <tbody>${NT().tpl.map((t,i)=>`<tr><td>${i+1}</td><td>${esc(t.type)}</td><td>${esc(t.trigger)}</td><td>${esc(t.mech)}</td><td>${esc(t.to)}</td>
+        <td><button class="tlink nt-act" onclick="openNtTpl('${t.id}')">View/Update</button></td></tr>`).join('')}</tbody>
+    </table></div></div>`;
+}
+
+/* ---------- Notification Template: view and edit ---------- */
+function openNtTpl(id){ const t=ntTpl(id); NT().open=id; NT().draft={subject:t.subject, body:t.body}; go('ntEdit'); }
+const ntDirty = () => { const n=S.nt, d=n&&n.draft; if(S.view!=='ntEdit' || !d) return false;
+  const t=ntTpl(n.open); return d.subject!==t.subject || d.body!==t.body; };
+function renderNtEdit(){
+  const t=ntTpl(NT().open), d=NT().draft; if(!t || !d){ S.view='ntList'; render(); return; }
+  const row=(l,v,b)=>`<div><span>${l}</span>${b?`<b>${esc(v)}</b>`:`<p>${esc(v)}</p>`}</div>`;
+  $('#content').innerHTML=`
+  <div class="ns-grid">
+    <div class="nt-col">
+      <div class="crumb"><button onclick="go('ntList')">Notification Template</button>
+        <span class="sep">/</span><span class="cur">View notification template</span></div>
+      <div class="card nt-pad"><div class="nt-info">
+        <div>${row('Notification Type',t.type,1)}${row('Trigger',t.trigger)}</div>
+        <div>${row('Mechanism',t.mech,1)}${row('Recipient',t.to)}</div></div></div>
+      <div class="card nt-form">
+        <label for="ntSubject">Suggested Subject</label>
+        <textarea class="ta" id="ntSubject" rows="2">${esc(d.subject)}</textarea>
+        <label for="ntBody">Suggested Body</label>
+        <textarea class="ta" id="ntBody" rows="8">${esc(d.body)}</textarea>
+        <div class="ns-foot"><button class="btn btn-outline" onclick="go('ntList')">Cancel</button>
+          <button class="btn btn-primary" id="ntSave" onclick="saveNtTpl()">Save</button></div>
+      </div>
+    </div>
+    <aside class="card ns-vars nt-vars" aria-label="Template variables">
+      <h3>Available template variables - Click to copy</h3>
+      <div class="ns-varbox" onmousedown="event.preventDefault()">${NT_VARS.map(v=>`
+        <button class="varchip" onclick="insertNtVar(this,'${v}')">${I.copy}{${v}}</button>`).join('')}</div>
+    </aside>
+  </div>`;
+  ntField='ntBody'; ntCaret=null;
+  [['ntSubject','subject'],['ntBody','body']].forEach(([id,k])=>{ const el=$('#'+id);
+    el.addEventListener('input',()=>{ d[k]=el.value; ntSyncSave(); });
+    el.addEventListener('focus',()=>{ ntField=id; });
+    el.addEventListener('blur',()=>{ ntField=id; ntCaret=[el.selectionStart,el.selectionEnd]; }); });
+  ntSyncSave();
+}
+let ntField='ntBody', ntCaret=null;     /* where the next parameter goes: the field last typed in */
+function ntSyncSave(){ const d=NT().draft, b=$('#ntSave'), miss=!d.subject.trim()?'Enter a subject.':!d.body.trim()?'Write the body.':'';
+  b.disabled=!!miss; b.title=miss; }
+/* copies the parameter and puts it at the cursor; before the body was ever clicked it goes at the end */
+function insertNtVar(btn,name){
+  const el=$('#'+ntField), here=document.activeElement===el;
+  const [a,b]=here ? [el.selectionStart,el.selectionEnd] : ntCaret || [el.value.length,el.value.length];
+  el.focus(); el.setRangeText(`{${name}}`,a,b,'end'); ntCaret=null;
+  el.dispatchEvent(new Event('input'));
+  copyVar(btn,name);
+  el.focus();
+}
+function saveNtTpl(){
+  const d=NT().draft, t=ntTpl(NT().open); if(!d || !t || !d.subject.trim() || !d.body.trim()) return;
+  t.subject=d.subject.trim(); t.body=d.body.replace(/\s+$/,'');
+  NT().draft=null; go('ntList');
+  banner('Notification template saved','','good');
+}
+
+/* ---------- Notification Log: list and detail ---------- */
+const ntOpenLog = () => ntSeen().find(r=>r.id===NT().logOpen);
+const ntCount = r => r.to.length || r.count || 0;
+const ntDips = r => r.dip.split(', ');
+function ntRows(){ const a=ntFilt().applied, q=a.q.trim().toLowerCase();
+  return ntSeen().filter(r=>(!q || r.sender.name.toLowerCase().includes(q))
+    && (a.type==='All Notification Type' || r.type===a.type) && (a.dip==='All Diploma' || ntDips(r).includes(a.dip))); }
+function renderNtLog(){
+  const f=ntFilt().f, all=ntAll(), seen=ntSeen(), rows=ntRows(), uniq=a=>[...new Set(a)];
+  const types=uniq([...(all?NT().tpl.map(t=>t.type):[]), ...seen.map(r=>r.type)]);
+  const dips=uniq([...S.diplomas.map(d=>d.code), ...seen.flatMap(ntDips)]).filter(d=>d!=='-');
+  const sel=(id,label,any,list,cur)=>`<div class="fgrow ${all?'nt-sel':''}"><label class="flabel" for="${id}">${label}</label>
+    <div class="selectwrap"><select id="${id}" class="sel">${[any,...list].map(v=>`<option ${v===cur?'selected':''}>${esc(v)}</option>`).join('')}</select>${I.chev}</div></div>`;
+  $('#content').innerHTML=`
+  <div class="card"><div class="filters">
+    ${all?`<div class="fgrow"><label class="flabel" for="ntQ">Search</label>
+      <input class="inp" id="ntQ" placeholder="Search by Sender" value="${esc(f.q)}" onkeydown="if(event.key==='Enter')applyNtFilter()"></div>`:''}
+    ${sel('ntType','Notification Type','All Notification Type',types,f.type)}
+    ${all?sel('ntDip','Diploma','All Diploma',dips,f.dip):''}
+    <button class="btn btn-primary" onclick="applyNtFilter()">Filter</button>
+  </div></div>
+  <div class="card"><table>
+    <colgroup>${all?'<col style="width:52px"><col><col style="width:13%"><col style="width:12%"><col style="width:12%"><col style="width:12%"><col style="width:10%">'
+      :'<col style="width:38%"><col style="width:25%"><col><col style="width:110px">'}</colgroup>
+    <thead><tr>${all?'<th>S/N</th>':''}<th>Notification Type</th>${all?'<th>Sender</th><th>Diploma</th>':''}<th>Timestamp</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody>${rows.length?rows.map((r,i)=>`<tr>${all?`<td>${i+1}</td>`:''}<td>${esc(r.type)}</td>${all?`<td>${esc(r.sender.name)}</td><td>${esc(r.dip)}</td>`:''}
+      <td>${esc(r.date)}</td><td>${esc(r.status)}</td><td><button class="tlink nt-act" onclick="openNtLog('${r.id}')">View Details</button></td></tr>`).join('')
+      :`<tr><td colspan="${all?7:4}"><div class="empty"><span class="eico">${I.docBig}</span><b>No notifications found</b></div></td></tr>`}</tbody>
+  </table></div>`;
+}
+function applyNtFilter(){ const n=ntFilt(); n.f={q:$('#ntQ')?$('#ntQ').value:'', type:$('#ntType').value, dip:$('#ntDip')?$('#ntDip').value:'All Diploma'}; n.applied={...n.f}; render(); }
+function openNtLog(id){ NT().logOpen=id; go('logDetail'); }
+const ntRoles = r => r.students ? '' : [...new Set(r.to.map(x=>x.role.replace(/ · .*/,'')))].join(' & ');
+const ntToLine = r => (r.students ? `<span class="muted">Diploma</span><span>${esc(r.dip)}</span>` : `<span>${esc(ntRoles(r))}</span>`)
+  + `<span class="vsep"></span><span class="n">${ntCount(r)} ${r.students?'Students':'Recipient'}</span>`;
+function renderNtLogDetail(){
+  const r=ntOpenLog(); if(!r){ S.view='log'; render(); return; }
+  $('#content').innerHTML=`
+  <div class="crumb"><button onclick="go('log')">Notification Log</button><span class="sep">/</span><span class="cur">Notification details</span></div>
+  <div class="card ns-editor nt-detail">
+    <div class="ns-to"><div class="ns-to-l"><b>To:</b>${ntToLine(r)}</div>
+      ${r.to.length?`<button class="linkbtn" onclick="openNtRecipients()">View List</button>`:''}</div>
+    ${ntAll()?`<div class="ns-to"><div class="ns-to-l"><b>Sender:</b><span class="muted"><b class="nt-sender">${esc(r.sender.name)}${r.sender.email?',':''}</b> ${esc(r.sender.email)}</span></div></div>`:''}
+    <div class="ns-to"><div class="ns-to-l nt-subj"><b>Subject:</b><span>${esc(r.subject)}</span></div></div>
+    ${r.reason?`<div class="ns-to"><div class="ns-to-l nt-subj"><b>Reason:</b><span class="nt-Failed">${esc(r.reason)}</span></div></div>`:''}
+    ${r.file?`<div class="attachpanel"><span class="chip ready">${esc(r.file)}</span></div>`:''}
+    <div class="rte-body nt-msg">${r.message}</div>
+  </div>`;
+}
+function openNtRecipients(){
+  const r=ntOpenLog(); if(!r) return;
+  if(r.students){ openGrStudentList(r.to,r.dip); return; }
+  layer(`<div class="scrim" onclick="if(event.target===this)closeLayer()">
+    <div class="dialog sl-dlg" role="dialog" aria-modal="true" aria-label="Recipient List">
+      <div class="dlg-head"><h2>Recipient List</h2>
+        <button class="x" aria-label="Close" onclick="closeLayer()">${I.dismissBig}</button></div>
+      <div class="sl-to"><div class="ns-to-l"><b>To:</b>${ntToLine(r)}</div></div>
+      <div class="dlg-body"><table>
+        <colgroup><col style="width:52px"><col><col></colgroup>
+        <thead><tr><th>S/N</th><th>Name</th><th>Email</th></tr></thead>
+        <tbody>${r.to.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.name)}</td><td style="overflow-wrap:anywhere">${esc(x.email)}</td></tr>`).join('')}</tbody>
+      </table></div>
+    </div></div>`);
+}
+
+/* ============================================================
    ROUTING
    ============================================================ */
 function switchRole(role){
   if(role===S.role) return;
   if(saGuard(`switchRole('${role}')`)){ $('#roleSel').value=S.role; return; }
   S.role = role;
-  /* each role lands on the page it actually works from */
-  S.view = isApprover() ? 'fundReq' : S.role==='FYPC' ? 'fund' : S.role==='GR' ? 'present' : S.role==='SUP' ? 'supList' : 'list';
+  /* the Course Manager and above land on Home; the others on the page they work from */
+  S.view = HOME_ROLES.includes(S.role) ? 'home' : S.role==='GR' ? 'present' : S.role==='SUP' ? 'supList' : S.role==='ADM' ? 'ntList' : 'list';
   S.openId=null; S.tab=0;
   S.ddFilters.q='';
   S.filters={q:'', cat:'All CAT', status:'All project status.'};
@@ -5141,8 +6113,11 @@ function go(view){ if(view!==S.view && saGuard(`go('${view}')`)) return;
 function scrollTop(){ const c=$('#content'); if(c) c.scrollTop=0; }
 
 function render(){
+  if(['ntList','ntEdit'].includes(S.view) && !NT_ROLES.includes(S.role)) S.view='list';
+  if(S.view==='logDetail' && !ntOpenLog()) S.view='log';
   renderNav(); renderTop(); renderFooter();
-  if(S.view==='fund') renderFund();
+  if(S.view==='home') renderHome();
+  else if(S.view==='fund') renderFund();
   else if(S.view==='fundDetail') renderFundDetail();
   else if(S.view==='fundCollation') renderFundCollation();
   else if(S.view==='fundGenlog') renderFundGenLog();
@@ -5153,6 +6128,9 @@ function render(){
   else if(S.view==='diploma') renderDiploma();
   else if(S.view==='list') renderList();
   else if(S.view==='log') renderLog();
+  else if(S.view==='logDetail') renderNtLogDetail();
+  else if(S.view==='ntList') renderNtList();
+  else if(S.view==='ntEdit') renderNtEdit();
   else if(S.view==='notify') renderNotify();
   else if(S.view==='notifyLog') renderNotifyLog();
   else if(S.view==='assess') renderAssess();
@@ -5162,6 +6140,13 @@ function render(){
   else if(S.view==='rubricLog') renderRubricLog();
   else if(S.view==='supList') renderSupList();
   else if(S.view==='supForm') renderSupForm();
+  else if(S.view==='smList') renderSmList();
+  else if(S.view==='smForm') renderSmForm();
+  else if(S.view==='smImport') renderSmImport();
+  else if(S.view==='smLog') renderSmLog();
+  else if(S.view==='stList') renderAstList();
+  else if(S.view==='stForm') renderAstForm();
+  else if(S.view==='stNotify') renderAstNotify();
   else if(S.view==='scList') renderScList();
   else if(S.view==='scDetail') renderScDetail();
   else if(S.view==='saList') renderSaList();
@@ -5189,6 +6174,10 @@ function renderFooter(){
       PDF generation: <b class="${GN().failGen?'closed':''}">${GN().failGen?'FAILS':'SUCCEEDS'}</b></button>
     <button class="pb-btn" onclick="toggleGrFail('failSend')" title="Make the next send fail or succeed">
       Delivery: <b class="${GN().failSend?'closed':''}">${GN().failSend?'FAILS':'SUCCEEDS'}</b></button>`
+    : S.view==='smImport' ? `
+    <button class="pb-btn" onclick="smSample('mixed')" title="Choose a sample file where some rows are wrong">Sample file: <b>WITH ERRORS</b></button>
+    <button class="pb-btn" onclick="smSample('fixed')" title="Choose a sample file holding the failed rows, corrected">Sample file: <b>CORRECTED</b></button>
+    <button class="pb-btn" onclick="smSample('wrong')" title="Choose a sample file whose columns are in the wrong order">Sample file: <b class="closed">WRONG TEMPLATE</b></button>`
     : (S.view==='scList' || S.view==='scDetail') ? `
     <button class="pb-btn" onclick="scToggleReady()" title="Every assessment submitted, or only what the Supervisor and panel really saved">
       Assessments: <b class="${scReadyOn()?'':'closed'}">${scReadyOn()?'ALL SUBMITTED':'INCOMPLETE'}</b></button>
