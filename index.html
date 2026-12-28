@@ -4836,7 +4836,7 @@ const scComp = adm => { const r=scSupRec(adm); return supCompute(adm,r.type,r.sc
 /* the Course Manager sees nothing before the Unit Leader has collated */
 const scVisible = () => S.role==='CM' && !scCollated() ? [] : SUP_STUDENTS.filter(x=>scEligible(x.adm));
 function scStatus(adm){
-  return SC().final ? 'Approved by '+CM.role : SC().recs[adm].status;
+  return SC().final ? 'Approved' : SC().recs[adm].status;
 }
 const scClass = s => s.startsWith('Approved') ? 'st-Approved' : stClass(s);
 /* collated scores are locked for the Supervisor and the panel until one is rejected */
