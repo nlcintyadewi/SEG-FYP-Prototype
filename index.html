@@ -4939,23 +4939,39 @@ function renderScList(){
 /* ---------- Detail Score, read-only ---------- */
 const scStudent = () => SUP_STUDENTS.find(x=>x.adm===SC().open);
 function openScDetail(adm){ if(!scVisible().some(x=>x.adm===adm)) return; SC().open=adm; go('scDetail'); }
+/* every score's history opens with who submitted and when: the Supervisor and each panel
+   assessor. A real save keeps its own time; the rest get a sample time before the first review. */
+function scHist(adm){
+  const hist=SC().recs[adm].history.filter(e=>e.title!=='Submitted');
+  const time=e=>new Date(e.when.replace('·',''));
+  const n=SUP_STUDENTS.findIndex(x=>x.adm===adm), p2=v=>String(v).padStart(2,'0');
+  const sent=[[SUP,'Supervisor',SP().recs[adm]], ...SC_PANEL.map((a,i)=>
+      [a,'Panel Assessor '+(i+1), i===0 ? SA().recs[saKey(a.name,adm,2)] : null])]
+    .map(([who,role,rec],i)=>{
+      const real=(rec?.history||[]).find(e=>e.title==='Submitted');
+      const when=real && !(hist[0] && time(real)>time(hist[0])) ? real.when
+        : `${25+i%2} Aug 2026 · ${p2([9,10,14,11][i]+n%3)}:${p2((10+n*7+i*13)%60)}`;
+      return h('ok','Submitted by '+role,who.name,when);
+    }).sort((a,b)=>time(a)-time(b));
+  return [...sent,...hist];
+}
 function renderScDetail(){
-  const x=scStudent(), rec=SC().recs[x.adm], r=scSupRec(x.adm), t=r.scores[r.type], c=supCompute(x.adm,r.type,t);
-  const hist=rec.history, last=hist[hist.length-1], rej=[...hist].reverse().find(e=>e.kind==='no');
+  const x=scStudent(), r=scSupRec(x.adm), t=r.scores[r.type], c=supCompute(x.adm,r.type,t);
+  const hist=scHist(x.adm), last=hist[hist.length-1], rej=[...hist].reverse().find(e=>e.kind==='no');
   const slot=SA_STUDENTS.find(s=>s.adm===x.adm).slot.replace(' - ','-');
   const info=(k,v)=>`<div><span>${k}</span><b>${esc(v)}</b></div>`;
   $('#content').innerHTML=`
   <div class="crumb"><button onclick="go('scList')">Student Score</button><span class="sep">/</span>
     <span class="cur">Detail Score ${esc(x.name)}</span></div>
-  ${rej?`<div class="card statcard">
+  <div class="card statcard">
     <div class="statrow">
       <div class="statline"><span class="badge">${last.kind==='ok'?I.okBig:I.noBig}</span>
         <div><div class="stat-t">${esc(last.title)}</div><div class="stat-s">${esc(last.who)} - ${esc(last.when)}</div></div></div>
       <button class="btn btn-outline" onclick="openScHistory()">See Approval History</button>
     </div>
-    <div><span class="fieldlbl">Rejection Remarks</span>
-      <div class="ro one" title="${esc(rej.remark)}">${esc(rej.remark)}</div></div>
-  </div>`:''}
+    ${rej?`<div><span class="fieldlbl">Rejection Remarks</span>
+      <div class="ro one" title="${esc(rej.remark)}">${esc(rej.remark)}</div></div>`:''}
+  </div>
   <div class="card">
     <div class="sc-info">${info('Title',x.title)}${info('Supervisor',SUP.name)}${info('Presentation Date',`17 May 2026, ${slot} SGT`)}
       ${SC_PANEL.map((p,i)=>info('Panel Assessor '+(i+1),p.name)).join('')}</div>
@@ -4977,7 +4993,7 @@ function openScHistory(){
       <div class="dlg-head"><h2>Approval History</h2>
         <button class="x" aria-label="Close" onclick="closeLayer()">${I.dismissBig}</button></div>
       <div class="dlg-body"><div class="hist">
-        ${SC().recs[SC().open].history.map(e=>`
+        ${scHist(SC().open).map(e=>`
           <div class="hitem">${e.kind==='ok'?I.ok:I.no}
             <div class="hbody">
               <div class="stat-t">${esc(e.title)}</div>
