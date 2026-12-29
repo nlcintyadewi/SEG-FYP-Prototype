@@ -7144,13 +7144,13 @@ function openRecipients(){
       <div class="dlg-head"><h2>Select recipients</h2>
         <button class="x" aria-label="Close" onclick="closeLayer()">${I.dismissBig}</button></div>
       <div class="rc-to"><div class="ns-to-l">${rcLine(s.all||s.dip,list.length)}</div></div>
-      <form class="rc-find" onsubmit="event.preventDefault();rcFind()">
+      <div class="rc-find">
         <div class="field"><label class="flab" for="rcQ">Search</label>
-          <input class="inp" id="rcQ" placeholder="Search by student adm no or name" autocomplete="off"></div>
+          <input class="inp" id="rcQ" placeholder="Search by student adm no or name" autocomplete="off" onkeydown="if(event.key==='Enter')rcFind()"></div>
         ${rcMulti()?`<div class="field rc-dip"><label class="flab" for="rcDip">Diploma</label>
           <div class="selectwrap"><select class="sel" id="rcDip">${['All Diploma',...rcDips(list)].map(d=>`<option>${esc(d)}</option>`).join('')}</select>${I.chev}</div></div>`:''}
-        <button class="btn btn-outline" type="submit">${rcMulti()?'Filter':'Search'}</button>
-      </form>
+        <button class="btn btn-outline" onclick="rcFind()">${rcMulti()?'Filter':'Search'}</button>
+      </div>
       <div class="rc-list" id="rcList"></div>
       <div class="rc-foot" id="rcFoot"></div>
     </div></div>`);
