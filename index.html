@@ -1023,7 +1023,6 @@ function navMenus(){
     M('Archived Data',{icon:I.folderBack,page:'arList'}),
     M('Useful Link',{icon:I.star,page:'links'})];
   if(S.role==='ADM') return [
-    project([M('Project Proposal',{page:'ppList'}),M('FYP Project',{page:'fpList'})]),
     M('Notification',{icon:I.bell,chev:1},[M('Notification Template',{page:'ntList'}),M('Notification Log',{page:'log'})]),
     M('Setting',{icon:I.gear,chev:1},[M('Project Setting'),M('Assessment Components'),M('User Management'),M('Diploma Management',{page:'diploma'}),
       M('Group Management'),M('Location Management'),M('Useful Link',{page:'links'})])];
@@ -7241,6 +7240,8 @@ function render(){
   if(S.pa && NAV_HOME[S.view]!=='paList') S.pa.sel=null;
   if(S.view==='dmEdit' && (!dmCan() || !DM().draft)) S.view='diploma';
   if(S.view==='diploma' && !dmCan() && !dmNotice()) S.view='ppList';
+  /* the System Administrator has no access to Project Proposal and FYP Project */
+  if(S.role==='ADM' && ['ppList','ppDetail','ppScore','fpList'].includes(S.view)) S.view='ntList';
   if(S.dm && !['diploma','dmEdit'].includes(S.view)) S.dm.tab=0;
   renderNav(); renderTop(); renderFooter();
   if(S.view==='home') renderHome();
