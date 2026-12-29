@@ -572,6 +572,38 @@ button.chip:hover{background:#f2f6fc}
 .pa-info .sel{font-size:14px}
 .pa-foot .btn{width:100px}
 @media (max-width:1100px){.pa-info{gap:32px}}
+/* Select recipients: shared by every Notify Student page */
+.rc-dlg{width:689px;max-width:100%;height:688px;max-height:calc(100vh - 32px);background:#fafafa;padding:20px 19px;gap:16px}
+.rc-dlg .dlg-head{padding:0}
+.rc-dlg .dlg-head h2{font-weight:600}
+.rc-to{flex:0 0 auto;padding:12px;border:1px solid var(--neutral);border-radius:var(--r);background:#f7f7f9}
+.rc-to .ns-to-l span:not(.vsep){color:var(--anthracite)}
+.rc-to .ns-to-l .muted{font-weight:600}
+.rc-find{display:flex;align-items:flex-end;gap:12px}
+.rc-find .field{flex:1;min-width:0;gap:4px}
+.rc-find .rc-dip{flex:0 0 160px}
+.rc-find .flab{padding:0 4px}
+.rc-find .inp,.rc-find .selectwrap{margin-top:0}
+.rc-find .btn{min-height:48px}
+.rc-list{flex:1;min-height:0;display:flex;flex-direction:column}
+.rc-rows{flex:1;min-height:0;overflow-y:auto;scrollbar-gutter:stable}
+.rc-tr{display:grid;grid-template-columns:40px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;min-height:44px;
+  padding:0 12px;border-bottom:.5px solid var(--neutral);font-size:14px;color:var(--black)}
+.rc-tr>*{overflow-wrap:anywhere}
+.rc-tr.off{color:var(--anthracite)}
+.rc-tr.rc-th{flex:0 0 auto;overflow:hidden;scrollbar-gutter:stable;border-bottom-color:var(--grey2);color:var(--anthracite);font-weight:600}
+.rc-cb{appearance:none;-webkit-appearance:none;width:20px;height:20px;margin:0 4px;border:1px solid #727276;border-radius:2px;background:#fff center/20px no-repeat;cursor:pointer}
+.rc-cb:checked,.rc-cb:indeterminate{border:0;background-color:#1a76cc}
+.rc-cb:checked{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='%23fff' fill-rule='evenodd' d='M14.7071 7.29289C15.0976 7.68342 15.0976 8.31658 14.7071 8.70711L9.70711 13.7071C9.31658 14.0976 8.68342 14.0976 8.29289 13.7071L5.79289 11.2071C5.40237 10.8166 5.40237 10.1834 5.79289 9.79289C6.18342 9.40237 6.81658 9.40237 7.20711 9.79289L9 11.5858L13.2929 7.29289C13.6834 6.90237 14.3166 6.90237 14.7071 7.29289Z'/%3E%3C/svg%3E")}
+.rc-cb:indeterminate{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect x='5' y='9' width='10' height='2' rx='1' fill='%23fff'/%3E%3C/svg%3E")}
+.rc-cb:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.rc-none{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;font-size:14px;color:var(--anthracite)}
+.rc-none b{font-size:16px;font-weight:600;color:var(--black);overflow-wrap:anywhere}
+.rc-none .linkbtn{font-size:14px}
+.rc-foot{display:flex;align-items:center;gap:12px;font-size:14px}
+.rc-foot p{flex:1;margin:0;color:var(--anthracite)}
+.rc-foot p b{display:block;font-weight:600;color:var(--black)}
+.rc-foot .btn-outline{width:100px}
 /* F1 Home */
 .hm-now{font-size:18px;font-weight:600;color:#000}
 .hm-top{display:grid;grid-template-columns:minmax(0,720fr) minmax(0,352fr);gap:20px}
@@ -2874,7 +2906,7 @@ const approvedProjects = () => S.proposals.filter(p=>p.status!=='Rejected')
              seats:p.students.reduce((t,r)=>t+(r.a1||0)+(r.a2||0)+(r.a3||0),0) }));
 const notifyText = () => (S.notify.message||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').trim();
 const canSubmitNotify = () => { const n=S.notify;
-  return !n.sending && n.attach.state==='ready' && !!n.subject.trim() && !!notifyText() && roster().length>0; };
+  return !n.sending && n.attach.state==='ready' && !!n.subject.trim() && !!notifyText() && notifyPicked().length>0; };
 
 function notifyBlockedWhy(){
   const n=S.notify;
@@ -2884,13 +2916,14 @@ function notifyBlockedWhy(){
   if(n.attach.state!=='ready') return 'Generate the project list attachment first.';
   if(!n.subject.trim()) return 'Enter a subject.';
   if(!notifyText()) return 'Write the message.';
+  if(!notifyPicked().length) return RC_NONE;
   return '';
 }
 
 /* ---------- Submission page: the lock and its state ---------- */
 /* F2: what the project-list template can fill in, for everyone and for each student */
 const notifyVals = () => { const c=notifyCtx(); return ntCommon({dip:c.dip, ay:c.ay, sem:c.sem, sender:UL}); };
-const notifyRecs = () => { const v=notifyVals(); return roster().map(x=>({adm:x.adm, name:x.name,
+const notifyRecs = () => { const v=notifyVals(); return notifyPicked().map(x=>({adm:x.adm, name:x.name,
   vals:{...v, Student_Name:x.name, StudentID:x.adm, StudentAdminNo:x.adm, Path:x.path, ProjectTitle:x.project}})); };
 function openNotify(){
   if(!notifyUnlocked()){
@@ -2949,11 +2982,7 @@ function renderNotify(){
   </div>
   <div class="ns-grid">
     <div class="card ns-editor">
-      <div class="ns-to">
-        <div class="ns-to-l"><b>To:</b><span class="muted">Diploma</span><span>${esc(c.dip)}</span>
-          <span class="vsep"></span><span class="n">${roster().length} Students</span></div>
-        <button class="linkbtn" onclick="openStudentList()">View List</button>
-      </div>
+      ${rcBar()}
       <label class="ns-subj"><b>Subject:</b>
         <input id="nsSubject" type="text" placeholder="Type Subject here..." value="${esc(n.subject)}"
           aria-required="true" ${n.sending?'disabled':''}></label>
@@ -2996,7 +3025,7 @@ function syncNotifySubmit(){
   const ok=canSubmitNotify(), why=notifyBlockedWhy();
   b.disabled=!ok;
   b.textContent = S.notify.sending ? 'Sending…' : 'Submit';
-  b.title = ok ? `Send to all ${roster().length} students` : why;
+  b.title = ok ? `Send to ${stuN(notifyPicked().length)}` : why;
   const ph=$('#nsPh'); if(ph) ph.style.display = notifyText().length ? 'none' : '';
 }
 
@@ -3026,25 +3055,6 @@ function refreshNotifyAttachment(){
   }
   renderNotifyAttach(); syncNotifySubmit();
 }
-/* ---------- View List: who will receive it, read-only ---------- */
-function openStudentList(){
-  const c=notifyCtx();
-  layer(`<div class="scrim" onclick="if(event.target===this)closeLayer()">
-    <div class="dialog sl-dlg" role="dialog" aria-modal="true" aria-label="Student List">
-      <div class="dlg-head"><h2>Student List</h2>
-        <button class="x" aria-label="Close" onclick="closeLayer()">${I.dismissBig}</button></div>
-      <div class="sl-to"><div class="ns-to-l"><b>To:</b><span class="muted">Diploma</span><span>${esc(c.dip)}</span>
-        <span class="vsep"></span><span class="n">${roster().length} Students</span></div></div>
-      <div class="dlg-body">
-        <table>
-          <colgroup><col style="width:52px"><col><col></colgroup>
-          <thead><tr><th>S/N</th><th>Adm No</th><th>Student Name</th></tr></thead>
-          <tbody>${roster().map(s=>`<tr><td>${s.sn}</td><td>${esc(s.adm)}</td><td>${esc(s.name)}</td></tr>`).join('')}</tbody>
-        </table>
-      </div>
-    </div></div>`);
-}
-
 /* ---------- rich text ---------- */
 function toggleRteMenu(id){
   document.querySelectorAll('.rte-menu').forEach(m=>{ if(m.id!==id) m.hidden=true; });
@@ -3116,7 +3126,7 @@ function copyVar(btn,name){
 /* ---------- Cancel ---------- */
 function cancelNotify(){
   const n=S.notify;
-  if(!ntTouched(n) && n.attach.state==='none'){ go('list'); return; }
+  if(!ntTouched(n) && !rcOff(n).length && n.attach.state==='none'){ go('list'); return; }
   layer(`<div class="scrim" onclick="if(event.target===this)closeLayer()">
     <div class="dialog" style="width:467px;max-width:100%" role="dialog" aria-modal="true" aria-label="Cancel Project Proposal">
       <div class="dlg-head"><h2>Cancel Project Proposal</h2>
@@ -3129,7 +3139,7 @@ function cancelNotify(){
     </div></div>`);
 }
 function clearNotifyDraft(){ const n=S.notify, fresh=notifySeed();
-  n.subject=''; n.message=''; n.base=null; n.attach=fresh.attach; }
+  n.subject=''; n.message=''; n.base=null; n.ex=null; n.attach=fresh.attach; }
 function discardNotify(){
   closeLayer(); clearNotifyDraft(); go('list');
   banner('Notification discarded','','info');
@@ -3146,7 +3156,7 @@ function submitNotify(){
   const rec={ date:today(), when:stamp(), dip:snap.dip, ay:snap.ay, sem:snap.sem,
               generated:snap.generated, by:snap.by, size:snap.size,
               subject:n.subject.trim(), message:n.message, file:n.attach.file,
-              projects:snap.projects, recipients:roster().length };
+              projects:snap.projects, recipients:recs.length };
   const log=()=>ntLogManual({tpl:'list', dip:rec.dip, sender:UL, subject:rec.subject, message:rec.message, recs, file:rec.file, status:rec.status, reason:rec.reason});
   renderNotify();
   setTimeout(()=>{
@@ -3165,7 +3175,7 @@ function submitNotify(){
     log();
     clearNotifyDraft();
     go('list');
-    banner('Students notified',`${rec.recipients} students received the project list.`,'good');
+    banner('Students notified',`${stuN(rec.recipients)} received the project list.`,'good');
   },900);
 }
 
@@ -4219,12 +4229,12 @@ const grNotifyText = () => (GN().message||'').replace(/<[^>]*>/g,' ').replace(/&
 const grVals = () => { const {ay,sem}=homeNow(), x=grScheduleSnapshot();
   return {...ntCommon({dip:GR_DIP,ay,sem,sender:actor()}), Path:x.path, AssessmentType:x.assessment, PresentationDate:x.date?shortDate(x.date):'',
     Location:x.venue, PanelAssessors:x.assessors.filter(Boolean).join(', ')}; };
-const grRecs = () => { const v=grVals(), x=grScheduleSnapshot(); return GP().students.map((s,i)=>({adm:s.adm, name:s.name,
+const grRecs = () => { const v=grVals(), x=grScheduleSnapshot(), to=new Set(grPicked()); return GP().students.map((s,i)=>({student:s, adm:s.adm, name:s.name,
   vals:{...v, Student_Name:s.name, StudentID:s.adm, StudentAdminNo:s.adm, ProjectTitle:s.title, Supervisor_Name:s.sup, GroupCode:s.group,
-    PresentationTime:x.rows[i].start&&x.rows[i].end?`${x.rows[i].start}–${x.rows[i].end}`:''}})); };
+    PresentationTime:x.rows[i].start&&x.rows[i].end?`${x.rows[i].start}–${x.rows[i].end}`:''}})).filter(r=>to.has(r.student)); };
 function openGrNotify(){ if(!grScheduleSaved()) return; go('grNotify'); }
 const canGrSubmit = () => { const n=GN();
-  return !n.sending && n.attach.state==='ready' && !!n.subject.trim() && !!grNotifyText() && grScheduleSaved(); };
+  return !n.sending && n.attach.state==='ready' && !!n.subject.trim() && !!grNotifyText() && grScheduleSaved() && grPicked().length>0; };
 function grBlockedWhy(){
   const n=GN();
   if(n.sending) return 'Sending to students…';
@@ -4233,6 +4243,7 @@ function grBlockedWhy(){
   if(n.attach.state!=='ready') return 'Generate the schedule attachment first.';
   if(!n.subject.trim()) return 'Enter a subject.';
   if(!grNotifyText()) return 'Write the message.';
+  if(!grPicked().length) return RC_NONE;
   return '';
 }
 function renderGrNotify(){
@@ -4242,11 +4253,7 @@ function renderGrNotify(){
     <span class="sep">/</span><span class="cur">Notify Student</span></div>
   <div class="ns-grid">
     <div class="card ns-editor">
-      <div class="ns-to">
-        <div class="ns-to-l"><b>To:</b><span class="muted">Diploma</span><span>${GR_DIP}</span>
-          <span class="vsep"></span><span class="n">${grRecipients().length} Students</span></div>
-        <button class="linkbtn" onclick="openGrStudentList()">View List</button>
-      </div>
+      ${rcBar()}
       <label class="ns-subj"><b>Subject:</b>
         <input id="nsSubject" type="text" placeholder="Type Subject here..." value="${esc(n.subject)}"
           aria-required="true" ${n.sending?'disabled':''}></label>
@@ -4282,7 +4289,7 @@ function grSyncSubmit(){
   const b=$('#nsSubmit'); if(!b) return;
   const ok=canGrSubmit(), why=grBlockedWhy();
   b.disabled=!ok; b.textContent = GN().sending ? 'Sending…' : 'Submit';
-  b.title = ok ? `Send to all ${grRecipients().length} students` : why;
+  b.title = ok ? `Send to ${stuN(grPicked().length)}` : why;
   const ph=$('#nsPh'); if(ph) ph.style.display = grNotifyText().length ? 'none' : '';
 }
 /* the schedule each student receives, taken from what is saved */
@@ -4307,7 +4314,8 @@ function refreshGrAttach(){
   else { a.state='ready'; a.snapshot=grScheduleSnapshot(); banner('Attachment Generated Successfully'); }
   renderGrAttach(); grSyncSubmit();
 }
-function openGrStudentList(list=grRecipients(), dip=GR_DIP){
+/* who a logged notification went to, read-only */
+function openGrStudentList(list, dip){
   layer(`<div class="scrim" onclick="if(event.target===this)closeLayer()">
     <div class="dialog sl-dlg" role="dialog" aria-modal="true" aria-label="Student List">
       <div class="dlg-head"><h2>Student List</h2>
@@ -4324,8 +4332,8 @@ function openGrStudentList(list=grRecipients(), dip=GR_DIP){
     </div></div>`);
 }
 function grDraftEmpty(){ const n=GN();
-  return !ntTouched(n) && n.attach.state==='none'; }
-function clearGrDraft(n=GN()){ const f=grNotifySeed(); n.subject=f.subject; n.message=''; n.base=null; n.attach=f.attach; }
+  return !ntTouched(n) && !rcOff(n,S.gr.path).length && n.attach.state==='none'; }
+function clearGrDraft(n=GN()){ const f=grNotifySeed(); n.subject=f.subject; n.message=''; n.base=null; n.ex=null; n.attach=f.attach; }
 function cancelGrNotify(){
   if(grDraftEmpty()){ go('present'); return; }
   layer(`<div class="scrim" onclick="if(event.target===this)closeLayer()">
@@ -4344,10 +4352,10 @@ function submitGrNotify(){
   if(n.sending || !canGrSubmit()){ grSyncSubmit(); return; }
   const recs=grRecs(), sender=actor(); if(ntBlocked(n.subject,n.message,recs)) return;
   n.sending=true;
-  const snap=n.attach.snapshot;
+  const snap=n.attach.snapshot, dip=grDip();
   const rec={ date:today(), when:stamp(), subject:n.subject.trim(), message:n.message, file:n.attach.file,
-              schedule:snap, recipients:grRecipients().length };
-  const log=()=>ntLogManual({tpl:'slot', dip:GR_DIP, sender, subject:rec.subject, message:rec.message, recs, file:rec.file, status:rec.status,
+              schedule:snap, recipients:recs.length };
+  const log=()=>ntLogManual({tpl:'slot', dip, sender, subject:rec.subject, message:rec.message, recs, file:rec.file, status:rec.status,
     reason:rec.status==='Failed'?'The mail server rejected the message. No student received it.':''});
   renderGrNotify();
   setTimeout(()=>{
@@ -4361,7 +4369,7 @@ function submitGrNotify(){
     rec.status='Sent'; n.log.push(rec);
     log();
     clearGrDraft(n); go('present');
-    banner('Students notified',`${rec.recipients} students received their presentation slot.`,'good');
+    banner('Students notified',`${stuN(rec.recipients)} received their presentation slot.`,'good');
   },900);
 }
 function grNotifyLogCard(){
@@ -5797,12 +5805,12 @@ function saveAstRemarks(){
 const astText = () => AST().notify.message.replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').trim();
 function astDirty(){
   if(S.view==='stForm') return S.role==='GR' && !!astOpen() && AST().draft.remarks!==astOpen().remarks;
-  if(S.view==='stNotify'){ const n=AST().notify; return !n.sending && !!(n.subject.trim() || astText()); }
+  if(S.view==='stNotify'){ const n=AST().notify; return !n.sending && !!(n.subject.trim() || astText() || rcOff(n).length); }
   return false;
 }
-function astDrop(){ const s=AST(); if(S.view==='stForm') s.draft=null; else Object.assign(s.notify,{subject:'',message:''}); }
+function astDrop(){ const s=AST(); if(S.view==='stForm') s.draft=null; else Object.assign(s.notify,{subject:'',message:'',ex:null}); }
 
-/* ---------- Notify Student: the shared editor, sent to every assigned student ---------- */
+/* ---------- Notify Student: the shared editor, sent to the assigned students selected ---------- */
 const astDips = () => [...new Set(astAssigned().map(x=>x.dip))].join(', ');
 function renderAstNotify(){
   const n=AST().notify;
@@ -5811,11 +5819,7 @@ function renderAstNotify(){
     <span class="sep">/</span><span class="cur">Notify Student</span></div>
   <div class="ns-grid">
     <div class="card ns-editor">
-      <div class="ns-to">
-        <div class="ns-to-l"><b>To:</b><span class="muted">Diploma</span><span>${esc(astDips())}</span>
-          <span class="vsep"></span><span class="n">${astAssigned().length} Students</span></div>
-        <button class="linkbtn" onclick="openGrStudentList(astAssigned(),astDips())">View List</button>
-      </div>
+      ${rcBar()}
       <label class="ns-subj"><b>Subject:</b>
         <input id="nsSubject" type="text" placeholder="Type Subject here..." value="${esc(n.subject)}"
           aria-required="true" ${n.sending?'disabled':''}></label>
@@ -5836,12 +5840,12 @@ function renderAstNotify(){
   box.addEventListener('input',()=>{ n.message=box.innerHTML; astSync(); });
   astSync();
 }
-const canAstSubmit = () => { const n=AST().notify; return !n.sending && !!n.subject.trim() && !!astText() && astAssigned().length>0; };
+const canAstSubmit = () => { const n=AST().notify; return !n.sending && !!n.subject.trim() && !!astText() && astPicked().length>0; };
 function astSync(){
   const b=$('#nsSubmit'); if(!b) return;
   const n=AST().notify;
   b.disabled=!canAstSubmit(); b.textContent=n.sending?'Sending…':'Submit';
-  b.title = n.sending ? 'Sending to students…' : !n.subject.trim() ? 'Enter a subject.' : !astText() ? 'Write the message.' : `Send to all ${astAssigned().length} students`;
+  b.title = n.sending ? 'Sending to students…' : !n.subject.trim() ? 'Enter a subject.' : !astText() ? 'Write the message.' : !astPicked().length ? RC_NONE : `Send to ${stuN(astPicked().length)}`;
   const ph=$('#nsPh'); if(ph) ph.style.display = astText() ? 'none' : '';
 }
 function cancelAstNotify(){
@@ -5850,7 +5854,7 @@ function cancelAstNotify(){
 }
 function submitAstNotify(){
   if(!canAstSubmit()) return;
-  const all=S.ast, role=S.role, n=AST().notify, to=astAssigned(), subject=n.subject.trim(), by=actor(), message=n.message, dip=astDips();
+  const all=S.ast, role=S.role, n=AST().notify, to=astPicked(), subject=n.subject.trim(), by=actor(), message=n.message, dip=rcDips(to).join(', ');
   const recs=to.map(x=>({adm:x.adm, name:x.name, vals:{...ntCommon({dip:x.dip,ay:x.ay,sem:x.sem,sender:by}), Student_Name:x.name, StudentID:x.adm,
     StudentAdminNo:x.adm, Path:x.path, GroupCode:x.group, ProjectTitle:(SUP_STUDENTS.find(s=>s.adm===x.link)||{}).title}}));
   if(ntBlocked(subject,message,recs)) return;
@@ -5858,9 +5862,9 @@ function submitAstNotify(){
   setTimeout(()=>{
     if(S.ast!==all) return;                 /* demo data was reset while sending */
     ntLogManual({type:'Notify Student', dip, sender:by, subject, message, recs});
-    Object.assign(n,{subject:'',message:'',sending:false});
+    Object.assign(n,{subject:'',message:'',ex:null,sending:false});
     if(S.role===role && S.view==='stNotify'){ closeLayer(); go('stList'); }
-    banner('Students notified',`${to.length} students received the notification.`,'good');
+    banner('Students notified',`${stuN(to.length)} received the notification.`,'good');
   },900);
 }
 
@@ -6972,7 +6976,7 @@ const PN = () => PA().notify || (PA().notify=paNotifySeed());
 /* every allocated student of the Unit Leader's diploma, on any path */
 const paRecipients = () => paSlots().filter(s=>s.dip===UL_DIP).map(s=>({...s, a:PA().alloc[s.key], x:paStudent(s.key)})).filter(r=>r.x);
 const paVals = () => { const {ay,sem}=homeNow(); return ntCommon({dip:UL_DIP,ay,sem,sender:UL}); };
-const paRecs = () => { const v=paVals(); return paRecipients().map(r=>({adm:r.x.adm, name:r.x.name,
+const paRecs = () => { const v=paVals(); const to=new Set(paPicked().map(x=>x.adm)); return paRecipients().filter(r=>to.delete(r.x.adm)).map(r=>({adm:r.x.adm, name:r.x.name,
   vals:{...v, Student_Name:r.x.name, StudentID:r.x.adm, StudentAdminNo:r.x.adm, Path:r.path, ProjectTitle:r.title, Supervisor_Name:r.sup, GroupCode:r.x.group, Location:r.a.loc}})); };
 /* what the attachment holds: path and venue, without the supervisor, as the notification template says */
 const paSnapshot = () => paRecipients().map(r=>({adm:r.x.adm, name:r.x.name, path:r.path, title:r.title, loc:r.a.loc}));
@@ -6986,6 +6990,7 @@ function paBlockedWhy(){
   if(!n.subject.trim()) return 'Enter a subject.';
   if(!paText()) return 'Write the message.';
   if(!paRecipients().length) return 'No student has been allocated yet.';
+  if(!paPicked().length) return RC_NONE;
   return '';
 }
 function renderPaNotify(){
@@ -6997,11 +7002,7 @@ function renderPaNotify(){
     <span class="sep">/</span><span class="cur">Notify Student</span></div>
   <div class="ns-grid">
     <div class="card ns-editor">
-      <div class="ns-to">
-        <div class="ns-to-l"><b>To:</b><span class="muted">Diploma</span><span>${UL_DIP}</span>
-          <span class="vsep"></span><span class="n">${paRecipients().length} Students</span></div>
-        <button class="linkbtn" onclick="openGrStudentList(paRecipients().map(r=>r.x),UL_DIP)">View List</button>
-      </div>
+      ${rcBar()}
       <label class="ns-subj"><b>Subject:</b>
         <input id="nsSubject" type="text" placeholder="Type Subject here..." value="${esc(n.subject)}"
           aria-required="true" ${n.sending?'disabled':''}></label>
@@ -7036,7 +7037,7 @@ function renderPaAttach(){
 function paSync(){
   const b=$('#nsSubmit'); if(!b) return;
   const why=paBlockedWhy(); b.disabled=!!why; b.textContent=PN().sending?'Sending…':'Submit';
-  b.title=why || `Send to all ${paRecipients().length} students`;
+  b.title=why || `Send to ${stuN(paPicked().length)}`;
   const ph=$('#nsPh'); if(ph) ph.style.display = paText() ? 'none' : '';
 }
 function generatePaAttach(){
@@ -7051,9 +7052,9 @@ function refreshPaAttach(){
   else { a.state='ready'; a.snapshot=paSnapshot(); banner('Attachment Generated Successfully'); }
   renderPaAttach(); paSync();
 }
-function clearPaNotify(n=PN()){ const f=paNotifySeed(); Object.assign(n,{subject:'', message:'', base:null, attach:f.attach}); }
+function clearPaNotify(n=PN()){ const f=paNotifySeed(); Object.assign(n,{subject:'', message:'', base:null, ex:null, attach:f.attach}); }
 function cancelPaNotify(){
-  const n=PN(); if(!ntTouched(n) && n.attach.state==='none'){ go('paList'); return; }
+  const n=PN(); if(!ntTouched(n) && !rcOff(n).length && n.attach.state==='none'){ go('paList'); return; }
   confirmDiscard('Cancel Notify Student','Are you sure? All filled information will not be saved',"clearPaNotify();go('paList')");
 }
 function submitPaNotify(){
@@ -7071,7 +7072,7 @@ function submitPaNotify(){
     clearPaNotify(n);
     if(S.role==='UL' && S.view==='paNotify') go('paList'); else render();
     if(n.failSend) banner('Notification failed to send','No student received it.','bad');
-    else banner('Students notified',`${rec.recipients} students received their project allocation.`,'good');
+    else banner('Students notified',`${stuN(rec.recipients)} received their project allocation.`,'good');
   },900);
 }
 function renderPaNotifyLog(){
@@ -7093,6 +7094,113 @@ function renderPaNotifyLog(){
 function togglePaFail(key){
   const n=PN(); n[key]=!n[key]; renderFooter();
   banner(`${key==='failGen'?'PDF generation':'Delivery'} will ${n[key]?'fail':'succeed'} next time`,'','info');
+}
+
+/* ============================================================
+   SELECT RECIPIENTS — shared by every Notify Student page
+   Each page says who is eligible; everyone is selected until the sender unticks them.
+   A draft keeps only who was left out, so it can never reach anyone outside the eligible list.
+   ============================================================ */
+const rcOff = (n,scope='') => n.ex && n.ex.scope===scope ? n.ex.adm : [];
+/* the students a draft goes to, each of them once */
+function rcPick(n,list,scope){ const skip=new Set(rcOff(n,scope)); return list.filter(x=>!skip.has(x.adm) && skip.add(x.adm)); }
+const rcDips = list => [...new Set(list.map(x=>x.dip))];
+const RC_NONE = 'Select at least 1 student.';
+const stuN = n => `${n} student${n===1?'':'s'}`;
+const notifyPicked = () => rcPick(S.notify,roster());
+/* the presentation draft is shared by all paths, so its selection belongs to the path it was made on */
+const grPicked = () => rcPick(GN(),grRecipients(),S.gr.path);
+/* the GR's students come from several diplomas; the Unit Leader looks after one */
+const grDip = () => rcMulti() ? rcDips(grPicked()).join(', ')||'-' : GR_DIP;
+const astPicked = () => rcPick(AST().notify,astAssigned());
+const paStudents = () => paRecipients().map(r=>({...r.x, dip:r.dip}));
+const paPicked = () => rcPick(PN(),paStudents());
+/* only the GR and the Supervisor have students from several diplomas, so only they filter by one */
+const rcMulti = () => S.role==='GR' || S.role==='SUP';
+function rcSource(){
+  const many=rcMulti();
+  if(S.view==='notify') return {n:S.notify, list:roster(), to:notifyPicked(), dip:notifyCtx().dip};
+  if(S.view==='grNotify') return {n:GN(), scope:S.gr.path, list:grRecipients(), to:grPicked(), dip:grDip(), all:many?rcDips(grRecipients()).join(', '):GR_DIP};
+  if(S.view==='stNotify') return {n:AST().notify, list:astAssigned(), to:astPicked(), dip:rcDips(astPicked()).join(', ')||'-', all:astDips()};
+  if(S.view==='paNotify') return {n:PN(), list:paStudents(), to:paPicked(), dip:UL_DIP};
+  return null;
+}
+const rcLine = (dip,n) => `<b>To:</b><span class="muted">Diploma</span><span>${esc(dip)}</span>
+          <span class="vsep"></span><span class="n">${n} Student${n===1?'':'s'}</span>`;
+/* the composer's To row */
+function rcBar(){ const s=rcSource();
+  return `<div class="ns-to">
+        <div class="ns-to-l" id="nsTo">${rcLine(s.dip,s.to.length)}</div>
+        <button class="linkbtn" id="nsView" onclick="openRecipients()" ${s.n.sending?'disabled':''}>View List</button>
+      </div>`; }
+
+let RC=null;      /* the open modal: ticks change here and reach the draft only on Save */
+function openRecipients(){
+  const s=rcSource(); if(!s || s.n.sending) return;
+  const list=rcPick({},s.list), here=new Set(list.map(x=>x.adm));
+  RC={ list, off:new Set(rcOff(s.n,s.scope).filter(a=>here.has(a))), tab:0, q:'', dip:'All Diploma' };
+  layer(`<div class="scrim" onclick="if(event.target===this)closeLayer()">
+    <div class="dialog rc-dlg" role="dialog" aria-modal="true" aria-label="Select recipients">
+      <div class="dlg-head"><h2>Select recipients</h2>
+        <button class="x" aria-label="Close" onclick="closeLayer()">${I.dismissBig}</button></div>
+      <div class="rc-to"><div class="ns-to-l">${rcLine(s.all||s.dip,list.length)}</div></div>
+      <form class="rc-find" onsubmit="event.preventDefault();rcFind()">
+        <div class="field"><label class="flab" for="rcQ">Search</label>
+          <input class="inp" id="rcQ" placeholder="Search by student adm no or name" autocomplete="off"></div>
+        ${rcMulti()?`<div class="field rc-dip"><label class="flab" for="rcDip">Diploma</label>
+          <div class="selectwrap"><select class="sel" id="rcDip">${['All Diploma',...rcDips(list)].map(d=>`<option>${esc(d)}</option>`).join('')}</select>${I.chev}</div></div>`:''}
+        <button class="btn btn-outline" type="submit">${rcMulti()?'Filter':'Search'}</button>
+      </form>
+      <div class="rc-list" id="rcList"></div>
+      <div class="rc-foot" id="rcFoot"></div>
+    </div></div>`);
+  rcDraw(); $('#rcQ').focus();
+}
+/* the students of the chosen diploma, then the ones the open tab and the search leave */
+const rcScope = () => RC.list.filter(x=>RC.dip==='All Diploma' || x.dip===RC.dip);
+const rcInTab = t => rcScope().filter(x=>t===0 || RC.off.has(x.adm)===(t===2));
+function rcRows(){ const q=RC.q.toLowerCase();
+  return rcInTab(RC.tab).filter(x=>!q || x.adm.toLowerCase().includes(q) || x.name.toLowerCase().includes(q)); }
+function rcDraw(){
+  const rows=rcRows(), on=rows.filter(x=>!RC.off.has(x.adm)).length, top=$('#rcRows')?$('#rcRows').scrollTop:0;
+  const none=(t,d,label,js)=>`<div class="rc-none"><b>${t}</b><span>${d}</span><button class="linkbtn" onclick="${js}">${label}</button></div>`;
+  const body = rows.length ? `
+    <div class="rc-tr rc-th"><input type="checkbox" class="rc-cb" id="rcAll" aria-label="Select all" ${on===rows.length?'checked':''} onchange="rcToggleAll()">
+      <span>Adm No</span><span>Student Name</span></div>
+    <div class="rc-rows" id="rcRows">${rows.map(x=>{ const off=RC.off.has(x.adm);
+      return `<div class="rc-tr ${off?'off':''}"><input type="checkbox" class="rc-cb" data-adm="${esc(x.adm)}" aria-label="${esc(x.name)}" ${off?'':'checked'} onchange="rcToggle(this.dataset.adm)">
+      <span>${esc(x.adm)}</span><span>${esc(x.name)}</span></div>`; }).join('')}</div>`
+    : RC.q && rcInTab(RC.tab).length ? none(`No students found for “${esc(RC.q)}”`,'Check the spelling, or search by adm no instead.','Clear search','rcClear()')
+    : RC.tab===1 ? none('No students selected','Go to All and tick the students you want to notify.','View all students','rcTab(0)')
+    : none('No students excluded',`All ${stuN(rcScope().length)} will be notified. To leave someone out, untick them in All.`,'View all students','rcTab(0)');
+  $('#rcList').innerHTML=`<div class="tabs" role="tablist">${['All','Selected','Excluded'].map((t,i)=>`
+      <button class="tab ${RC.tab===i?'on':''}" role="tab" aria-selected="${RC.tab===i}" onclick="rcTab(${i})"><span class="tl">${t} (${rcInTab(i).length})</span><span class="ul"></span></button>`).join('')}</div>${body}`;
+  if($('#rcAll')) $('#rcAll').indeterminate = on>0 && on<rows.length;
+  if($('#rcRows')) $('#rcRows').scrollTop=top;
+  /* the footer always counts the whole notification, whatever is filtered */
+  const n=RC.list.length-RC.off.size;
+  $('#rcFoot').innerHTML=`<p><b>${n} of ${RC.list.length} selected</b>${n?'':'Select at least 1 student to save.'}</p>
+    <button class="btn btn-outline" onclick="closeLayer()">Cancel</button>
+    <button class="btn btn-primary" id="rcSave" ${n?'':'disabled'} onclick="rcSave()">Save recipients${n?` (${n})`:''}</button>`;
+}
+function rcTab(i){ RC.tab=i; rcDraw(); const t=document.querySelectorAll('#rcList .tab')[i]; if(t) t.focus(); }
+function rcFind(){ RC.q=$('#rcQ').value.trim(); if($('#rcDip')) RC.dip=$('#rcDip').value; rcDraw(); }
+function rcClear(){ RC.q=''; $('#rcQ').value=''; rcDraw(); $('#rcQ').focus(); }
+function rcToggle(adm){
+  if(!RC.off.delete(adm)) RC.off.add(adm);
+  rcDraw(); const b=[...document.querySelectorAll('#rcRows .rc-cb')].find(x=>x.dataset.adm===adm); if(b) b.focus({preventScroll:true});
+}
+/* acts on the rows listed, so students hidden by the tab, search or diploma keep their tick */
+function rcToggleAll(){
+  const rows=rcRows(), all=rows.every(x=>!RC.off.has(x.adm));
+  rows.forEach(x=>all?RC.off.add(x.adm):RC.off.delete(x.adm));
+  rcDraw(); if($('#rcAll')) $('#rcAll').focus();
+}
+function rcSave(){
+  const s=rcSource(); if(!s || s.n.sending || RC.off.size>=RC.list.length) return;
+  s.n.ex={scope:s.scope||'', adm:[...RC.off]};
+  closeLayer(); const now=rcSource();
+  $('#nsTo').innerHTML=rcLine(now.dip,now.to.length); curSync(); $('#nsView').focus();
 }
 
 /* ============================================================
