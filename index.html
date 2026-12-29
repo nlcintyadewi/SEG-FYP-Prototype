@@ -1004,7 +1004,7 @@ function navMenus(){
   if(isApprover()) return [
     M('Home',{icon:I.home,page:'home'}),
     project([M('Browse All Submission'),M('Fund Approval',{page:'fundReq'}),M('Project Proposal',{page:'ppList'}),M('FYP Project',{page:'fpList'})]),
-    M('Student Assessment',{icon:I.doc}),
+    M('Student Assessment',{icon:I.doc,page:'saList'}),
     M('Archived Data',{icon:I.folderBack,page:'arList'}),
     M('Useful Link',{icon:I.star,page:'links'})];
   if(isFund()) return [
@@ -1019,7 +1019,7 @@ function navMenus(){
     M('Home',{icon:I.home,page:'home'}),
     project([M('Browse All Submission'),M('Submission',{page:'list'}),M('Project Proposal',{page:'ppList'}),M('FYP Project',{page:'fpList'})]),
     M('Student',{icon:I.person}),
-    M('Student Assessment',{icon:I.doc}),
+    M('Student Assessment',{icon:I.doc,page:'saList'}),
     M('Archived Data',{icon:I.folderBack,page:'arList'}),
     M('Useful Link',{icon:I.star,page:'links'})];
   if(S.role==='ADM') return [
@@ -1036,7 +1036,7 @@ function navMenus(){
   if(S.role==='GR') return [
     project([M('Browse All Submission'),M('Project Proposal',{page:'ppList'}),M('Project Allocation',{page:'paList'}),M('FYP Project',{page:'fpList'})]),
     M('Student',{icon:I.person,page:'stList'}),
-    M('Assessment',{icon:I.doc,chev:1},[M('Presentation Setup',{page:'present'}),M('Student Assessment')]),
+    M('Assessment',{icon:I.doc,chev:1},[M('Presentation Setup',{page:'present'}),M('Student Assessment',{page:'saList'})]),
     M('Notification Log',{icon:I.bell,page:'log'}),
     M('Archived Data',{icon:I.folderBack,page:'arList'}),
     M('Useful Link',{icon:I.star,page:'links'})];
@@ -4406,6 +4406,8 @@ const SA_SCORES = ['0','0.5','1','1.5','2','2.5','3','3.5','4','4.5','5'];
 const SA_STATUS = ['All Status','Not Started','Submitted','Rejected','Return Submitted'];
 const SA_TYPES = ['Individual','Group'];
 const SA_ROLES = ['UL','CM','FYPC'];
+/* a role with nobody to assess can still open the page; it shows the empty state */
+const saHas = () => SA_ROLES.includes(S.role) && SA().avail;
 const SA_EARLY = 'Tan Wei Ling';   /* saved before you opened the form */
 const SA_LATE  = 'Lim Jia Hui';    /* saves later: shows after Refresh */
 const SA_REJECT_REMARK = 'The scores for Content Organization and Content Visual Aids do not match the comments recorded for this presentation. Please review them and submit again.';
@@ -4470,7 +4472,7 @@ function saRows(){
   rows=rows.slice().sort((x,y)=> so.k==='name'
     ? (so.asc?1:-1)*x.name.localeCompare(y.name)
     : (so.asc?1:-1)*(num(x)-num(y)));
-  return SA().avail ? rows : [];
+  return saHas() ? rows : [];
 }
 function saSort(k){
   const so=SA().sort;
@@ -4479,7 +4481,7 @@ function saSort(k){
 }
 function saApply(){ const s=SA(); s.applied={q:s.q, st:s.st}; render(); }
 function renderSaList(){
-  const s=SA(), rows=saRows(), off=!s.avail, so=s.sort;
+  const s=SA(), rows=saRows(), off=!saHas(), so=s.sort;
   const arrow=k=> so.k===k ? (so.asc?'↑':'↓') : (k==='name'?'↑':'↓');
   $('#content').innerHTML=`
   <div class="card">
@@ -7228,6 +7230,7 @@ function scrollTop(){ const c=$('#content'); if(c) c.scrollTop=0; }
 
 function render(){
   if(['ntList','ntEdit'].includes(S.view) && !NT_ROLES.includes(S.role)) S.view='list';
+  if(S.view==='saForm' && !SA_ROLES.includes(S.role)) S.view='saList';
   if(S.view==='logDetail' && !ntOpenLog()) S.view='log';
   if(S.view==='ppScore' && !ppStudent()) S.view='ppDetail';
   if(S.view==='ppDetail' && !ppOpen()) S.view='ppList';
